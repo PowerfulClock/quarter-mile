@@ -67,13 +67,21 @@ font-family:'Roboto Mono',monospace;font-size:13px;margin-bottom:5px}
 .stage3d:fullscreen{height:100vh;width:100vw;border:0}.stage3d:-webkit-full-screen{height:100vh;width:100vw;border:0}
 .tp-hud{position:absolute;inset:0;pointer-events:none;font-family:'Roboto Mono',monospace;color:#f2efe8}
 .tp-hud[hidden]{display:none}
+#speedfx{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 80%,rgba(0,0,0,.6) 100%)}
+.tp-set{position:absolute;right:10px;top:44px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:auto}
+.tp-set button{font:600 11px 'Roboto Mono',monospace;padding:5px 9px;background:rgba(10,12,16,.72);color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
+.tp-cl{position:absolute;left:0;right:0;margin:0 auto;bottom:8px;width:min(330px,34vw);pointer-events:none;
+  background:rgba(6,7,9,.55);border-radius:14px;padding:3px 6px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.tp-cl:empty{display:none}.tp-cl .nccl{margin:0}.tp-cl .dials{gap:4px;justify-content:center}.tp-cl .dials svg{max-width:48%;height:auto}
+.tp-g{position:absolute;right:10px;top:44px;pointer-events:auto;font:600 11px 'Roboto Mono',monospace;padding:5px 9px;background:rgba(10,12,16,.72);
+  color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
 .tp-cars{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;max-width:calc(100% - 140px)}
 .tp-cars button{font:600 11px 'Roboto Mono',monospace;letter-spacing:.04em;padding:5px 9px;background:rgba(10,12,16,.72);color:#e9e4da;
   border:1px solid rgba(255,255,255,.25);border-left-width:4px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tp-cars button.on{background:rgba(255,170,40,.92);color:#111;border-color:#ffb340}
 .tp-read{position:absolute;left:10px;bottom:10px;background:rgba(10,12,16,.66);padding:7px 11px;border:1px solid rgba(255,255,255,.18)}
 .tp-read b{font-size:26px;font-weight:600;letter-spacing:.02em}.tp-read span{font-size:11px;opacity:.75;margin-left:6px}
-.tp-hint{position:absolute;right:10px;bottom:10px;font-size:10.5px;opacity:.72;text-align:right;line-height:1.5;background:rgba(10,12,16,.5);padding:5px 8px}
+.tp-hint{position:absolute;right:10px;bottom:10px;max-width:24vw;font-size:10.5px;opacity:.72;text-align:right;line-height:1.5;background:rgba(10,12,16,.5);padding:5px 8px}
 .tp-fs{position:absolute;right:10px;top:10px;pointer-events:auto;font:600 11px 'Roboto Mono',monospace;padding:6px 10px;background:rgba(10,12,16,.72);
   color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
 @media (max-width:600px){.tp-hint{display:none}.tp-read b{font-size:20px}}
@@ -511,11 +519,15 @@ footer p{margin-bottom:10px}
     <div class="bulb" id="b3"></div><div class="bulb" id="b4"></div>
     <span id="treeMsg">Ready to run</span>
   </div>
-  <div id="stage3d" class="stage3d"><div class="stage-empty" id="stageEmpty" hidden>Nothing Selected</div>
+  <div id="stage3d" class="stage3d"><div class="stage-empty" id="stageEmpty" hidden>Nothing Selected</div><div id="speedfx"></div>
     <div class="tp-hud" id="tpHud" hidden><div class="tp-cars" id="tpCars"></div>
       <button type="button" class="tp-fs" id="tpFs">Full screen</button>
+      <div class="tp-set"><button type="button" id="tpG" title="G-force camera strength (G)">G-force cam: Normal</button>
+        <button type="button" id="tpSfx" title="Speed effects: field of view, buzz and vignette at speed (V)">Speed effects: Normal</button>
+        <button type="button" id="tpMb" title="Motion blur (B)">Motion blur: Normal</button></div>
+      <div class="tp-cl" id="tpCl"></div>
       <div class="tp-read" id="tpRead"></div>
-      <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · F: full screen</div></div></div>
+      <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · G: g-force · V: speed fx · B: blur · F: full screen</div></div></div>
   <div id="dynoPanel" class="dyno-panel" hidden><canvas id="dynoCanvas" width="1100" height="470"></canvas></div>
   <div id="rcPanel" class="rc-panel" hidden>
     <div class="rc-tabs" id="rcTabs"><button type="button" data-t="mech" class="on">Mechanical</button><button type="button" data-t="tune">Tuning</button><button type="button" data-t="dyno">Dyno</button><button type="button" data-t="perf">Performance</button></div>
@@ -532,6 +544,18 @@ footer p{margin-bottom:10px}
     </select>
     <label for="tpCar" id="tpCarLbl" hidden>CAR</label>
     <select id="tpCar" hidden></select>
+    <label for="gcamSel">G-FORCE CAM</label>
+    <select id="gcamSel" title="The camera reacts to the car's acceleration like the driver's head on a spring">
+      <option value="0">Off</option><option value="0.5">Subtle</option><option value="1" selected>Normal</option><option value="1.6">Strong</option>
+    </select>
+    <label for="sfxSel">SPEED FX</label>
+    <select id="sfxSel" title="Field of view opens up, the camera sinks and buzzes at speed, a vignette closes in">
+      <option value="0">Off</option><option value="0.6">Subtle</option><option value="1" selected>Normal</option><option value="1.5">Strong</option>
+    </select>
+    <label for="mbSel">BLUR</label>
+    <select id="mbSel" title="Motion blur streaking out from the point you're driving toward">
+      <option value="0">Off</option><option value="1" selected>Normal</option><option value="1.6">Strong</option>
+    </select>
     <button type="button" id="fsBtn" title="Full-screen third-person view">Full screen</button>
     <label for="followMode" id="followLbl">FOLLOW</label>
     <select id="followMode">
@@ -6162,6 +6186,95 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);
   if(f>=0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f;}else{r*=(1+f);g*=(1+f);b*=(1+f);}
   return 'rgb('+(r|0)+','+(g|0)+','+(b|0)+')';}
 function viewMode(){const e=document.getElementById('viewMode');return e?e.value:'chase';}
+/* G-force camera, the same model as Back Roads: the camera is the driver's head on a spring, pushed opposite to the
+   way the car accelerates. Launch hard and it sinks back away from the car, brake and it surges in toward it. It is
+   a damped spring (about 2.3 Hz, a little under critically damped) fed by the car's real acceleration, so every
+   gear change comes through by itself: the drive drops out (a small lurch forward) and bites again (a kick back),
+   sharp on a quick, hard shift and barely there on a soft automatic one. */
+const GCAM={init:false,lp:0,lv:0,y:0,yv:0,t:0};
+/* Sense of speed, from Back Roads: the field of view opens up, the camera sinks and buzzes at speed, leans back
+   under acceleration and pushes in under braking, and a vignette closes in. (Back Roads adds off-road jolts; the
+   strip is all pavement, so they stay at zero here.) */
+const SFX={fov:0,acc:0,lu:0,t:0,rough:0,jx:0,jy:0,jr:0,vig:0,init:false,tt:0};
+function nz(t,f,ph){return Math.sin(t*f+ph)*0.55+Math.sin(t*f*2.37+ph*1.9)*0.3+Math.sin(t*f*5.13+ph*0.7)*0.15;}
+function selK(id,d){const e=document.getElementById(id);return e?+e.value:d;}
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function speedFx(dt,u){
+  const k=selK('sfxSel',1),v=Math.abs(u)||0,mph=v*2.237;
+  if(!SFX.init){SFX.lu=u;SFX.init=true;}
+  SFX.t+=dt;const a=dt>0?(u-SFX.lu)/dt:0;SFX.lu=u;
+  SFX.acc+=(clampN(a*Math.sign(u||1),-14,14)-SFX.acc)*Math.min(1,dt*3);
+  const sp=clampN((mph-25)/115,0,1);
+  SFX.fov+=(k*14*Math.pow(clampN((mph-15)/135,0,1),0.85)-SFX.fov)*Math.min(1,dt*2.2);
+  const off=0;SFX.rough+=(off-SFX.rough)*Math.min(1,dt*8);
+  const offK=SFX.rough*clampN(mph/55,0,1.8);
+  const dk=Math.pow(0.0005,dt);SFX.jx*=dk;SFX.jy*=dk;SFX.jr*=dk;
+  const sb=clampN((mph-20)/120,0,1),t=SFX.t,buzz=k*0.035*Math.pow(sb,1.3),rb=0.09*offK;
+  const o={fov:SFX.fov,back:1-k*0.05*sp,up:1-k*0.1*sp,
+    x:nz(t,31,0.3)*buzz+nz(t,23,1.1)*rb+SFX.jx,y:nz(t,37,2.2)*buzz*0.8+nz(t,27,0.4)*rb*1.2+SFX.jy,z:nz(t,29,4.1)*buzz+nz(t,21,2.6)*rb,
+    roll:nz(t,17,0.9)*k*0.006*sb+nz(t,19,3.3)*0.03*offK+SFX.jr,pitch:nz(t,25,5.2)*k*0.004*sb+nz(t,22,1.7)*0.022*offK};
+  SFX.vig+=(k*0.6*sp+0.35*clampN(offK,0,1)-SFX.vig)*Math.min(1,dt*3);
+  const el=document.getElementById('speedfx');if(el)el.style.opacity=SFX.vig.toFixed(3);
+  return o;}
+function sfxStep(u){const now=performance.now();let dt=SFX.tt?(now-SFX.tt)/1000:0;SFX.tt=now;if(dt>0.25)dt=0.05;return speedFx(dt,u);}
+function sfxOff(){SFX.fov=0;SFX.vig=0;const el=document.getElementById('speedfx');if(el)el.style.opacity='0';MB.amt=0;MB.want=0;
+  if(cam&&cam.fov!==46){cam.fov=46;cam.updateProjectionMatrix();}}
+function shakeCam(o,m){cam.position.x+=o.x*m;cam.position.y+=o.y*m;cam.position.z+=o.z*m;cam.rotateZ(o.roll);cam.rotateX(o.pitch);}
+/* motion blur, from Back Roads: at speed the picture streaks out from the point you're driving toward; the middle,
+   where the car sits, stays sharp. The scene is drawn into an off-screen buffer and smeared in one cheap extra pass,
+   only while there is blur to show. */
+const MB={rt:null,scene:null,cam:null,mat:null,amt:0,sz:null,ok:true,want:0};
+function mbInit(){
+  MB.mat=new TH.ShaderMaterial({uniforms:{tDiffuse:{value:null},amt:{value:0},ctr:{value:new TH.Vector2(0.5,0.6)}},depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+    fragmentShader:'uniform sampler2D tDiffuse;uniform float amt;uniform vec2 ctr;varying vec2 vUv;\n'+
+      'void main(){if(amt<0.0005){gl_FragColor=texture2D(tDiffuse,vUv);}else{vec2 d=vUv-ctr;float w=smoothstep(0.1,0.55,length(d*vec2(1.3,1.0)));vec2 st=d*amt*w/11.0;vec4 c=vec4(0.0);float tot=0.0;\n'+
+      'for(int i=0;i<12;i++){float f=float(i);float wt=1.0-f/15.0;c+=texture2D(tDiffuse,vUv-st*f)*wt;tot+=wt;}\n'+
+      'gl_FragColor=c/tot;}\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
+  MB.scene=new TH.Scene();MB.cam=new TH.OrthographicCamera(-1,1,1,-1,0,1);
+  const q=new TH.Mesh(new TH.PlaneGeometry(2,2),MB.mat);q.frustumCulled=false;MB.scene.add(q);MB.sz=new TH.Vector2();}
+function mbTarget(w,h){
+  if(MB.rt&&MB.rt.width===w&&MB.rt.height===h)return MB.rt;if(MB.rt)MB.rt.dispose();
+  const gl2=rend.capabilities.isWebGL2,opt={type:gl2?TH.HalfFloatType:TH.UnsignedByteType,depthBuffer:true};
+  MB.rt=gl2&&TH.WebGLMultisampleRenderTarget?new TH.WebGLMultisampleRenderTarget(w,h,opt):new TH.WebGLRenderTarget(w,h,opt);
+  if(gl2&&MB.rt.samples!==undefined)MB.rt.samples=4;return MB.rt;}
+function renderMain(){
+  MB.amt+=(MB.want-MB.amt)*0.15;if(MB.amt<0.004)MB.amt=0;
+  if(!MB.amt||!MB.ok){rend.render(scene,cam);return;}
+  try{if(!MB.mat)mbInit();rend.getDrawingBufferSize(MB.sz);const rt=mbTarget(MB.sz.x|0,MB.sz.y|0);
+    rend.setRenderTarget(rt);rend.render(scene,cam);rend.setRenderTarget(null);
+    MB.mat.uniforms.tDiffuse.value=rt.texture;MB.mat.uniforms.amt.value=MB.amt;
+    Object.getPrototypeOf(rend).render.call(rend,MB.scene,MB.cam);}      // the quad pass doesn't count as a frame for the resolution governor
+  catch(e){MB.ok=false;console.warn('motion blur off:',e);rend.setRenderTarget(null);rend.render(scene,cam);}}
+function gcamK(){const e=document.getElementById('gcamSel');return e?+e.value:1;}
+function gForceCam(lonG){
+  const now=performance.now();let dt=GCAM.t?(now-GCAM.t)/1000:0;GCAM.t=now;const k=gcamK();
+  if(dt>0.25)dt=0.05;                                                   // a stalled frame: carry on, don't reset
+  if(!GCAM.init||dt<=0||k<=0){Object.assign(GCAM,{init:true,lp:k>0?GCAM.lp:0,lv:0,y:k>0?GCAM.y:0,yv:0});if(k<=0)GCAM.lp=GCAM.y=0;return {lon:GCAM.lp,y:-GCAM.y,pitch:0};}
+  const spring=(x,v,tgt,w,z)=>{const n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;for(let i=0;i<n;i++){const a=-w*w*(x-tgt)-2*z*w*v;v+=a*h;x+=v*h;}return [x,v];};
+  const W=2*Math.PI*2.3,g=Math.max(-2.5,Math.min(2.5,lonG||0));
+  const soft=v=>Math.sign(v)*(1-Math.exp(-Math.abs(v)*1.6))/1.6;      // 0.3 g is clearly felt, 2 g doesn't throw the camera away
+  [GCAM.lp,GCAM.lv]=spring(GCAM.lp,GCAM.lv,soft(g)*1.35*k,W,0.5);
+  [GCAM.y,GCAM.yv]=spring(GCAM.y,GCAM.yv,-soft(g)*0.18*k,W,0.6);    // braking: the view dips a little (nose dive)
+  return {lon:GCAM.lp,y:-GCAM.y,pitch:Math.max(-0.05,Math.min(0.05,-GCAM.lp*0.02))};}
+// cars race toward +x: back along the heading under acceleration, in toward the car under braking
+function applyGCam(o,m){cam.position.x-=o.lon*m;cam.position.y+=o.y*m;cam.rotateX(o.pitch*m);}
+function gcamLabel(){const e=document.getElementById('gcamSel');return e?e.options[e.selectedIndex].text:'Normal';}
+function gcamCycle(){const e=document.getElementById('gcamSel');if(!e)return;e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'));}
+/* full screen: the chosen car's own instrument cluster is mirrored, small, at the bottom centre. The live cluster
+   stays in its card (the race keeps updating it); about 30 times a second its markup is copied over with every id
+   renamed, so its needles, digital speed and gear show here too and switch with the car you're watching. */
+const TPCL={lane:null,src:null,last:'',t:0};
+function tpClRestore(){const box=document.getElementById('tpCl');if(box)box.innerHTML='';TPCL.lane=TPCL.src=null;TPCL.last='';}
+function tpClDock(l){const box=document.getElementById('tpCl');if(!box)return;
+  const fs=(document.fullscreenElement||document.webkitFullscreenElement)===document.getElementById('stage3d');
+  if(!fs||viewMode()!=='tp'){if(TPCL.lane)tpClRestore();return;}
+  const now=performance.now();if(TPCL.lane===l&&now-TPCL.t<33)return;TPCL.t=now;
+  if(TPCL.lane!==l||!TPCL.src||!TPCL.src.isConnected){
+    const ref=document.getElementById('cl-gear-'+l)||document.getElementById('nd-rpm-'+l),card=ref&&ref.closest('.cluster');
+    TPCL.src=card&&card.querySelector('.nccl,.dials');TPCL.lane=l;TPCL.last='';if(!TPCL.src){box.innerHTML='';return;}}
+  const html=TPCL.src.outerHTML;if(html===TPCL.last)return;TPCL.last=html;
+  box.innerHTML=html.replace(/\sid="([^"]+)"/g,' id="tp_$1"').replace(/url\(#([^)]+)\)/g,'url(#tp_$1)').replace(/href="#([^"]+)"/g,'href="#tp_$1"');}
 function tpLane(lanes){if(TP.lane&&lanes.indexOf(TP.lane)>=0)return TP.lane;TP.lane=lanes[0];return lanes[0];}
 function tpCarName(l){const e=document.getElementById('name'+l+'f');return (e&&e.value)||('Lane '+l);}
 // chips across the top of the 3D view (and the CAR select under it) for picking the car to ride with
@@ -6175,6 +6288,7 @@ function tpHud(lanes,st,l){
       b.style.borderLeftColor=(typeof LANE_COLORS!=='undefined'&&LANE_COLORS[k])||'#888';b.textContent=(i+1)+' · '+tpCarName(k);b.title='Ride with '+tpCarName(k);
       b.addEventListener('click',e=>{e.stopPropagation();tpSelect(k);});box.appendChild(b);});
     const sel=document.getElementById('tpCar');if(sel){sel.innerHTML=lanes.map(k=>'<option value="'+k+'">'+tpCarName(k).replace(/</g,'&lt;')+'</option>').join('');sel.value=l;}}
+  tpClDock(l);
   const c=st[l]||{},rd=document.getElementById('tpRead');
   if(rd)rd.innerHTML='<b>'+Math.round(Math.max(0,c.mph||0))+'</b><span>MPH</span><span>'+Math.max(0,Math.round(c.ft||0))+' ft</span><span>'+((c.g||0)).toFixed(2)+' g</span>';
 }
@@ -6182,6 +6296,11 @@ function tpSelect(l){TP.lane=l;_tpSig='';orbitIdleRedraw();}
 function tpRefreshUI(){const tp=viewMode()==='tp';
   ['tpCar','tpCarLbl'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!tp;});
   const h=document.getElementById('tpHud');if(h&&!tp)h.hidden=true;
+  if(!tp||!(document.fullscreenElement||document.webkitFullscreenElement))tpClRestore();
+  const gb=document.getElementById('tpG');if(gb)gb.textContent='G-force cam: '+gcamLabel();
+  const lab=id=>{const e=document.getElementById(id);return e?e.options[e.selectedIndex].text:'';};
+  const sb=document.getElementById('tpSfx');if(sb)sb.textContent='Speed effects: '+lab('sfxSel');
+  const mb=document.getElementById('tpMb');if(mb)mb.textContent='Motion blur: '+lab('mbSel');
   const fs=document.getElementById('tpFs');if(fs)fs.textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Full screen';}
 function tpFullscreen(){const el=document.getElementById('stage3d');if(!el)return;
   const cur=document.fullscreenElement||document.webkitFullscreenElement;
@@ -12398,15 +12517,16 @@ function drawStage(st){
     const halfW=strip2?STRIP_HALF:(n>=3?(n*3.6+1.1)/2:4.5);
     const px=strip2?-3:-9,pz=strip2?-(STRIP_HALF+4.5+3*1.25):-(halfW+10),py=strip2?3.6:1.7;
     const focus=(followMode()==='leader'?lead:trail)*FT_M;
+    sfxOff();
     cam.position.set(px,py,pz);
     cam.lookAt(Math.max(-40,Math.min(focus+2,st.total*FT_M+400)),0.9,0);
   }else if(mode==='wide'){
-    const midX=st.total*FT_M*0.5;
+    sfxOff();const midX=st.total*FT_M*0.5;
     cam.position.set(midX,st.total*FT_M*0.42+40,st.total*FT_M*0.30+70);
     cam.lookAt(midX,0,0);
   }else if(mode==='side'){
     const t=(followMode()==='leader'?lead:trail)*FT_M;
-    const cx=Math.min(t,st.total*FT_M+560);   // keep following through the braking run-out
+    sfxOff();const cx=Math.min(t,st.total*FT_M+560);   // keep following through the braking run-out
     cam.position.set(cx,3.4,26);
     cam.lookAt(cx,1.1,0);
   }else if(mode==='tp'&&lanes.length){
@@ -12415,11 +12535,17 @@ function drawStage(st){
     // switching cars: start from wherever the camera was and glide over
     if(TP.last!==l&&TP.camX!==null){TP.bx=TP.camX-tx;TP.bz=TP.camZ-tz;}
     TP.last=l;TP.bx*=0.86;TP.bz*=0.86;if(Math.abs(TP.bx)<0.01)TP.bx=0;if(Math.abs(TP.bz)<0.01)TP.bz=0;
-    const fx=tx+TP.bx,fz=tz+TP.bz,R=TP.dist,cp=Math.cos(TP.pitch);
-    cam.position.set(fx-R*cp*Math.cos(TP.yaw),Math.max(0.35,ty+0.45+R*Math.sin(TP.pitch)),fz+R*cp*Math.sin(TP.yaw));
+    const FX=sfxStep(((st[l]||{}).mph||0)/2.237);
+    const fx=tx+TP.bx,fz=tz+TP.bz,R=TP.dist*FX.back,cp=Math.cos(TP.pitch);
+    cam.position.set(fx-R*cp*Math.cos(TP.yaw),Math.max(0.35,ty+0.45*FX.up+R*Math.sin(TP.pitch)*FX.up),fz+R*cp*Math.sin(TP.yaw));
     cam.lookAt(fx+1.4,ty,fz);TP.camX=fx;TP.camZ=fz;
+    if(TP.gl!==l){TP.gl=l;GCAM.lv=GCAM.yv=0;}
+    applyGCam(gForceCam((st[l]||{}).g||0),Math.max(0.6,TP.dist/8.5));
+    shakeCam(FX,1);{const f=46+FX.fov;if(Math.abs(cam.fov-f)>0.01){cam.fov=f;cam.updateProjectionMatrix();}}
+    const mphV=(st[l]||{}).mph||0,mk=selK('mbSel',1);MB.want=mk>0?mk*0.075*Math.pow(clampN((mphV-40)/110,0,1),1.2):0;
     tpHud(lanes,st,l);
   }else{
+    sfxOff();
     // chase: orbit around the followed car with mouse-drag yaw/pitch
     const t=Math.min((followMode()==='leader'?lead:trail)*FT_M,st.total*FT_M+560);
     const R=ORBIT.dist||17, yaw=ORBIT.yaw, pitch=ORBIT.pitch;
@@ -12429,6 +12555,8 @@ function drawStage(st){
       cy + R*Math.sin(pitch),
       cz + R*Math.cos(pitch)*Math.sin(yaw));
     cam.lookAt(cx+2, cy, cz);
+    {const fl=lanes.filter(k=>st[k]).reduce((a,k)=>a==null?k:(followMode()==='leader'?(st[k].ft>st[a].ft?k:a):(st[k].ft<st[a].ft?k:a)),null);
+     if(fl)applyGCam(gForceCam(st[fl].g||0),R/12);}
   }
   // drift, billow and fade the live puffs
   const dtS=0.016;
@@ -12463,7 +12591,7 @@ function drawStage(st){
   if(scene._sun){scene._sun.position.set(cam.position.x-60,_todState==='dusk'?16:90,40);
     scene._sun.target.position.set(cam.position.x,0,0);
     scene._sun.target.updateMatrixWorld();}
-  rend.render(scene,cam);
+  renderMain();
   audio3D();
 }
 function blankStage(){
@@ -12759,6 +12887,15 @@ syncVenue();
 document.getElementById('fsBtn').addEventListener('click',tpFullscreen);
 document.getElementById('tpFs').addEventListener('click',e=>{e.stopPropagation();tpFullscreen();});
 document.getElementById('tpCar').addEventListener('change',e=>tpSelect(e.target.value));
+document.getElementById('tpG').addEventListener('click',e=>{e.stopPropagation();gcamCycle();});
+function selCycle(id){const e=document.getElementById(id);if(!e)return;e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change'));}
+document.getElementById('tpSfx').addEventListener('click',e=>{e.stopPropagation();selCycle('sfxSel');});
+document.getElementById('tpMb').addEventListener('click',e=>{e.stopPropagation();selCycle('mbSel');});
+['sfxSel','mbSel'].forEach(id=>{const el=document.getElementById(id);
+  try{const v=localStorage.getItem('qm_'+id);if(v!=null&&[...el.options].some(o=>o.value===v))el.value=v;}catch(_){}
+  el.addEventListener('change',()=>{try{localStorage.setItem('qm_'+id,el.value);}catch(_){}tpRefreshUI();orbitIdleRedraw();});});
+document.getElementById('gcamSel').addEventListener('change',e=>{try{localStorage.setItem('qmGcam',e.target.value);}catch(_){}tpRefreshUI();});
+try{const v=localStorage.getItem('qmGcam');if(v!=null){const e=document.getElementById('gcamSel');if([...e.options].some(o=>o.value===v))e.value=v;}}catch(_){}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{tpRefreshUI();ready=false;initStage();
   if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();}));
 // keyboard for the third-person camera (ignored while typing in a field)
@@ -12772,6 +12909,9 @@ window.addEventListener('keydown',e=>{
   else if(e.key==='+'||e.key==='=')TP.dist=Math.max(3,TP.dist/1.15);else if(e.key==='-'||e.key==='_')TP.dist=Math.min(45,TP.dist*1.15);
   else if(e.key==='r'||e.key==='R'){TP.yaw=0;TP.pitch=0.2;TP.dist=8.5;}
   else if(e.key==='f'||e.key==='F')tpFullscreen();
+  else if(e.key==='g'||e.key==='G')gcamCycle();
+  else if(e.key==='v'||e.key==='V')selCycle('sfxSel');
+  else if(e.key==='b'||e.key==='B')selCycle('mbSel');
   else hit=false;
   if(hit){e.preventDefault();orbitIdleRedraw();}});
 ['viewMode','followMode'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
@@ -14798,7 +14938,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='3688502161';let dismissed=null;
+(function(){const V='ca0232ca59';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
