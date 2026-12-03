@@ -4553,30 +4553,85 @@ function displayMB205(l,c,tk,rf){
    one central tachometer arc (0-7) with a red band and an orange needle, a digital speed in its hub, the gear
    under it; fuel-economy page with the car on the left, media on the right, temperature and fuel bars along the bottom. */
 function displayCadillac(l,c,tk,rf){
-  const o=[],wh='#f2f4f7',dim='#9aa3ad',suv=/escalade/i.test(c.name),top=Math.max(7,tk);
-  o.push('<rect x="0" y="0" width="440" height="180" fill="#020304"/>');
-  o.push('<circle cx="220" cy="84" r="62" fill="#050608" stroke="#1d2126" stroke-width="1"/><circle cx="220" cy="84" r="26" fill="#0a0c10" stroke="#3a4048" stroke-width="1.2"/>');
-  o.push(gDial({cx:220,cy:84,R:60,a0:-135,span:265,redFrac:rf,scale:uniScale(top,1,i=>i),red:{r:56,col:'#e3141e',w:8},
-    rings:[{r:60,col:'#8a929c',w:1.2,p0:0,p1:1}],
-    ticks:{lM:7,wM:2,lm:4,wm:1.4,cM:wh,cm:wh,red:'#ff6b6b'},lab:{r:44,sz:12,w:500,it:1,col:wh},
-    needle:{id:'nd-rpm-'+l,col:'#ff5a1f',r0:-26,r1:60,w:3.2,tw:1.4,glow:'cdg'+l}}));
-  o.push('<path d="'+arcD(220,84,57,-135,-118)+'" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-dasharray="1 1.4"/>');
-  o.push(T(220,66,'RPM/1000',5.5,dim),T(220,92,'<tspan id="cl-mph-'+l+'">0</tspan>',17,wh,{it:1,w:300}),T(220,101,'MPH',5.5,wh));
-  o.push(T(220,158,'P',8,wh,{id:'cl-gear2-'+l,extra:' data-pre="D"'}),'<path d="M206 150 l3 5 M234 150 l-3 5" stroke="#5a6068" stroke-width="1"/>');
-  // left: fuel economy page with the car
-  o.push(T(96,40,'Average',8,wh,{anchor:'end'}),T(126,40,'16.3',8,'#5fb4ff',{anchor:'end'}),T(96,54,'Best',8,wh,{anchor:'end'}),T(126,54,'22.9',8,'#7bdc5a',{anchor:'end'}));
-  const car=suv?'M52 96 l4 -10 l14 -3 l8 -6 h30 l6 7 l4 0 v12 h-66 z':'M50 98 l6 -7 l14 -3 l9 -6 h18 l10 6 l12 2 l3 8 h-72 z';
-  o.push('<path d="'+car+'" fill="#15181c" stroke="#3c434b" stroke-width="0.8"/><circle cx="66" cy="98" r="5" fill="#0b0c0e" stroke="#555" stroke-width="1"/><circle cx="106" cy="98" r="5" fill="#0b0c0e" stroke="#555" stroke-width="1"/>');
-  o.push(T(110,116,'Best Fuel Economy',5.5,dim),'<circle cx="38" cy="124" r="6" fill="none" stroke="#c8ccd2" stroke-width="0.8"/>'+T(38,126,'NW',4.2,wh));
-  // right: media
-  o.push('<rect x="326" y="28" width="38" height="38" fill="#14161a"/><path d="M336 66 q9 -22 18 0 z" fill="#2c3036"/><circle cx="345" cy="42" r="6" fill="#3a3f46"/>');
-  o.push(T(396,82,'Ch 36  Alt Nation',7.5,wh),T(396,94,'Phantogram',7,'#5fb4ff'));
-  // bottom bars
-  o.push(T(46,150,'C',6,wh),'<rect x="44" y="153" width="102" height="2" fill="#7a828c"/><rect x="134" y="152.5" width="12" height="3" fill="#ff5a1f"/>'+T(150,150,'H',6,'#ff5a1f'));
-  o.push(T(298,150,'E',6,'#ff5a1f'),'<rect x="296" y="153" width="104" height="2" fill="#7a828c"/><rect x="296" y="152.5" width="12" height="3" fill="#ff5a1f"/><rect x="330" y="152.5" width="22" height="3" fill="#e9ecef"/>'+T(404,150,'F',6,wh));
-  o.push(T(58,170,'2720mi',6.5,wh),T(312,170,'219mi',6.5,wh),'<rect x="200" y="164" width="14" height="9" rx="1.5" fill="none" stroke="#8a929c"/>'+T(207,171,'---',5,wh));
-  o.push(T(220,176,'<tspan id="cl-g-'+l+'">0.00</tspan> g',4.6,dim));
-  return svgWrap(o.join(''),glowDef('cdg'+l,1.2),'<rect x="0" y="0" width="440" height="180" rx="24" fill="#020304"/>');
+  /* laid out from the photo of the 2025 Escalade's curved OLED cluster: one tachometer in a grey bezel ring that
+     fades from dark (left) to light (right), thin italic numerals, a red redline wedge and a red-orange needle with
+     a hatched sweep behind it, hollow italic digital speed in the hub, "P" under it; fuel economy and the car on
+     the left, the radio on the right, temperature and fuel bars curving up into the dial along the bottom. */
+  const o=[],wh='#f1f3f6',dim='#b9c4d4',top=Math.max(7,tk),cx=222,cy=92,A0=-128,SP=256;
+  const ang=p=>A0+SP*p;
+  o.push('<defs><linearGradient id="cdr'+l+'" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#3a3e44"/><stop offset="0.45" stop-color="#7d838b"/><stop offset="0.8" stop-color="#d4d8dd"/><stop offset="1" stop-color="#b4b9bf"/></linearGradient>'+
+    '<linearGradient id="cdi'+l+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6f8e"/><stop offset="0.5" stop-color="#1d2a40"/><stop offset="1" stop-color="#0b1018"/></linearGradient>'+
+    '<pattern id="cdh'+l+'" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="2.6" height="2.6" fill="#2a2d31"/><rect width="1.1" height="2.6" fill="#d9dde2"/></pattern>'+
+    '<linearGradient id="cdt'+l+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a9099"/><stop offset="1" stop-color="#c4c9cf"/></linearGradient>'+
+    '<linearGradient id="cdf'+l+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4c9cf"/><stop offset="1" stop-color="#8a9099"/></linearGradient></defs>');
+  o.push('<rect x="0" y="0" width="440" height="180" fill="#000"/>');
+  // bezel ring, open at the bottom
+  o.push('<path d="'+arcD(cx,cy,70,ang(0),ang(1))+'" fill="none" stroke="url(#cdr'+l+')" stroke-width="6"/>');
+  o.push('<path d="'+arcD(cx,cy,66.8,ang(0),ang(1))+'" fill="none" stroke="#15171a" stroke-width="0.8"/>');
+  // hatched sweep from 0 to the needle (updated live like a bar)
+  o.push('<path id="nd-rpm-'+l+'-2" data-arc="1" pathLength="1000" stroke-dasharray="0 1000" d="'+arcD(cx,cy,70,ang(0),ang(1))+'" fill="none" stroke="url(#cdh'+l+')" stroke-width="5.4"/>');
+  // red redline wedge that thickens toward the end of the scale, small red dash inside it
+  {const p0=Math.min(0.98,rf||6/7),pts=[];const N=14;
+    for(let i=0;i<=N;i++){const p=p0+(1-p0)*i/N;pts.push(pol(cx,cy,73,ang(p)));}
+    for(let i=N;i>=0;i--){const p=p0+(1-p0)*i/N,r=72-6.4*Math.pow(i/N,0.8);pts.push(pol(cx,cy,r,ang(p)));}
+    o.push('<polygon points="'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="#e0101b"/>');
+    const pm=p0+(1-p0)*0.45,a1=pol(cx,cy,56,ang(pm)),a2=pol(cx,cy,60,ang(pm));
+    o.push('<line x1="'+a1[0].toFixed(1)+'" y1="'+a1[1].toFixed(1)+'" x2="'+a2[0].toFixed(1)+'" y2="'+a2[1].toFixed(1)+'" stroke="#ff2a2a" stroke-width="1.6"/>');}
+  // ticks: white majors on the inside edge of the ring, short dashes between
+  for(let i=0;i<=top;i++){const p=i/top;if(p>(rf||1)+1e-6)continue;
+    const a=pol(cx,cy,60,ang(p)),b=pol(cx,cy,65.5,ang(p));o.push('<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#fff" stroke-width="1.6"/>');
+    if(i<top){const q=(i+0.5)/top;if(q>=(rf||1))continue;const c1=pol(cx,cy,58.5,ang(q)),c2=pol(cx,cy,62,ang(q));
+      o.push('<line x1="'+c1[0].toFixed(1)+'" y1="'+c1[1].toFixed(1)+'" x2="'+c2[0].toFixed(1)+'" y2="'+c2[1].toFixed(1)+'" stroke="#e8eaee" stroke-width="1.3"/>');}}
+  // thin italic numerals
+  for(let i=0;i<=top;i++){const p=i/top,q=pol(cx,cy,52.5,ang(p));const red=p>(rf||1)+1e-6;
+    o.push(T(q[0],q[1]+4.2,String(i),12,red?'#ff2a22':wh,{it:1,w:300}));}
+  // inner guide circle, RPM/1000, hub
+  o.push('<circle cx="'+cx+'" cy="'+cy+'" r="46" fill="none" stroke="#3b4048" stroke-width="0.7"/>');
+  o.push(T(cx,cy-32,'RPM/1000',6.4,wh,{w:300}));
+  o.push('<circle cx="'+cx+'" cy="'+cy+'" r="25.5" fill="#06080b" stroke="url(#cdi'+l+')" stroke-width="2.6"/>');
+  // needle: red-orange blade from the hub ring to the bezel
+  o.push('<g id="nd-rpm-'+l+'" data-a0="'+A0+'" data-span="'+SP+'" data-cx="'+cx+'" data-cy="'+cy+'"><polygon points="'+(cx-0.9)+','+(cy-27)+' '+(cx+0.9)+','+(cy-27)+' '+(cx+1.6)+','+(cy-67)+' '+(cx-1.6)+','+(cy-67)+'" fill="#ff3d14" filter="url(#cdg'+l+')"/></g>');
+  o.push(T(cx,cy+9,'<tspan id="cl-mph-'+l+'">0</tspan>',24,'none',{it:1,w:300,extra:' stroke="#ffffff" stroke-width="0.75"'}),T(cx,cy+17,'MPH',6,wh,{w:400}));
+  o.push(T(cx,cy+37,'P',7.5,wh,{w:400,id:'cl-gear2-'+l,extra:' data-pre="D"'}));
+  o.push('<path d="M198 130.5 l-1.6 3.2 M210 130.5 l1.2 3.2" stroke="#9aa0a8" stroke-width="0.9"/>');
+  // left: fuel economy and the car
+  o.push(T(84.5,58.5,'Average',9,wh,{anchor:'end',w:400}),T(118.8,58.5,'16.3',9,'#68b4ff',{anchor:'start',w:400}),
+    T(85.8,72.5,'Best',9,wh,{anchor:'end',w:400}),T(118.8,72.5,'22.9',9,'#8fe04a',{anchor:'start',w:400}));
+  const suv=/escalade/i.test(c.name);
+  if(suv)o.push('<g transform="translate(35,82)"><path d="M1 21 L1 10 L5 5 L13 2.5 L37 2 L44 8.5 L55 10.5 L58 12 L64 12.5 L64 25 L59 26 L3 25 Z" fill="#0c0d10" stroke="#3a4048" stroke-width="0.45"/>'+
+    '<path d="M14 4 L36 3.5 L41 8.5 L12 8.5 Z" fill="#1d232b"/><path d="M15 4.6 L24 4.4 L24 8 L13.5 8 Z M26 4.4 L35 4.2 L39 8 L26 8 Z" fill="#2a323c"/>'+
+    '<path d="M57 13 L64 13.5 L64 22 L57 21.5 Z" fill="#101215" stroke="#9aa1a9" stroke-width="0.45"/><path d="M58.4 14 v7 M60 14 v7.3 M61.6 14 v7.4 M63 14.2 v7.4" stroke="#4e555d" stroke-width="0.3"/>'+
+    '<path d="M55.4 12.4 L56.4 22.5" stroke="#f4f6f8" stroke-width="0.9"/><path d="M54 11.5 L64 12.6" stroke="#dfe3e7" stroke-width="0.4"/><circle cx="60.6" cy="16" r="0.7" fill="#c8cdd2"/>'+
+    '<path d="M4 15.5 L54 16" stroke="#2d3238" stroke-width="0.4"/><path d="M20 9 L20 22 M36 9 L36 22" stroke="#22262b" stroke-width="0.35"/>'+
+    '<circle cx="14" cy="24" r="5" fill="#060708" stroke="#7a8189" stroke-width="1"/><circle cx="14" cy="24" r="2.6" fill="#2a2e33"/><circle cx="48" cy="24.5" r="5.2" fill="#060708" stroke="#7a8189" stroke-width="1"/><circle cx="48" cy="24.5" r="2.7" fill="#2a2e33"/>'+
+    '<ellipse cx="33" cy="29.6" rx="31" ry="1.4" fill="#16191d" opacity="0.8"/></g>');
+  else if(false)o.push('<g transform="translate(36,85)"><path d="M2 20 L4 12 L10 9 L20 2 L44 1 L52 9 L60 10 L62 19 L60 24 L6 24 Z" fill="#0d0f12" stroke="#2f343a" stroke-width="0.5"/>'+
+    '<path d="M21 3.5 L41 3 L46 9 L17 9 Z" fill="#20262e"/><path d="M53 11 L60 12 L60 18 L53 17 Z" fill="#1a1d21" stroke="#8c939b" stroke-width="0.4"/>'+
+    '<path d="M54 12.5 h5 M54 14.5 h5 M54 16.5 h5" stroke="#5b6168" stroke-width="0.35"/><path d="M50 10 L60 11" stroke="#e8ecf0" stroke-width="0.6"/>'+
+    '<circle cx="15" cy="23" r="5" fill="#08090b" stroke="#6b7179" stroke-width="0.9"/><circle cx="48" cy="23" r="5" fill="#08090b" stroke="#6b7179" stroke-width="0.9"/>'+
+    '<ellipse cx="32" cy="28.5" rx="30" ry="1.6" fill="#15181c" opacity="0.7"/></g>');
+  else o.push('<g transform="translate(36,90)"><path d="M2 18 L6 12 L16 9 L25 3 L42 3 L52 9 L60 11 L62 17 L60 20 L4 20 Z" fill="#0d0f12" stroke="#2f343a" stroke-width="0.5"/>'+
+    '<path d="M27 4.5 L40 4.5 L47 9 L22 9 Z" fill="#20262e"/><path d="M52 11 L60 12 L60 15 L52 14 Z" fill="#1a1d21" stroke="#8c939b" stroke-width="0.4"/>'+
+    '<circle cx="15" cy="19" r="4.6" fill="#08090b" stroke="#6b7179" stroke-width="0.9"/><circle cx="48" cy="19" r="4.6" fill="#08090b" stroke="#6b7179" stroke-width="0.9"/>'+
+    '<ellipse cx="32" cy="24" rx="30" ry="1.5" fill="#15181c" opacity="0.7"/></g>');
+  o.push(T(79,117.5,'Best Fuel Economy',6.8,dim,{anchor:'start',w:400}));
+  o.push('<circle cx="26.4" cy="118.8" r="5.2" fill="none" stroke="#d8dce2" stroke-width="0.8"/>'+T(26.4,120.3,'NW',3.8,wh,{w:600}));
+  // right: radio
+  o.push('<rect x="337" y="44" width="39" height="48" fill="#050506"/><path d="M346 88 q4 -17 12 -18 q8 1 11 18 z" fill="#2b2d31"/><ellipse cx="357" cy="61" rx="5.2" ry="6.5" fill="#d9dbde"/>'+
+    '<path d="M352 57 q5 -6 10 0 l0 -3 q-5 -5 -10 0 z" fill="#18191b"/><path d="M366 52 q8 10 4 30 q-3 -8 -6 -12 z" fill="#eeeeee"/>'+T(358,50,'PHANTOGRAM',2.2,wh,{w:700}));
+  o.push(T(316.8,107.5,'Ch 36\u2002 Alt Nation',9.4,wh,{anchor:'start',w:400}),T(329,118.6,'Phantogram',9,'#6aaeff',{anchor:'start',w:400}));
+  // bottom: temperature (C-H) and fuel (E-F) bars, curving up into the dial
+  o.push(T(31.7,134,'C',5.8,wh,{w:400}),'<path d="M31 137.5 L134 137.5" stroke="#80868e" stroke-width="1.5"/><path d="M44 137.5 L92 137.5" stroke="#f2f4f6" stroke-width="1.9"/>'+
+    '<path d="M134 137.5 L148 137.5 L157 144.5" fill="none" stroke="#ff3a1a" stroke-width="1.5"/>'+T(148,133,'H',5.8,'#ff3a1a',{w:400}));
+  o.push('<path d="M150 147 v-4 M148 147 h4" stroke="#c9ced4" stroke-width="0.8"/><path d="M146 149 q4 1.5 8 0" fill="none" stroke="#c9ced4" stroke-width="0.6"/>');
+  o.push(T(295.5,133,'E',5.8,'#ff3a1a',{w:400}),'<path d="M283 144.5 L292 137.5 L319 137.5" fill="none" stroke="#ff3a1a" stroke-width="1.5"/>'+
+    '<path d="M319 137.5 L365 137.5" stroke="#f2f4f6" stroke-width="2.4"/><path d="M365 137.5 L408 137.5" stroke="#80868e" stroke-width="1.4"/>'+T(410,135,'F',5.8,wh,{w:400}));
+  o.push('<path d="M19 150 q2.5 -6 5 0 M21.5 144 v7" fill="none" stroke="#6fdc3c" stroke-width="0.9"/>'+T(25,150.5,'2720',8.6,wh,{anchor:'start',w:400})+T(45,150.5,'mi',5.6,wh,{anchor:'start',w:400}));
+  o.push('<rect x="69" y="143.5" width="9" height="6" rx="0.8" fill="none" stroke="#ff3030" stroke-width="0.8"/><path d="M71 146.5 h2 M75 146.5 h2" stroke="#ff3030" stroke-width="0.7"/>');
+  o.push('<rect x="166" y="137" width="15" height="12" rx="1.5" fill="#d6d9dd"/><path d="M168.5 143 h10" stroke="#111" stroke-width="1.1" stroke-dasharray="2 1"/>');
+  o.push('<rect x="289" y="144" width="4" height="6" rx="0.6" fill="none" stroke="#f1f3f6" stroke-width="0.7"/>'+T(295,150.5,'219',8.6,wh,{anchor:'start',w:400})+T(309,150.5,'mi',5.6,wh,{anchor:'start',w:400}));
+  o.push(T(222,176,'<tspan id="cl-g-'+l+'">0.00</tspan> g',4.4,'#5d646d'));
+  return svgWrap(o.join(''),glowDef('cdg'+l,0.9),'<rect x="0" y="0" width="440" height="180" rx="22" fill="#000"/>');
 }
 /* ---------- Toyota Camry clusters ---------- */
 // 2012-14: three chrome-ringed analog dials lit white with blue inner rings; tach + LCD left, big speedo centre, fuel/MPG + LCD right
@@ -14654,7 +14709,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='730400ed24';let dismissed=null;
+(function(){const V='db89ecddd3';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
