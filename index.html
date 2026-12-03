@@ -64,6 +64,19 @@ font-family:'Roboto Mono',monospace;font-size:13px;margin-bottom:5px}
 .dyno-panel{background:#0b0e12;border:1px solid var(--line);border-top:none}.dyno-panel canvas{display:block;width:100%;height:auto}
 .stage3d{position:relative;width:100%;height:340px;background:#11151b;border:1px solid var(--line);overflow:hidden}
 .stage3d canvas{display:block;width:100%;height:100%}
+.stage3d:fullscreen{height:100vh;width:100vw;border:0}.stage3d:-webkit-full-screen{height:100vh;width:100vw;border:0}
+.tp-hud{position:absolute;inset:0;pointer-events:none;font-family:'Roboto Mono',monospace;color:#f2efe8}
+.tp-hud[hidden]{display:none}
+.tp-cars{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;max-width:calc(100% - 140px)}
+.tp-cars button{font:600 11px 'Roboto Mono',monospace;letter-spacing:.04em;padding:5px 9px;background:rgba(10,12,16,.72);color:#e9e4da;
+  border:1px solid rgba(255,255,255,.25);border-left-width:4px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-cars button.on{background:rgba(255,170,40,.92);color:#111;border-color:#ffb340}
+.tp-read{position:absolute;left:10px;bottom:10px;background:rgba(10,12,16,.66);padding:7px 11px;border:1px solid rgba(255,255,255,.18)}
+.tp-read b{font-size:26px;font-weight:600;letter-spacing:.02em}.tp-read span{font-size:11px;opacity:.75;margin-left:6px}
+.tp-hint{position:absolute;right:10px;bottom:10px;font-size:10.5px;opacity:.72;text-align:right;line-height:1.5;background:rgba(10,12,16,.5);padding:5px 8px}
+.tp-fs{position:absolute;right:10px;top:10px;pointer-events:auto;font:600 11px 'Roboto Mono',monospace;padding:6px 10px;background:rgba(10,12,16,.72);
+  color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
+@media (max-width:600px){.tp-hint{display:none}.tp-read b{font-size:20px}}
 .glfail{padding:26px;font-family:'Roboto Mono',monospace;font-size:13px;color:var(--dim);line-height:1.7}
 .viewbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;
 padding-top:10px;border-top:1px solid var(--line)}
@@ -498,7 +511,11 @@ footer p{margin-bottom:10px}
     <div class="bulb" id="b3"></div><div class="bulb" id="b4"></div>
     <span id="treeMsg">Ready to run</span>
   </div>
-  <div id="stage3d" class="stage3d"><div class="stage-empty" id="stageEmpty" hidden>Nothing Selected</div></div>
+  <div id="stage3d" class="stage3d"><div class="stage-empty" id="stageEmpty" hidden>Nothing Selected</div>
+    <div class="tp-hud" id="tpHud" hidden><div class="tp-cars" id="tpCars"></div>
+      <button type="button" class="tp-fs" id="tpFs">Full screen</button>
+      <div class="tp-read" id="tpRead"></div>
+      <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · F: full screen</div></div></div>
   <div id="dynoPanel" class="dyno-panel" hidden><canvas id="dynoCanvas" width="1100" height="470"></canvas></div>
   <div id="rcPanel" class="rc-panel" hidden>
     <div class="rc-tabs" id="rcTabs"><button type="button" data-t="mech" class="on">Mechanical</button><button type="button" data-t="tune">Tuning</button><button type="button" data-t="dyno">Dyno</button><button type="button" data-t="perf">Performance</button></div>
@@ -511,7 +528,11 @@ footer p{margin-bottom:10px}
       <option value="side">Trackside</option>
       <option value="wide">Wide (whole strip)</option>
       <option value="crowd">Spectator (start line)</option>
+      <option value="tp">Third person (pick a car)</option>
     </select>
+    <label for="tpCar" id="tpCarLbl" hidden>CAR</label>
+    <select id="tpCar" hidden></select>
+    <button type="button" id="fsBtn" title="Full-screen third-person view">Full screen</button>
     <label for="followMode" id="followLbl">FOLLOW</label>
     <select id="followMode">
       <option value="leader">The leader</option>
@@ -6044,6 +6065,10 @@ const FT_M=0.3048;
 let TH=null,scene=null,cam=null,rend=null,stageWrap=null,carObj={},roadMesh=null;
 let skidPool=[],skidUsed=0,ready=false,failed=false;
 const ORBIT={yaw:0.62,pitch:0.28,drag:false,px:0,py:0};   // chase-cam orbit angles
+/* Third-person camera: sits behind (or anywhere around) one chosen car and follows it down the strip.
+   yaw 0 = straight behind, pitch = height angle, dist = metres from the car. The chosen lane can be changed at
+   any time, before or during a run; the camera glides across to the new car instead of cutting. */
+const TP={yaw:0,pitch:0.2,dist:8.5,lane:null,last:null,bx:0,bz:0,camX:null,camZ:null};
 /* Dragging works before (and after) a run too: when no race animation has drawn a
    frame in the last moment, redraw the current scene ourselves. The drag also
    switches to the orbiting chase view so there is always something to rotate. */
@@ -6052,7 +6077,7 @@ function orbitIdleRedraw(){
   if(performance.now()-lastStageDraw<80||orbitPending)return;
   orbitPending=true;
   requestAnimationFrame(()=>{orbitPending=false;
-    const vs=document.getElementById('viewMode');if(vs&&vs.value!=='chase'){vs.value='chase';}
+    const vs=document.getElementById('viewMode');if(vs&&vs.value!=='chase'&&vs.value!=='tp'){vs.value='chase';}
     const st={total:raceDist()};
     if(typeof stageState!=='undefined'&&stageState)activeLanes().forEach(l=>{if(stageState[l])st[l]=stageState[l];});
     if(Object.keys(st).length>1)drawStage(st);else if(typeof blankStage==='function')blankStage();
@@ -6061,14 +6086,22 @@ function orbitIdleRedraw(){
 function bindOrbit(el){
   el.addEventListener('mousedown',e=>{if(e.button!==0)return;ORBIT.drag=true;ORBIT.px=e.clientX;ORBIT.py=e.clientY;e.preventDefault();});
   window.addEventListener('mousemove',e=>{if(!ORBIT.drag)return;
-    ORBIT.yaw+=(e.clientX-ORBIT.px)*0.008;ORBIT.px=e.clientX;
-    ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+(e.clientY-ORBIT.py)*0.006));ORBIT.py=e.clientY;orbitIdleRedraw();});
+    const dx=e.clientX-ORBIT.px,dy=e.clientY-ORBIT.py;ORBIT.px=e.clientX;ORBIT.py=e.clientY;
+    if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
+    else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
+    orbitIdleRedraw();});
+  el.addEventListener('wheel',e=>{const vm=viewMode();if(vm!=='tp'&&vm!=='chase')return;e.preventDefault();
+    const k=Math.exp(e.deltaY*0.0012);if(vm==='tp')TP.dist=Math.max(3,Math.min(45,TP.dist*k));else ORBIT.dist=Math.max(6,Math.min(60,(ORBIT.dist||17)*k));
+    orbitIdleRedraw();},{passive:false});
+  el.addEventListener('dblclick',()=>{if(viewMode()==='tp'){TP.yaw=0;TP.pitch=0.2;TP.dist=8.5;orbitIdleRedraw();}});
   window.addEventListener('mouseup',()=>{ORBIT.drag=false;});
   // touch
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;ORBIT.drag=true;ORBIT.px=e.touches[0].clientX;ORBIT.py=e.touches[0].clientY;},{passive:true});
   el.addEventListener('touchmove',e=>{if(!ORBIT.drag||e.touches.length!==1)return;
-    ORBIT.yaw+=(e.touches[0].clientX-ORBIT.px)*0.008;ORBIT.px=e.touches[0].clientX;
-    ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+(e.touches[0].clientY-ORBIT.py)*0.006));ORBIT.py=e.touches[0].clientY;orbitIdleRedraw();},{passive:true});
+    const dx=e.touches[0].clientX-ORBIT.px,dy=e.touches[0].clientY-ORBIT.py;ORBIT.px=e.touches[0].clientX;ORBIT.py=e.touches[0].clientY;
+    if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
+    else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
+    orbitIdleRedraw();},{passive:true});
   el.addEventListener('touchend',()=>{ORBIT.drag=false;});
 }
 let _nightState=null,_todState=null;
@@ -6129,6 +6162,32 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);
   if(f>=0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f;}else{r*=(1+f);g*=(1+f);b*=(1+f);}
   return 'rgb('+(r|0)+','+(g|0)+','+(b|0)+')';}
 function viewMode(){const e=document.getElementById('viewMode');return e?e.value:'chase';}
+function tpLane(lanes){if(TP.lane&&lanes.indexOf(TP.lane)>=0)return TP.lane;TP.lane=lanes[0];return lanes[0];}
+function tpCarName(l){const e=document.getElementById('name'+l+'f');return (e&&e.value)||('Lane '+l);}
+// chips across the top of the 3D view (and the CAR select under it) for picking the car to ride with
+let _tpSig='';
+function tpHud(lanes,st,l){
+  const hud=document.getElementById('tpHud');if(!hud)return;hud.hidden=false;
+  const sig=lanes.join(',')+'|'+lanes.map(tpCarName).join('|')+'|'+l;
+  if(sig!==_tpSig){_tpSig=sig;
+    const box=document.getElementById('tpCars');box.innerHTML='';
+    lanes.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className=k===l?'on':'';
+      b.style.borderLeftColor=(typeof LANE_COLORS!=='undefined'&&LANE_COLORS[k])||'#888';b.textContent=(i+1)+' · '+tpCarName(k);b.title='Ride with '+tpCarName(k);
+      b.addEventListener('click',e=>{e.stopPropagation();tpSelect(k);});box.appendChild(b);});
+    const sel=document.getElementById('tpCar');if(sel){sel.innerHTML=lanes.map(k=>'<option value="'+k+'">'+tpCarName(k).replace(/</g,'&lt;')+'</option>').join('');sel.value=l;}}
+  const c=st[l]||{},rd=document.getElementById('tpRead');
+  if(rd)rd.innerHTML='<b>'+Math.round(Math.max(0,c.mph||0))+'</b><span>MPH</span><span>'+Math.max(0,Math.round(c.ft||0))+' ft</span><span>'+((c.g||0)).toFixed(2)+' g</span>';
+}
+function tpSelect(l){TP.lane=l;_tpSig='';orbitIdleRedraw();}
+function tpRefreshUI(){const tp=viewMode()==='tp';
+  ['tpCar','tpCarLbl'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!tp;});
+  const h=document.getElementById('tpHud');if(h&&!tp)h.hidden=true;
+  const fs=document.getElementById('tpFs');if(fs)fs.textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Full screen';}
+function tpFullscreen(){const el=document.getElementById('stage3d');if(!el)return;
+  const cur=document.fullscreenElement||document.webkitFullscreenElement;
+  if(cur){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  const vs=document.getElementById('viewMode');if(vs&&vs.value!=='tp'){vs.value='tp';vs.dispatchEvent(new Event('change'));}
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);}
 function followMode(){const e=document.getElementById('followMode');return e?e.value:'leader';}
 
 /* Outlines drawn nose-right, ground at y=0, scaled at 1 unit = 1.55 in
@@ -11789,7 +11848,8 @@ function initStage(){
     stageWrap.innerHTML='<div class="glfail">3D view needs three.js, which loads from a CDN — '+
       'check your connection and reload.</div>';return;}
   TH=window.THREE;
-  const W=stageWrap.clientWidth||960,H=340;
+  const isFS=(document.fullscreenElement||document.webkitFullscreenElement)===stageWrap;
+  const W=stageWrap.clientWidth||960,H=isFS?(stageWrap.clientHeight||window.innerHeight):340;
   if(!rend){
     try{rend=new TH.WebGLRenderer({antialias:true,alpha:false});}
     catch(e){failed=true;
@@ -12349,10 +12409,20 @@ function drawStage(st){
     const cx=Math.min(t,st.total*FT_M+560);   // keep following through the braking run-out
     cam.position.set(cx,3.4,26);
     cam.lookAt(cx,1.1,0);
+  }else if(mode==='tp'&&lanes.length){
+    const l=tpLane(lanes),o=carObj[l];
+    const tx=o?o.grp.position.x+(o.S.wx*U)*0.3:st[l].ft*FT_M,tz=laneZ[l],ty=1.05;
+    // switching cars: start from wherever the camera was and glide over
+    if(TP.last!==l&&TP.camX!==null){TP.bx=TP.camX-tx;TP.bz=TP.camZ-tz;}
+    TP.last=l;TP.bx*=0.86;TP.bz*=0.86;if(Math.abs(TP.bx)<0.01)TP.bx=0;if(Math.abs(TP.bz)<0.01)TP.bz=0;
+    const fx=tx+TP.bx,fz=tz+TP.bz,R=TP.dist,cp=Math.cos(TP.pitch);
+    cam.position.set(fx-R*cp*Math.cos(TP.yaw),Math.max(0.35,ty+0.45+R*Math.sin(TP.pitch)),fz+R*cp*Math.sin(TP.yaw));
+    cam.lookAt(fx+1.4,ty,fz);TP.camX=fx;TP.camZ=fz;
+    tpHud(lanes,st,l);
   }else{
     // chase: orbit around the followed car with mouse-drag yaw/pitch
     const t=Math.min((followMode()==='leader'?lead:trail)*FT_M,st.total*FT_M+560);
-    const R=17, yaw=ORBIT.yaw, pitch=ORBIT.pitch;
+    const R=ORBIT.dist||17, yaw=ORBIT.yaw, pitch=ORBIT.pitch;
     const cx=t, cz=0, cy=1.2;
     cam.position.set(
       cx - R*Math.cos(pitch)*Math.cos(yaw),
@@ -12686,10 +12756,29 @@ document.getElementById('racerCount').addEventListener('change',e=>{
   syncVenue();reset();refreshAll();
 });
 syncVenue();
+document.getElementById('fsBtn').addEventListener('click',tpFullscreen);
+document.getElementById('tpFs').addEventListener('click',e=>{e.stopPropagation();tpFullscreen();});
+document.getElementById('tpCar').addEventListener('change',e=>tpSelect(e.target.value));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{tpRefreshUI();ready=false;initStage();
+  if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();}));
+// keyboard for the third-person camera (ignored while typing in a field)
+window.addEventListener('keydown',e=>{
+  if(viewMode()!=='tp')return;const t=e.target;if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&t.type!=='range')return;
+  const L=activeLanes();let hit=true;
+  if(/^[1-4]$/.test(e.key)){const k=L[+e.key-1];if(k)tpSelect(k);}
+  else if(e.key==='c'||e.key==='C'){const i=L.indexOf(tpLane(L));tpSelect(L[(i+(e.shiftKey?L.length-1:1))%L.length]);}
+  else if(e.key==='ArrowLeft')TP.yaw+=0.12;else if(e.key==='ArrowRight')TP.yaw-=0.12;
+  else if(e.key==='ArrowUp')TP.pitch=Math.min(1.35,TP.pitch+0.08);else if(e.key==='ArrowDown')TP.pitch=Math.max(-0.08,TP.pitch-0.08);
+  else if(e.key==='+'||e.key==='=')TP.dist=Math.max(3,TP.dist/1.15);else if(e.key==='-'||e.key==='_')TP.dist=Math.min(45,TP.dist*1.15);
+  else if(e.key==='r'||e.key==='R'){TP.yaw=0;TP.pitch=0.2;TP.dist=8.5;}
+  else if(e.key==='f'||e.key==='F')tpFullscreen();
+  else hit=false;
+  if(hit){e.preventDefault();orbitIdleRedraw();}});
 ['viewMode','followMode'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+  tpRefreshUI();
   document.getElementById('followLbl').style.opacity=
     document.getElementById('viewMode').value==='wide'?'0.35':'1';
-  document.getElementById('followMode').disabled=document.getElementById('viewMode').value==='wide';
+  document.getElementById('followMode').disabled=/wide|tp/.test(document.getElementById('viewMode').value);
   if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}
   else blankStage();
 }));
@@ -14709,7 +14798,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='db89ecddd3';let dismissed=null;
+(function(){const V='3688502161';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
