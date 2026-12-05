@@ -6278,7 +6278,7 @@ function tpClDock(l){const box=document.getElementById('tpCl');if(!box)return;
   const now=performance.now();if(TPCL.lane===l&&now-TPCL.t<33)return;TPCL.t=now;
   if(TPCL.lane!==l||!TPCL.src||!TPCL.src.isConnected){
     const ref=document.getElementById('cl-gear-'+l)||document.getElementById('nd-rpm-'+l),card=ref&&ref.closest('.cluster');
-    TPCL.src=card&&card.querySelector('.nccl,.dials');TPCL.lane=l;TPCL.last='';if(!TPCL.src){box.innerHTML='';return;}}
+    TPCL.src=card&&card.querySelector('.nccl,.dials,.bmcl');TPCL.lane=l;TPCL.last='';if(!TPCL.src){box.innerHTML='';return;}}
   const html=TPCL.src.outerHTML;if(html===TPCL.last)return;TPCL.last=html;
   box.innerHTML=html.replace(/\sid="([^"]+)"/g,' id="tp_$1"').replace(/url\(#([^)]+)\)/g,'url(#tp_$1)').replace(/href="#([^"]+)"/g,'href="#tp_$1"');}
 function tpLane(lanes){if(TP.lane&&lanes.indexOf(TP.lane)>=0)return TP.lane;TP.lane=lanes[0];return lanes[0];}
@@ -14949,7 +14949,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='aa5eb54731';let dismissed=null;
+(function(){const V='645ec8310a';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
