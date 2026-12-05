@@ -1343,10 +1343,14 @@ class EngineVoice{
     [this.osc,this.osc2,this.sub,this.whine].forEach(o=>o.start(t));
     this.noise.start(t);this.scr.start(t);
     this.out.gain.setTargetAtTime(0.9*(cfg.vol||1),t,0.05);
+    this.pack=pack;
     this.smp=(pack&&pack.ready&&!this.electric)?(pack.grain?new GrainEngine(ctx,pack,this.out):new SampleEngine(ctx,pack,this.out)):null;
   }
   update(rpm,load,boost,slipAmt,shifting,mph){
     if(this.dead)return;
+    // the car's recording finished downloading after this voice started: switch over to it now instead of
+    // playing the synthesized stand-in for the rest of the run
+    if(!this.smp&&!this.electric&&this.pack&&this.pack.ready)this.smp=this.pack.grain?new GrainEngine(this.ctx,this.pack,this.out):new SampleEngine(this.ctx,this.pack,this.out);
     const ctx=this.ctx,t=ctx.currentTime,cfg=this.cfg;
     if(this.electric){
       /* A real EV is nearly silent. By law it plays a soft pedestrian-warning hum
@@ -14945,7 +14949,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='e657fb91fb';let dismissed=null;
+(function(){const V='aa5eb54731';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
