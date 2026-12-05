@@ -2226,6 +2226,8 @@ Object.assign(PRESETS,{
  ct4_21_27:Object.assign({},P1,{name:"2021 Cadillac CT4 Premium Luxury 2.7T AWD",mfr:"Cadillac",hp:309,hpRpm:5600,tq:348,rated:[309,348],tqRpm:3000,redline:6000,ind:"single",disp:2.7,engSound:"i4",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.0,0.85,0.69,0.64],fd:3.23,drive:"awd",trans:"auto",layout:"front",tire:"allseason",weight:3640,dist:53,tireD:26.0,cda:7.0,wb:109.3,cg:20.5,launch:"bb",launchRpm:1800,modes:["normal","sport"],mode:"normal"}),
  ct4v_21:Object.assign({},P1,{name:"2021 Cadillac CT4-V",mfr:"Cadillac",hp:325,hpRpm:5600,tq:380,rated:[325,380],tqRpm:3000,redline:6000,ind:"single",disp:2.7,engSound:"i4",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.0,0.85,0.69,0.64],fd:3.23,drive:"rwd",trans:"auto",layout:"front",tire:"summer",weight:3616,dist:52,tireD:25.1,cda:7.0,wb:109.3,cg:20.5,launch:"lc",launchRpm:2500,modes:["normal","sport","track"],mode:"normal"}),
  ct4v_21_awd:Object.assign({},P1,{name:"2021 Cadillac CT4-V AWD",mfr:"Cadillac",hp:325,hpRpm:5600,tq:380,rated:[325,380],tqRpm:3000,redline:6000,ind:"single",disp:2.7,engSound:"i4",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.0,0.85,0.69,0.64],fd:3.23,drive:"awd",trans:"auto",layout:"front",tire:"summer",weight:3730,dist:53,tireD:25.1,cda:7.0,wb:109.3,cg:20.5,launch:"lc",launchRpm:2500,modes:["normal","sport","track"],mode:"normal"}),
+ ct5bw_22m:Object.assign({},P1,{name:"2022 Cadillac CT5-V Blackwing (6-speed manual)",mfr:"Cadillac",hp:668,hpRpm:6500,tq:659,rated:[668,659],tqRpm:3600,redline:6500,ind:"roots",disp:6.2,engSound:"v8h",gears:[2.66,1.78,1.30,1.0,0.74,0.50],fd:3.73,drive:"rwd",trans:"manual",layout:"front",tire:"summer",weight:4123,dist:53,tireD:26.6,cda:7.6,wb:116.0,cg:20,launch:"lc",launchRpm:3000,modes:["normal","sport","track"],mode:"normal"}),
+ ct5bw_22a:Object.assign({},P1,{name:"2022 Cadillac CT5-V Blackwing (10-speed auto)",mfr:"Cadillac",hp:668,hpRpm:6500,tq:659,rated:[668,659],tqRpm:3600,redline:6500,ind:"roots",disp:6.2,engSound:"v8h",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.0,0.85,0.69,0.64],fd:2.85,drive:"rwd",trans:"auto",layout:"front",tire:"summer",weight:4142,dist:53,tireD:26.6,cda:7.6,wb:116.0,cg:20,launch:"lc",launchRpm:3000,modes:["normal","sport","track"],mode:"normal"}),
  ct4bw_22m:Object.assign({},P1,{name:"2022 Cadillac CT4-V Blackwing (6-speed manual)",mfr:"Cadillac",hp:472,hpRpm:5750,tq:445,rated:[472,445],tqRpm:3500,redline:6500,ind:"twin",disp:3.6,engSound:"v6",gears:[2.97,2.07,1.43,1.0,0.84,0.57],fd:3.73,drive:"rwd",trans:"manual",layout:"front",tire:"summer",weight:3746,dist:53,tireD:25.6,cda:7.2,wb:109.3,cg:20,launch:"lc",launchRpm:3000,modes:["normal","sport","track"],mode:"normal"}),
  ct4bw_22a:Object.assign({},P1,{name:"2022 Cadillac CT4-V Blackwing (10-speed auto)",mfr:"Cadillac",hp:472,hpRpm:5750,tq:445,rated:[472,445],tqRpm:3500,redline:6500,ind:"twin",disp:3.6,engSound:"v6",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.0,0.85,0.69,0.64],fd:2.85,drive:"rwd",trans:"auto",layout:"front",tire:"summer",weight:3795,dist:53,tireD:25.6,cda:7.2,wb:109.3,cg:20,launch:"lc",launchRpm:3000,modes:["normal","sport","track"],mode:"normal"}),
  /* --- Ford Explorer 2020 (sixth generation): only trims with their own power figure or drivetrain; no hybrid.
@@ -5728,7 +5730,7 @@ function buildClusters(){
     const lambo=cs?cs==='lambo':/lamborghini/i.test(nm);
     const yr=parseInt(nm,10)||0;
     const isAcc=/\baccord\b/i.test(nm);
-    const NEWC={mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
+    const NEWC={mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
@@ -6667,7 +6669,8 @@ function wheelSpec(body,name){
     else if(/sport/.test(n)){f=r=ty(22,275,50);style='seven';finish='black';cal='silver';}
     else{f=r=ty(22,275,50);style='seven';finish='chrome';cal='silver';}
   }else if(body==='ct4'){
-    if(/blackwing/.test(n)){f=ty(18,255,35);r=ty(18,275,35);style='ten';finish='gunmetal';cal='red';}
+    if(/ct5-v blackwing/.test(n)){f=ty(19,275,35);r=ty(19,305,30);style='ten';finish='gunmetal';cal='red';}
+    else if(/blackwing/.test(n)){f=ty(18,255,35);r=ty(18,275,35);style='ten';finish='gunmetal';cal='red';}
     else if(/ct4-v/.test(n)){f=ty(18,225,40);r=ty(18,255,35);style='ten';finish='gunmetal';cal='red';}
     else{f=r=ty(18,225,45);style='split5';finish='silver';cal='silver';}
   }else if(body==='explorer'){
@@ -8331,7 +8334,7 @@ function buildExplorerBP(colorHex,name){
 function b7Kind(name){const n=(name||'').toLowerCase(),yr=parseInt(name,10)||0;
   if(/mercedes/.test(n)&&/\bc ?(300|43|63)\b/.test(n)&&yr>=2015&&yr<=2021)return 'w205';
   if(/cadillac escalade/.test(n)&&yr>=2021)return 'escalade5';
-  if(/cadillac ct4/.test(n)&&yr>=2020)return 'ct4';
+  if(/cadillac ct[45]/.test(n)&&yr>=2020)return 'ct4';
   return null;}
 // helpers shared by the three builders: a strip laid on the greenhouse flank (window trim, tall tail lamps),
 // a Mercedes/Cadillac badge, and dark wheel-house liners
@@ -11612,7 +11615,11 @@ function buildF1(colorHex,name){
 
 function buildCarRaw(bodyKey,colorHex,carName){
   if(explorerKind(carName))return buildExplorerBP(colorHex,carName);
-  {const k7=b7Kind(carName);if(k7==='w205')return buildW205BP(colorHex,carName);if(k7==='escalade5')return buildEscaladeBP(colorHex,carName);if(k7==='ct4')return buildCT4BP(colorHex,carName);}
+  {const k7=b7Kind(carName);if(k7==='w205')return buildW205BP(colorHex,carName);if(k7==='escalade5')return buildEscaladeBP(colorHex,carName);if(k7==='ct4'){const o=buildCT4BP(colorHex,carName);
+    // CT5: the same design language on a bigger car (4924 mm long, 2947 mm wheelbase, 1883 mm wide, 1452 mm tall),
+    // so the CT4 body is stretched to its size
+    if(/ct5/i.test(carName)){o.grp.scale.x*=1.04;o.grp.scale.y*=1.022;o.grp.scale.z*=1.037;}
+    return o;}}
   {const k6=bp6Kind(carName);if(k6)return buildBP6(k6,colorHex,carName);}
   {const k4=bp4Kind(carName);if(k4)return buildBP4(k4,colorHex,carName);}
   {const k5=bp5Kind(carName);if(k5)return buildBP5(k5,colorHex,carName);}
@@ -14459,7 +14466,7 @@ function showSlip(rA,rB){
    host's presence carries the room settings, each player's carries their car.
    The physics are deterministic, so a race needs no streaming at all — every
    screen loads the same cars and conditions and computes the identical race. */
-const MP_PRICE={c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
+const MP_PRICE={ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
  challSXT11:25000,challRT23:39000,scatpack23:47000,hellcat23:67000,demon170:100000,z06:107000,porsche911:114000,
  camaro16v6:26700,elantraN:33000,sq5:54000,durangoHC:96000,mclaren720s:285000,mclaren765LT:358000,porscheGT3:162000,
  camaroSS19:37000,camaroZL1:62000,corvetteC7Z06:80000,corvetteC8:59000,shelbyGT350:60000,shelbyGT500:73000,
@@ -14938,7 +14945,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='ea40ea29bb';let dismissed=null;
+(function(){const V='e657fb91fb';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
