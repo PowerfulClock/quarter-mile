@@ -70,7 +70,7 @@ font-family:'Roboto Mono',monospace;font-size:13px;margin-bottom:5px}
 #speedfx{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 80%,rgba(0,0,0,.6) 100%)}
 .tp-set{position:absolute;right:10px;top:44px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:auto}
 .tp-set button{font:600 11px 'Roboto Mono',monospace;padding:5px 9px;background:rgba(10,12,16,.72);color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
-.tp-cl{position:absolute;left:0;right:0;margin:0 auto;bottom:8px;width:min(330px,34vw);pointer-events:none;
+.tp-cl{position:absolute;left:0;right:0;margin:0 auto;bottom:10px;width:min(600px,46vw);pointer-events:none;
   background:rgba(6,7,9,.55);border-radius:14px;padding:3px 6px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .tp-cl:empty{display:none}.tp-cl .nccl{margin:0}.tp-cl .dials{gap:4px;justify-content:center}.tp-cl .dials svg{max-width:48%;height:auto}
 .tp-g{position:absolute;right:10px;top:44px;pointer-events:auto;font:600 11px 'Roboto Mono',monospace;padding:5px 9px;background:rgba(10,12,16,.72);
@@ -14938,7 +14938,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='ca0232ca59';let dismissed=null;
+(function(){const V='ea40ea29bb';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
