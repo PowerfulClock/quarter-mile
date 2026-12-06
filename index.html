@@ -4768,7 +4768,9 @@ function displayF1(l,c,tk,rf){
   const leds=[];for(let i=0;i<15;i++){const x=106+i*16,col=i<5?'#2bd94a':i<10?'#ff2a2a':'#3a6cff';
     leds.push('<circle cx="'+x+'" cy="30" r="5.4" fill="'+col+'" filter="url(#f1g'+l+')"/>');}
   o.push('<g>'+Array.from({length:15},(_,i)=>'<circle cx="'+(106+i*16)+'" cy="30" r="5.4" fill="#26282c"/>').join('')+'</g>');
-  o.push('<g id="nd-rpm-'+l+'" data-segs="1" data-pw="0,0|'+(rl*0.6/(tk*1000)).toFixed(3)+',0|'+(rl*0.98/(tk*1000)).toFixed(3)+',1|1,1">'+leds.join('')+'</g>');
+  // shift lights: during a run they count up to the rpm this car actually shifts at in the current gear (all 15 lit
+  // = shift now, flashing if it hangs on); before the run they fall back to a sweep up to the redline
+  o.push('<g id="nd-rpm-'+l+'" data-segs="1" data-shiftled="1" data-max="'+(tk*1000)+'" data-pw="0,0|'+(rl*0.6/(tk*1000)).toFixed(3)+',0|'+(rl*0.98/(tk*1000)).toFixed(3)+',1|1,1">'+leds.join('')+'</g>');
   o.push('<rect x="132" y="44" width="176" height="104" rx="6" fill="#06080a" stroke="#2c2f35"/>');
   o.push(T(220,118,'N',58,'#fff',{w:700,id:'cl-gear2-'+l,fam:'Roboto Mono, monospace',extra:' data-pre=""'}));
   o.push(T(146,62,'<tspan id="cl-mph-'+l+'">0</tspan>',15,'#fff',{anchor:'start',fam:'Roboto Mono, monospace'}),T(146,72,'MPH',6,'#9aa0aa',{anchor:'start'}));
@@ -5932,6 +5934,10 @@ function applyGauge(el,f){
   const d=el.dataset;
   if(d.a0!=null){const q=pwMap(d.pw,f);el.setAttribute('transform','rotate('+(+d.a0+(+d.span)*q).toFixed(1)+' '+d.cx+' '+d.cy+')');return true;}
   if(d.arc!=null){el.setAttribute('stroke-dasharray',(pwMap(d.pw,f)*1000).toFixed(1)+' 1000');return true;}
+  if(d.segs!=null&&d.shiftled!=null&&el._shift){const kids=el.children,K=kids.length,rpm=f*(+d.max),sh=el._shift,st=sh-Math.max(1500,sh*0.16);
+    let n=Math.max(0,Math.min(K,Math.round((rpm-st)/(sh-st)*K)));
+    if(rpm>=sh-40&&((performance.now()/70)|0)%2)n=0;                       // at the shift point: the whole bar flashes
+    if(el._n!==n){el._n=n;for(let i=0;i<K;i++)kids[i].setAttribute('opacity',i<n?'1':'0');}return true;}
   if(d.segs!=null){const kids=el.children,n=Math.round(pwMap(d.pw,f)*kids.length);
     if(el._n!==n){el._n=n;for(let i=0;i<kids.length;i++)kids[i].setAttribute('opacity',i<n?'1':'0');}return true;}
   if(d.hbar!=null){el.setAttribute('width',(f*(+d.w)).toFixed(1));return true;}
@@ -14257,6 +14263,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         stage[l]._label=P.label;stage[l]._slip=P.slip;stage[l]._load=P.load;
         setTyreReadout(l,PRE.tyreAt(l,el),c.tire);
       }
+      {const led=document.getElementById('nd-rpm-'+l);if(led)led._shift=0;}   // staging: shift lights sweep to the redline
       setNeedle('nd-rpm-'+l,rpm/meta.tachMax);
       setNeedle('nd-spd-'+l,mph/meta.spdMax);
       const em=document.getElementById('cl-mph-'+l);
@@ -14353,6 +14360,11 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         if(s.tt!=null)setTyreReadout(l,s.tt,r.car.tire);
         const meta=clusterMeta[l]||{tachMax:8000,spdMax:220};
         setNeedle('nd-spd-'+l,mph/meta.spdMax);
+        {const led=document.getElementById('nd-rpm-'+l);
+         if(led&&led.dataset.shiftled!=null){
+           // the rpm this car really shifts at in each gear, read off its own run
+           if(!r._shiftAt){r._shiftAt={};let pg=null,pr=0;for(const q of r.trace){if(pg!=null&&q.gear>pg&&r._shiftAt[pg]==null)r._shiftAt[pg]=pr;pg=q.gear;pr=q.rpm;}}
+           led._shift=r._shiftAt[s.gear]||r.car.redline;}}
         setNeedle('nd-rpm-'+l,s.rpm/meta.tachMax);
         const em=document.getElementById('cl-mph-'+l);
         if(em){em.textContent=mph.toFixed(0);
@@ -14949,7 +14961,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='645ec8310a';let dismissed=null;
+(function(){const V='8fadc7b756';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
