@@ -1957,18 +1957,26 @@ Object.assign(PRESETS,{
 });
 
 Object.assign(PRESETS,{
- /* --- Bugatti: quad-turbo W16, AWD --- */
+ /* --- Bugatti: quad-turbo W16, AWD ---
+    Weights are as-driven (fuel and driver). Veyron 16.4 checked against an owner's 10.17 s @ 139.4 mph at
+    Palm Beach; Chiron sits between an owner's 9.9 s (Drag Times) and Car and Driver's 9.1 s Super Sport. */
  veyron:Object.assign({},P1,{name:"2008 Bugatti Veyron 16.4",mfr:"Bugatti",hp:987,hpRpm:6000,tq:922,tqRpm:2200,redline:6500,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4162,dist:45,tireD:27.6,cda:7.4,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4300,dist:45,tireD:27.6,cda:8.0,wb:106.7,cg:18.5,
   launchRpm:3200,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  veyron_ss:Object.assign({},P1,{name:"2011 Bugatti Veyron Super Sport",mfr:"Bugatti",hp:1184,hpRpm:6400,tq:1106,tqRpm:3000,redline:6500,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4052,dist:45,tireD:27.6,cda:7.8,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4190,dist:45,tireD:27.6,cda:7.8,wb:106.7,cg:18.5,
   launchRpm:3400,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  chiron:Object.assign({},P1,{name:"2018 Bugatti Chiron",mfr:"Bugatti",hp:1479,hpRpm:6700,tq:1180,tqRpm:2000,redline:6900,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4400,dist:44,tireD:28.3,cda:8.6,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4570,dist:44,tireD:28.3,cda:8.0,wb:106.7,cg:18.5,
+  launchRpm:3600,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
+ /* Chiron Super Sport: 1,600 PS (1,578 hp) at 7,050 rpm, longtail body (+250 mm) for 440 km/h, taller
+    final drive. Car and Driver measured 0-100 mph 4.1 s, 1/4 mile 9.1 s @ 161 mph, 1/2 mile @ 197 mph. */
+ chiron_ss:Object.assign({},P1,{name:"2022 Bugatti Chiron Super Sport",mfr:"Bugatti",hp:1578,hpRpm:7050,tq:1180,tqRpm:2250,redline:7100,
+  ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.40,drive:"awd",trans:"dct",
+  layout:"mid",tire:"summer",weight:4587,dist:44,tireD:28.3,cda:8.2,wb:106.7,cg:18.5,
   launchRpm:3600,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  /* --- Koenigsegg --- */
  agera_rs:Object.assign({},P1,{name:"2017 Koenigsegg Agera RS",mfr:"Koenigsegg",hp:1160,hpRpm:7800,tq:944,tqRpm:4100,redline:8250,
@@ -2827,12 +2835,12 @@ function modelFamily(name,mfr){
 function hasCustomModel(body,name){
   if(body==='mustang'&&(isS550(name)||isS197(name)||isS650(name)))return true;
   if(['durango','charger','camaro','crownvic','challenger','viper','viperacr'].indexOf(body)>=0)return true;
-  return !!(evKind(name)||audiKind(name)||fordKind(name)||chevyKind(name)||bmwKind(name)||jpKind(name)||luxKind(name)||vwKind(name)||bp3Kind(name)||bp4Kind(name)||bp5Kind(name)||bp6Kind(name)||explorerKind(name)||b7Kind(name));
+  return !!(evKind(name)||audiKind(name)||fordKind(name)||chevyKind(name)||bmwKind(name)||jpKind(name)||luxKind(name)||vwKind(name)||bp3Kind(name)||bp4Kind(name)||bp5Kind(name)||bp6Kind(name)||explorerKind(name)||b7Kind(name)||bugattiKind(name));
 }
 function hasCustomCluster(body,name){
   const nm=name||'',yr=parseInt(nm,10)||0;
   if(['challenger','camaro','mustang'].indexOf(body)>=0)return true;
-  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1/i.test(nm))return true;
+  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti/i.test(nm))return true;
   if(/charger/i.test(nm)&&yr>=2024)return true;
   if(/corvette/i.test(nm)&&/\bC[678]\b/.test(nm))return true;
   if(/mustang|shelby/i.test(nm)&&yr>=2005)return true;
@@ -5241,6 +5249,109 @@ function displayCamaro5(l,c,tk,rf){
   return svgWrap(o.join(''),'','<rect x="2" y="2" width="436" height="176" rx="20" fill="#0d0d0f"/>');
 }
 
+/* Bugatti Veyron: five round chrome-ringed dials set in the tan leather binnacle. A big rev counter
+   (0-8 x1000) in the middle with a small screen under the hub (odometer, outside temperature, PRNDS),
+   the Power gauge (PS, 0-1200) on the left, the 280 mph speedometer on the right with a digital readout,
+   oil temperature and fuel in the two small dials up top. Red-orange needles, white numerals. */
+function displayVeyron(l,c,tk,rf){
+  clusterMeta[l].tachMax=8000;
+  const ss=/super sport/i.test(c.name||''),o=[],ring='url(#vyr'+l+')',face='url(#vyf'+l+')',nd='#ff3d1c',wh='#f2f2f0';
+  const hub={r:9,fill:'#0c0d0f',stroke:'#777',w:1.4};
+  const dial=(cx,cy,r)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+5)+'" fill="#2a1a0e" opacity="0.55"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+face+'" stroke="'+ring+'" stroke-width="4.5"/>';
+  // binnacle: tan leather
+  o.push('<path d="M6 176 L6 70 Q6 8 70 8 L370 8 Q434 8 434 70 L434 176 Z" fill="url(#vyl'+l+')"/>');
+  /* ---- rev counter ---- */
+  const cx=220,cy=90,R=78;
+  o.push(dial(cx,cy,R));
+  o.push('<path d="'+arcD(cx,cy,R-26,-100,100)+'" fill="none" stroke="#2f6bff" stroke-width="7" opacity="0.18"/>');   // the blue light wash
+  o.push(gDial({cx,cy,R:R-3,a0:-135,span:270,redFrac:8000*rf/8000,scale:uniScale(8,4,i=>i),red:{r:R-5,col:'#c81a14',w:2.5},
+    ticks:{lM:8,wM:2.2,lm:4,wm:1,cM:wh,cm:'#cfcfcf',red:'#e0261c'},lab:{r:R-22,sz:17,w:500,col:wh},
+    needle:{id:'nd-rpm-'+l,col:nd,r0:-16,r1:R-8,w:3.4,tw:1.4,hub:{r:11,fill:'#0b0c0e',stroke:'#8a8f96',w:1.6}}}));
+  o.push('<rect x="'+(cx-27)+'" y="'+(cy+22)+'" width="54" height="34" rx="3" fill="#0a1830" stroke="#4c5a70" stroke-width="0.8"/>');
+  o.push(T(cx+20,cy+31,'0 mi',6.5,'#cfe0ff',{anchor:'end'}),T(cx+12,cy+41,Math.round(ambient())+'°F',7,'#cfe0ff'));
+  o.push('<rect x="'+(cx-23)+'" y="'+(cy+45)+'" width="46" height="9" fill="#dfe8f5"/>');
+  o.push(T(cx-14,cy+52.5,'PRN',7,'#0a1830',{w:700}),T(cx+12,cy+52.5,'D1',7.5,'#0a1830',{w:800,id:'cl-gear2-'+l,extra:' data-pre="D"'}));
+  o.push(T(cx,cy+73,'1/min x 1000',6,wh,{w:500}));
+  /* ---- Power (PS) ---- */
+  const px=74,py=114,pr=56;
+  o.push(dial(px,py,pr));
+  // the needle follows the engine's output across the rev range (Veyron 1001 PS @ 6000, Super Sport 1200 @ 6400)
+  const pw=ss?'0,0|0.125,0.08|0.275,0.38|0.5,0.7|0.7,0.93|0.8,1|1,0.92':'0,0|0.125,0.07|0.275,0.33|0.5,0.6|0.6875,0.82|0.75,0.834|0.8125,0.8|1,0.74';
+  o.push(gDial({cx:px,cy:py,R:pr-3,a0:-135,span:270,pw,scale:uniScale(12,1,i=>i>0?i*100:''),
+    ticks:{lM:6,wM:1.6,lm:3,wm:0.8,cM:wh,cm:'#bbb'},lab:{r:pr-15,sz:7.6,w:500,col:wh},
+    needle:{id:'nd-rpm-'+l+'-2',col:nd,r0:-10,r1:pr-7,w:2.8,tw:1.1,hub}}));
+  o.push('<circle cx="'+(px+8)+'" cy="'+(py-20)+'" r="5" fill="#16a34a"/>'+T(px+8,py-17.6,'P',6,'#fff',{w:800}));
+  o.push('<rect x="'+(px-15)+'" y="'+(py+16)+'" width="30" height="10" rx="1.5" fill="#050608" stroke="#555" stroke-width="0.6"/>'+T(px,py+24,'2831',7.5,'#e6e6e6',{w:600}));
+  o.push('<ellipse cx="'+px+'" cy="'+(py+34)+'" rx="7" ry="3.6" fill="#b3121a" stroke="#ddd" stroke-width="0.6"/>'+T(px,py+35.6,'BUGATTI',2.6,'#fff',{w:700}));
+  o.push(T(px,py+46,'Power/PS',5.5,wh,{w:500}));
+  /* ---- speedometer, 280 mph ---- */
+  const sx=366,sy=114,sr=56;
+  o.push(dial(sx,sy,sr));
+  o.push(gDial({cx:sx,cy:sy,R:sr-3,a0:-135,span:270,scale:uniScale(14,1,i=>i>0?i*20:''),
+    ticks:{lM:6,wM:1.6,lm:3,wm:0.8,cM:wh,cm:'#bbb'},lab:{r:sr-15,sz:8,w:500,col:wh},
+    needle:{id:'nd-spd-'+l,col:nd,r0:-10,r1:sr-7,w:2.8,tw:1.1,hub}}));
+  o.push('<rect x="'+(sx-14)+'" y="'+(sy+16)+'" width="28" height="10" rx="1.5" fill="#050608" stroke="#555" stroke-width="0.6"/>'+T(sx,sy+24,'000',7.5,'#e6e6e6',{id:'cl-mph-'+l}));
+  o.push('<ellipse cx="'+sx+'" cy="'+(sy+34)+'" rx="7" ry="3.6" fill="#b3121a" stroke="#ddd" stroke-width="0.6"/>'+T(sx,sy+35.6,'BUGATTI',2.6,'#fff',{w:700}));
+  o.push(T(sx,sy+46,'mph',6,wh,{w:500}));
+  /* ---- oil temperature and fuel ---- */
+  const small=(x,y,lab,deg,rd)=>{let s=dial(x,y,22);
+    s+=gDial({cx:x,cy:y,R:20,a0:-120,span:240,redFrac:rd||0,scale:uniScale(lab.length-1,1,i=>lab[i]),red:{r:19,col:'#c81a14',w:2},
+      ticks:{lM:4,wM:1.2,lm:2,wm:0.6,cM:wh,cm:'#bbb'},lab:{r:12.5,sz:5.4,w:500,col:wh}});
+    return s+staticNeedle(x,y,-3,17,deg,nd,1.8)+'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#0b0c0e" stroke="#777" stroke-width="0.8"/>';};
+  o.push(small(118,30,['50','','150','200'],-40,0.8),small(322,30,['5','10','15','20','25'],50));
+  return svgWrap(o.join(''),
+    '<linearGradient id="vyr'+l+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#8d939b"/><stop offset="0.7" stop-color="#e9ecef"/><stop offset="1" stop-color="#6e747c"/></linearGradient>'+
+    '<radialGradient id="vyf'+l+'" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#2a2e35"/><stop offset="0.7" stop-color="#121418"/><stop offset="1" stop-color="#07080a"/></radialGradient>'+
+    '<linearGradient id="vyl'+l+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4a"/><stop offset="0.55" stop-color="#94603a"/><stop offset="1" stop-color="#7a4c2c"/></linearGradient>',
+    '<rect x="0" y="0" width="440" height="180" rx="18" fill="#1a1410"/>');
+}
+/* Bugatti Chiron: a half-moon binnacle with a chrome edge. One analogue speedometer in the middle
+   (0-300 mph, fine ticks, EB logo, long thin white needle with a ring hub, digital speed under it).
+   The screen on the left draws the rev counter (1/min x1000) and the Power gauge (PS) as glowing
+   blue arcs; the screen on the right shows the car's menus. */
+function displayChiron(l,c,tk,rf){
+  clusterMeta[l].tachMax=8000;
+  const ss=/super sport/i.test(c.name||''),o=[],wh='#f4f6f8',bl='#2a7dff',cx=220,cy=98,R=80;
+  // binnacle
+  o.push('<path d="M14 174 L14 132 A206 150 0 0 1 426 132 L426 174 Z" fill="#06080b" stroke="url(#chr'+l+')" stroke-width="3.2"/>');
+  o.push('<path d="M22 168 L22 134 A198 142 0 0 1 418 134 L418 168 Z" fill="url(#chs'+l+')"/>');
+  /* ---- left screen: revs and power as blue arcs ---- */
+  const ox=202,oy=170,ang=p=>-86+36*p;
+  const arcPath=(r,id,extra)=>'<path id="'+id+'" data-arc="1"'+(extra||'')+' pathLength="1000" stroke-dasharray="0 1000" d="'+arcD(ox,oy,r,ang(0),ang(1))+'" fill="none" stroke="'+bl+'" stroke-width="4" filter="url(#chg'+l+')"/>';
+  o.push('<path d="'+arcD(ox,oy,152,ang(0),ang(1))+'" fill="none" stroke="#1d3f7a" stroke-width="1.2"/>');
+  o.push(arcPath(152,'nd-rpm-'+l));
+  for(let i=0;i<=8;i++){const p=i/8,q=pol(ox,oy,142,ang(p)),red=p>=rf-1e-6;
+    o.push(tickL(ox,oy,149,155,ang(p),red?'#ff3b30':'#9fb4d8',1));if(i%2===0)o.push(T(q[0]+4,q[1]+3,i,9,red?'#ff5a4a':wh,{w:600}));}
+  const pw=ss?'0,0|0.125,0.08|0.25,0.32|0.5,0.65|0.75,0.97|0.88,1|1,0.95':'0,0|0.125,0.08|0.25,0.3|0.5,0.61|0.75,0.91|0.8375,1|0.8875,0.97|1,0.9';
+  o.push('<path d="'+arcD(ox,oy,118,ang(0),ang(1))+'" fill="none" stroke="#1d3f7a" stroke-width="1.2"/>');
+  o.push(arcPath(118,'nd-rpm-'+l+'-2',' data-pw="'+pw+'"'));
+  [0,500,1000,1500].forEach((v,i)=>{const q=pol(ox,oy,108,ang(v/1500));o.push(T(q[0]+6,q[1]+3,v,6.5,wh,{w:600}));});
+  o.push(T(66,150,'1/min',5.5,'#9fb4d8',{w:500}),T(66,157,'x 1000',5.5,'#9fb4d8',{w:500}),T(104,151,'PS',6,'#9fb4d8',{w:500}));
+  o.push('<rect x="118" y="132" width="16" height="13" rx="2" fill="#0d1a33" stroke="'+bl+'" stroke-width="0.8"/>'+T(126,142,'D1',8,wh,{w:700,id:'cl-gear2-'+l,extra:' data-pre="D"'}));
+  o.push(T(86,166,'5840 mi',6,'#9fb4d8',{w:500}),T(128,166,'Trip',5,'#9fb4d8',{w:500}));
+  /* ---- right screen: the car's menus ---- */
+  o.push('<path d="M306 70 L392 70 Q404 70 404 84 L404 150 Q404 160 392 160 L314 160 Z" fill="url(#chm'+l+')" opacity="0.9"/>');
+  o.push('<rect x="318" y="86" width="18" height="8" rx="1" fill="#e8eef8"/>'+T(327,92,'mode',4.6,'#111',{w:700})+T(344,93,'Car',9,wh,{anchor:'start',w:500}));
+  o.push(T(344,118,'Phone',8,'#c9d6ea',{anchor:'start',w:500}),T(344,136,Math.round(ambient())+'°F  ·  <tspan id="cl-g-'+l+'">0.00</tspan> g',6,'#c9d6ea',{anchor:'start',w:500}));
+  o.push(T(398,156,'1:31 PM',5.5,'#c9d6ea',{anchor:'end',w:500}));
+  o.push('<path d="M384 48 l6 0 l-2 4 l-6 0 z M392 46 l6 2 M392 50 l6 0 M392 54 l6 -2" stroke="#3ccf5a" stroke-width="1" fill="none"/>');   // headlights on
+  /* ---- speedometer ---- */
+  o.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+4)+'" fill="#050607" stroke="url(#chr'+l+')" stroke-width="4"/>');
+  // the dark machined-gear pattern behind the numbers
+  {let p='';const N=12;for(let i=0;i<N*2;i++){const a=i/(N*2)*360,r=i%2?36:42,q=pol(cx,cy,r,a),q2=pol(cx,cy,r,a+360/(N*2));p+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)+' L'+q2[0].toFixed(1)+' '+q2[1].toFixed(1)+' ';}
+    o.push('<path d="'+p+'Z" fill="#14171b" stroke="#22262c" stroke-width="0.8"/>');}
+  o.push(gDial({cx,cy,R:R-1,a0:-140,span:280,scale:uniScale(10,5,i=>i*30),
+    ticks:{lM:9,wM:1.8,lm:4,wm:0.7,cM:wh,cm:'#c5cad1'},lab:{r:R-20,sz:11.5,w:600,col:wh},
+    needle:{id:'nd-spd-'+l,col:'#e9ecef',r0:-4,r1:R-6,w:2.2,tw:1.0,hub:{r:6.5,fill:'none',stroke:'#e9ecef',w:1.6}}}));
+  o.push(T(cx,cy-24,'ƎB',13,'#c9ced5',{w:700,ls:-1.5}));
+  o.push(T(cx-30,cy+50,'mph',5,'#bfc4cb',{w:500}));
+  o.push('<rect x="'+(cx-16)+'" y="'+(cy+52)+'" width="32" height="13" rx="2" fill="#0b0d10" stroke="#3a3f46" stroke-width="0.7"/>'+T(cx,cy+62,'000',10,wh,{w:600,id:'cl-mph-'+l}));
+  return svgWrap(o.join(''),
+    '<linearGradient id="chr'+l+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a8088"/><stop offset="0.5" stop-color="#f2f4f6"/><stop offset="1" stop-color="#7a8088"/></linearGradient>'+
+    '<linearGradient id="chs'+l+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a1426"/><stop offset="0.35" stop-color="#0a0d14"/><stop offset="0.65" stop-color="#0a0d14"/><stop offset="1" stop-color="#2b3038"/></linearGradient>'+
+    '<linearGradient id="chm'+l+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b525c"/><stop offset="1" stop-color="#1a1d22"/></linearGradient>'+glowDef('chg'+l,1.4),
+    '<rect x="0" y="0" width="440" height="180" rx="18" fill="#0e0f11"/>');
+}
 /* Acura 2015-20: brushed-grey dials with chrome rims and long white needles,
    vertical coolant / fuel scales at the edges, and the IDS mode list between. */
 function displayAcura17(l,c,tk,rf){
@@ -5748,7 +5859,7 @@ function buildClusters(){
     const lambo=cs?cs==='lambo':/lamborghini/i.test(nm);
     const yr=parseInt(nm,10)||0;
     const isAcc=/\baccord\b/i.test(nm);
-    const NEWC={mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
+    const NEWC={veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
@@ -5768,7 +5879,7 @@ function buildClusters(){
     // the Durango speedo reads to 140 mph; SRT models print 200
     const durSpd=/srt|hellcat|392/i.test(nm)?200:140;
     // needle scale must match the numbers printed on each style of speedo
-    clusterMeta[l].spdMax=nstyle?({mb205:200,cadillac:160,explorer6:140,nascar:220,f1:240,camry13:140,camry21:160,charger26:180,gtr35:220,r34:111.85,grsupra:180,supra4:198.8,ferrari:220,c6:/zr1/i.test(nm)?220:200,infiniti:180,g70:180,bmwm5:200,camaro6:200,camaro5:180,mustang5:140,viper:220,charger11:140,crownvic:140,impala:140,venom:270,focusrs:180,agera:260,regera:260,tesla:140,taurus:140}[nstyle]||160):porsche?225:durango?durSpd:vetteC7?200:bmw?200:(muscle||chevy||pony||audi)?160:220;
+    clusterMeta[l].spdMax=nstyle?({veyron:280,chiron:300,mb205:200,cadillac:160,explorer6:140,nascar:220,f1:240,camry13:140,camry21:160,charger26:180,gtr35:220,r34:111.85,grsupra:180,supra4:198.8,ferrari:220,c6:/zr1/i.test(nm)?220:200,infiniti:180,g70:180,bmwm5:200,camaro6:200,camaro5:180,mustang5:140,viper:220,charger11:140,crownvic:140,impala:140,venom:270,focusrs:180,agera:260,regera:260,tesla:140,taurus:140}[nstyle]||160):porsche?225:durango?durSpd:vetteC7?200:bmw?200:(muscle||chevy||pony||audi)?160:220;
     if(nstyle==='chall15')clusterMeta[l].spdMax=chall15Spd(nm);
     if(nstyle==='charger15')clusterMeta[l].spdMax=/hellcat/i.test(nm)?200:/scat|392/i.test(nm)?180:160;
     const d=document.createElement('div');d.className='cluster'+(darkCluster?' cluster-muscle':'');
@@ -5818,7 +5929,7 @@ function buildClusters(){
       '</div>';
     if(nstyle){
       const tk=tachMax/1000,rf=rl/tachMax;
-      const F={mb205:displayMB205,cadillac:displayCadillac,explorer6:displayExplorer6,nascar:displayNascar,f1:displayF1,camry13:displayCamry13,camry21:displayCamry21,charger26:displayCharger26,gtr35:displayGTR35,r34:displayR34,grsupra:displayGRSupra,supra4:displaySupraMk4,ferrari:displayFerrari,r8:displayR8,mclaren:displayMcLaren,accord:displayAccord10,accord9:displayAccord9,elantran:displayElantraN,s650:displayS650,
+      const F={veyron:displayVeyron,chiron:displayChiron,mb205:displayMB205,cadillac:displayCadillac,explorer6:displayExplorer6,nascar:displayNascar,f1:displayF1,camry13:displayCamry13,camry21:displayCamry21,charger26:displayCharger26,gtr35:displayGTR35,r34:displayR34,grsupra:displayGRSupra,supra4:displaySupraMk4,ferrari:displayFerrari,r8:displayR8,mclaren:displayMcLaren,accord:displayAccord10,accord9:displayAccord9,elantran:displayElantraN,s650:displayS650,
         golf:displayGolf,c6:displayC6,lincoln:displayLincoln,mazda3:displayMazda3,miata:displayMiata,volvo:displayVolvo,infiniti:displayInfiniti,g70:displayG70,g80:displayG80,
         mustangD:displayMustangDigital,mustang6:displayMustangS550,mustang5:displayMustangS197,camaro6:(a,b,cc,dd)=>displayCamaro6(a,b,cc,dd,clusterMeta[l].boosted),
         camaro5:displayCamaro5,viper:displayViper,charger11:displayCharger11,charger15:displayCharger15,chall15:displayChall15,crownvic:displayCrownVic,impala:displayImpala,chall11:displayChall11,
@@ -6343,6 +6454,8 @@ explorer:{wx:38.4,wr:10.0,archR:11.6,nose:59.8,tail:-68.5,rocker:-8.6,belt:-31.5
 w205:{wx:36.05,wr:8.4,archR:9.1,nose:56.3,tail:-63.2,rocker:-4.0,belt:-24.9},
 escalade5:{wx:39.0,wr:10.6,archR:12.9,nose:62.4,tail:-73.3,rocker:-9.6,belt:-35},
 ct4:{wx:35.25,wr:8.2,archR:9.0,nose:57.8,tail:-63.0,rocker:-4.2,belt:-24.8},
+chiron:{wx:34.43,wr:8.6,archR:9.7,nose:58.6,tail:-56.8,rocker:-3.2,belt:-21},
+veyron:{wx:34.42,wr:8.6,archR:9.8,nose:58.3,tail:-55.0,rocker:-4.4,belt:-22.4},
 crownvic:{wx:37.75,wr:8.8,archR:10.4,nose:65,tail:-76,rocker:-5,belt:-27},
 sedan:{wx:34,wr:8.37,archR:10.35,rocker:-7,belt:-27,doors:3,ws:[20,-27.5,-4,-38],bl:[-41,-27,-27,-37],
  outline(c){c.moveTo(-61,-12);c.lineTo(-61,-20);c.quadraticCurveTo(-60,-24,-55,-25);
@@ -6699,6 +6812,8 @@ function wheelSpec(body,name){
     if(/\bst\b/.test(n)){f=r=ty(21,275,45);style='split5';finish='black';cal='red';}
     else if(/platinum/.test(n)){f=r=ty(20,255,55);style='split6';finish='chrome';cal='silver';}
     else{f=r=ty(18,255,65);style='ten';finish='silver';cal='silver';}
+  }else if(body==='chiron'){f=ty(20,285,30);r=ty(21,355,25);style='split5';finish=/super sport/.test(n)?'black':'gunmetal';cal=/super sport/.test(n)?'black':'blue';
+  }else if(body==='veyron'){f=ty(20,265,30);r=ty(21,365,24);style='multi';finish=/super sport/.test(n)?'black':'silver';cal=/super sport/.test(n)?'black':'silver';
   }else if(body==='durango'){
     const srt=/srt|hellcat|tow n go/.test(n);
     f=r=srt?ty(20,295,45):ty(20,265,50);
@@ -8023,7 +8138,8 @@ function bpCar(colorHex,name,C){
     const L=R.slice().reverse().map(([z,y])=>[-z,y]);return [[0,yb]].concat(R).concat(L.slice(1));};
   const xs=[];for(let x=TAIL;x<NOSE;x+=0.4)xs.push(+x.toFixed(2));
   (C.extraX||[]).forEach(v=>xs.push(v));[TAIL+0.2,TAIL+0.5,NOSE-0.5,NOSE-0.2,NOSE].forEach(v=>xs.push(v));
-  shell.add(loftMesh([...new Set(xs)].filter(v=>v>=TAIL&&v<=NOSE).sort((a,b)=>a-b),section,()=>0,[M.paint]));
+  if(C.two!=null)M.two=new TH.MeshStandardMaterial({color:C.two,roughness:0.28,metalness:0.55,side:TH.DoubleSide});
+  shell.add(loftMesh([...new Set(xs)].filter(v=>v>=TAIL&&v<=NOSE).sort((a,b)=>a-b),section,C.bodyMat||(()=>0),C.bodyMat?[M.paint,M.two||M.paintDk,M.carbon]:[M.paint]));
   // ---- greenhouse ----
   const G=C.gh,gTop=bpTab(G.top);
   const gxs=[];for(let x=G.x0;x<=G.x1;x+=0.4)gxs.push(x);gxs.push(G.x1);
@@ -8034,7 +8150,7 @@ function bpCar(colorHex,name,C){
       const wr=G.wrap&&x>G.roof[0];
       if(y>top-0.9&&az<GT-0.3){if(wr)return 1;if(x<G.roof[0]&&x>G.roof[1])return G.roofMat||0;return az>GT-(x<G.roof[1]?(G.rearSide||3.0):1.8)?(x<G.roof[1]?(G.rearSideMat||0):(G.aMat||0)):1;}
       if(y>top-1.2&&!wr)return 0;
-      return G.side(x,y,z);},[M.paint,M.glass,M.dark]));
+      return G.side(x,y,z);},[G.two?M.two:M.paint,M.glass,M.dark]));
   // ---- surface helpers for trim ----
   // the body's bottom / top / crown / plan width sampled every 0.05 once, so finding the surface is a cheap
   // array walk instead of four table interpolations per step (this used to take up to 30 s on some cars)
@@ -8669,6 +8785,183 @@ function buildCT4BP(colorHex,name){
       if(bw){const y0=yTop(-60.2);box(2.6,0.35,33,M.gloss,-60.6,y0+1.0,0,0.1);[1,-1].forEach(s=>box(1.4,1.0,0.6,M.gloss,-60.2,y0+0.5,s*14.6));}
       else if(V)box(1.2,0.35,24,M.paint,-60.6,yTop(-60.6)+0.15,0,0.2);
       box(2.2,1.1,0.9,M.gloss,-26,gTop(-26)+0.5,0,0.25);                                     // shark-fin antenna
+    }});
+}
+
+/* ---------- Bugatti Chiron (2016-24) and Veyron 16.4 (2005-15), from scaled blueprints ----------
+   Chiron 4544 x 2038 x 1212 mm, 2711 wheelbase (Super Sport: +250 mm longtail, same wheelbase).
+   Veyron 4462 x 1998 x 1204 mm, 2710 wheelbase. 1 unit = 39.37 mm. Both are drawn in the classic
+   Bugatti two-tone: the chosen colour on the front and flanks, a dark second tone behind the C-line. */
+function bugattiKind(name){const n=(name||'').toLowerCase();
+  if(/bugatti chiron/.test(n))return 'chiron';if(/bugatti veyron/.test(n))return 'veyron';return null;}
+function buildChironBP(colorHex,name){
+  const n=(name||'').toLowerCase(),ss=/super sport/.test(n);
+  // longtail: everything behind the rear axle moves back 250 mm on the Super Sport
+  const LT=ss?6.35:0,T=x=>x<-36?x-LT*Math.min(1,(-36-x)/12):x,TT=arr=>arr.map(([x,y])=>[T(x),y]);
+  const W=25.9,TAIL=T(-56.8);
+  // the C-line: upper half on the greenhouse (y as a function of x), lower half on the body
+  const cUp=bpTab([[-10.3,27.2],[-14,26.6],[-17.3,25.6],[-20,24.2],[-22,22.8],[-23.2,21.0]]);
+  const cLo=bpTab([[-2,5.9],[-5.9,6.1],[-12.0,7.9],[-15.5,9.6],[-19.1,12.3],[-21.0,14.5],[-22.4,17.0],[-23.0,18.6],[-23.3,20.6]]);
+  const cX=bpTab([[21,-23.3],[18.6,-23.0],[17.0,-22.4],[14.5,-21.0],[12.3,-19.1],[9.6,-15.5],[7.9,-12.0],[6.1,-5.9],[5.9,-2]]);
+  const G={x0:T(-40),x1:31.0,GB:20.5,GT:15.5,rr:2.2,roof:[14,-36],rearSide:2.0,sill:0.4,
+    gbF:x=>x>18?20.5-(x-18)*0.21:x<-20?20.5-(-20-x)*0.16:20.5,
+    gtF:x=>x>8?15.5-(x-8)*0.12:x<-8?15.5-(-8-x)*0.2:15.5,
+    top:TT([[31,21.7],[27.5,22.6],[24.8,23.5],[22,24.4],[19.5,25.4],[16.5,26.8],[13.9,28.2],[10.5,29.4],[7.3,30.1],[3,30.6],[-1.5,30.7],[-6,30.6],[-10.3,30.2],[-15,29.4],[-19.1,28.4],[-24,27.2],[-27.9,26.2],[-32,25.1],[-36.6,23.8],[-40,22.9]]),
+    side:(x,y)=>{
+      const xf=16.0+(26.8-y)*0.72,xr=-7.7-(y-21)*0.45;
+      if(y>21.0&&y<26.9&&x<xf&&x>xr)return 1;                                    // side window
+      if(Math.hypot((x+15.6)/1.4,(y-23.8)/1.0)<1)return 1;                       // small quarter window inside the C
+      return 0;}};
+  return bpCar(colorHex,name,{body:'chiron',NOSE:58.6,TAIL,W,wx:34.43,wr:8.6,AR:9.7,two:0x23262b,
+    plan:TT([[58.6,5],[58.2,9.5],[57.6,14.5],[56.4,19.5],[54.6,22.6],[51.5,24.2],[47,25.0],[39.8,25.4],[30,25.6],[22,25.4],[12,25.0],[4,24.9],[-8,25.3],[-18,25.8],[-26,25.9],[-48.6,25.9],[-50.6,25.0],[-52.4,23.4],[-54.4,20.0],[-55.9,15.4],[-56.8,9]]),
+    top:TT([[58.6,5.6],[58.1,8.4],[57.5,11.4],[56.9,13.8],[56.1,16.0],[54.6,17.8],[51.1,19.2],[46.7,19.9],[42.4,20.5],[37.1,21.0],[31.0,21.4],[24,21.2],[14,20.9],[4,20.7],[-8,20.9],[-14,21.3],[-20,21.9],[-28,22.6],[-36.6,23.1],[-41,22.7],[-45.4,22.0],[-50.7,21.0],[-54.2,19.8],[-55.8,18.6],[-56.5,17.2],[-56.8,15.4]]),
+    bot:TT([[58.6,2.6],[54,2.7],[45,3.0],[25,3.1],[-25,3.1],[-45,3.2],[-50,2.6],[-53.5,2.8],[-55.6,5.0],[-56.8,7.6]]),
+    crown:[55,32,0.25],tumbleY:14,tumble:2.0,
+    // two-tone: dark below the sill line and everything below the shoulder behind the C-line
+    bodyMat:(x,y,z)=>{if(y<6.0)return 1;if(y<13.8&&x<cX(y)-2.2)return 1;if(y<16.2&&x<T(-55.4))return 1;return 0;},
+    gh:G,
+    mirror:[16.8,22.8,[4.2,2.3,3.6]],mirrorMat:'paint',
+    cuts:[[22.5,5.4,21.0]],
+    handles:[[-5.6,16.3]],handleMat:'chrome',
+    wheelOut:[24.9,25.2],
+    trim:(c)=>{const {M,ribbon,disc,box,sideStrip,onHood,gTop,yTop,planW}=c;const {F,R,quad,mesh,tip}=bp4Kit(c);
+      const K=b7Kit(c,G,34.43,9.7,W,8.6);K.liners();K.tint();
+      const al=M.chrome,line=M.paintDk;
+      sideStrip(-25.5,-2,x=>[5.6,Math.min(13.8,x<-23.3?13.8:cLo(x))],0.05,M.two,0.2);   // exact two-tone edge under the C
+      /* ---- the C-line: polished aluminium, round the side window and down to the sill ---- */
+      K.ghStrip(-23.2,-10.3,x=>{const y=cUp(x);return[y-0.32,y+0.32];},0.1,al,0.25);
+      sideStrip(-23.3,-2,x=>{const y=cLo(x),k=x<-22?2.2:1;return[y-0.3*k,y+0.3*k];},0.16,al,0.2);
+      // air inlet inside the C (feeds the intercoolers)
+      K.ghStrip(-22.6,-12.5,x=>{const y=cUp(x);return[y-1.3,y-0.35];},0.06,M.gloss,0.25);
+      sideStrip(-22.8,-14.5,x=>{const y=cLo(x);return[Math.max(y+0.3,13.0),Math.min(21.4,Math.max(y+0.3,13.0)+(x<-20?6.5:2.5))];},0.09,M.gloss,0.3);
+      /* ---- front ---- */
+      // horseshoe grille: aluminium surround, black mesh, red EB macaron at the top
+      const hs=z=>{const a=Math.min(1,Math.abs(z)/6.2);return[3.4,12.4+3.0*Math.sqrt(Math.max(0,1-a*a))];};
+      ribbon(1,-6.8,6.8,26,z=>{const r=hs(z*6.2/6.8);return[r[0]-0.4,r[1]+0.5];},0.14,al);
+      ribbon(1,-6.1,6.1,24,hs,0.22,M.gloss);
+      for(let r=0;r<8;r++){const y=4.2+r*1.3;for(let k=-4;k<=4;k++){const z=k*1.25+(r%2?0.62:0),h=hs(z);
+        if(Math.abs(z)>5.4||y>h[1]-0.6)continue;disc(1,z,y,0.36,M.satin,0.3,0.5);}}
+      ribbon(1,-0.18,0.18,1,()=>[3.6,14.6],0.3,al);
+      disc(1,0,13.4,0.95,M.chrome,0.36);disc(1,0,13.4,0.78,M.redL,0.42);
+      [1,-1].forEach(s=>{
+        // headlamps: slim slanted lens with four LED elements, amber indicator in the outer element
+        const ly=z=>{const t=(Math.abs(z)-10.6)/12.1;return[14.2+t*2.2,15.6+t*2.0];};
+        ribbon(1,s*10.4,s*22.9,14,z=>{const b=ly(z);return[b[0]-0.25,b[1]+0.25];},0.12,M.gloss);
+        ribbon(1,s*10.6,s*22.7,14,ly,0.2,M.lens);
+        [12.3,15.1,17.9,20.7].forEach((a,i)=>{const b=ly(s*a);disc(1,s*a,(b[0]+b[1])/2,0.62,i===3?M.amber:M.head,0.32);});
+        ribbon(1,s*11.0,s*22.2,12,z=>{const b=ly(z);return[b[1]-0.22,b[1]-0.05];},0.3,M.drl);
+        // big side intakes, black mesh behind
+        ribbon(1,s*6.9,s*22.2,14,z=>[3.6,11.8-Math.max(0,Math.abs(z)-19)*0.9],0.12,M.gloss);
+        for(let r=0;r<5;r++)for(let k=0;k<9;k++){const z=s*(8.2+k*1.6+(r%2?0.8:0));if(Math.abs(z)>21)continue;disc(1,z,4.6+r*1.5,0.36,M.satin,0.24,0.5);}
+        ribbon(1,s*7.3,s*21.6,12,()=>[10.6,10.85],0.3,M.drl);                         // LED strip over the intake
+      });
+      ribbon(1,-23.6,23.6,30,()=>[2.4,3.3],0.18,M.carbon);                           // splitter
+      // hood: two creases from the windshield corners converging on the horseshoe
+      for(let x=31;x<54.5;x+=0.8)[1,-1].forEach(s=>onHood(0.9,0.1,0.24,line,x,s*(15.2-(x-31)*0.42),0.03));
+      for(let x=32;x<55;x+=0.8)onHood(0.9,0.1,0.22,line,x,0,0.03);
+      /* ---- sides ---- */
+      sideStrip(-24,26,()=>[3.2,6.0],0.12,M.carbon,0.5);                             // carbon sill blade
+      /* ---- top ---- */
+      // the centre spine running from the roof back over the engine cover
+      for(let x=T(-52);x<-6;x+=0.8){const y=x>G.x0?gTop(x):yTop(x);box(0.9,0.55,0.5,M.two,x,y+0.15,0);}
+      [1,-1].forEach(s=>{for(let x=T(-34);x<T(-25);x+=0.8)box(0.85,0.08,5.2,M.glass,x,gTop(x)+0.02,s*4.4,-Math.atan2(gTop(x-1)-gTop(x+1),2));});
+      /* ---- rear ---- */
+      ribbon(-1,-22.4,22.4,30,z=>[8.2,19.4-Math.max(0,Math.abs(z)-19)*0.6],0.1,M.gloss);   // black rear grille
+      for(let r=0;r<6;r++)for(let k=-12;k<=12;k++){const z=k*1.75+(r%2?0.87:0);if(Math.abs(z)>21.5)continue;const y=9.2+r*1.6;if(y>18.6||(Math.abs(z)<7&&y<11))continue;
+        if(y>15.6&&y<17.8)continue;disc(-1,z,y,0.42,M.satin,0.2,0.55);}
+      // one continuous LED bar, thicker at the corners
+      ribbon(-1,-21.3,21.3,30,z=>{const a=Math.abs(z);return a<12.8?[16.35,16.85]:[15.8,17.5];},0.28,M.tail);
+      ribbon(-1,-21.0,21.0,30,z=>{const a=Math.abs(z);return a<12.8?[16.5,16.7]:[16.2,17.1];},0.34,M.led);
+      [1,-1].forEach(s=>{ribbon(-1,s*17.2,s*22.6,6,()=>[8.5,9.1],0.3,M.tail);               // rear fog / reflector strips
+        ribbon(-1,s*13.4,s*16.6,5,()=>[8.5,9.1],0.3,M.rev);});                             // reverse lamps
+      // diffuser with fins, centre exhaust (four outlets; Super Sport: four stacked in a square)
+      ribbon(-1,-19.5,19.5,24,()=>[2.6,8.3],0.16,M.carbon);
+      [-15.5,-11.5,11.5,15.5].forEach(z=>ribbon(-1,z-0.2,z+0.2,1,()=>[2.6,8.2],0.5,M.satin));
+      if(ss){ribbon(-1,-4.2,4.2,8,()=>[4.0,10.4],0.3,M.satin);[[-1.8,5.7],[1.8,5.7],[-1.8,8.8],[1.8,8.8]].forEach(([z,y])=>disc(-1,z,y,1.25,M.chrome,0.55,0.62));}
+      else{ribbon(-1,-6.6,6.6,10,()=>[4.9,8.5],0.3,M.satin);[-4.7,-1.6,1.6,4.7].forEach(z=>disc(-1,z,6.7,1.05,M.chrome,0.55,0.6));}
+      ribbon(-1,-4.4,4.4,6,()=>[10.4,13.0],0.3,M.plate);
+      // rear wing: flush with the deck (rises at speed); Super Sport adds a fixed lip on the long tail
+      {const x=T(-53.0),y=yTop(x);box(4.2,0.35,38,M.two,x,y+0.25,0,-0.12);}
+      ribbon(-1,-1.4,1.4,3,()=>[18.4,19.2],0.36,al);                                       // BUGATTI script plate
+    }});
+}
+function buildVeyronBP(colorHex,name){
+  const n=(name||'').toLowerCase(),ss=/super sport/.test(n);
+  const W=25.4;
+  const cX=bpTab([[26,-8.6],[22.4,-8.6],[20.6,-15.5],[17.6,-18.9],[14.2,-19.4],[11.2,-17.2],[9.5,-12.9],[8.6,-6.9],[8.0,-3.0]]);
+  const hz=x=>15.5-(x-29)*(11/27);
+  const G={x0:-35.3,x1:29.2,GB:20.0,GT:16.0,rr:2.0,roof:[14,-34],rearSide:2.0,sill:0.4,two:true,
+    gbF:x=>x>18?20.0-(x-18)*0.18:x<-12?20.0-(-12-x)*0.2:20.0,
+    gtF:x=>x>8?16.0-(x-8)*0.1:x<-12?16.0-(-12-x)*0.25:16.0,
+    top:[[29.2,23.0],[25,24.6],[20,26.5],[16.5,28.2],[13.8,29.5],[10,30.3],[5,30.8],[1.7,31.0],[-3,31.0],[-6.9,30.8],[-12.9,30.4],[-18,29.7],[-24,28.6],[-30,27.4],[-35.3,26.2]],
+    side:(x,y)=>{const xf=21.5-(y-22.4)*1.28,xr=-6.0-(y-22.4)*0.43;
+      if(y>22.6&&y<28.4&&x<xf&&x>xr)return 1;return 0;}};
+  return bpCar(colorHex,name,{body:'veyron',NOSE:58.3,TAIL:-55.0,W,wx:34.42,wr:8.6,AR:9.8,two:0x26282c,
+    plan:[[58.3,4],[57.8,8],[56.2,13.1],[53.9,17.8],[50.4,21.3],[44.5,23.6],[36.3,24.8],[18.8,24.9],[8,24.4],[1.2,24.3],[-10,24.6],[-16.3,24.9],[-33.9,25.4],[-42,25.3],[-45.6,24.9],[-49,24.0],[-51.4,23.0],[-53.8,20.1],[-54.6,17],[-55,12]],
+    top:[[58.3,6.0],[57.8,9.0],[56.8,12.9],[55.0,15.9],[52.5,18.1],[49.0,19.8],[44.7,21.1],[39.6,21.9],[33.5,22.4],[29.2,22.7],[20,22.4],[10,22.2],[0,22.2],[-8.6,22.5],[-20,23.6],[-30,25.0],[-35.3,25.9],[-41.3,24.6],[-46,23.4],[-49.9,21.9],[-52.5,20.6],[-54.3,18.6],[-55,16]],
+    bot:[[58.3,4.3],[50,4.3],[40,4.4],[-40,4.4],[-48,4.8],[-53,6.5],[-55,9]],
+    crown:[54,31,0.35],tumbleY:15,tumble:1.6,
+    // two-tone: colour on the nose, fenders, doors (ending in the big C), dark hood centre, lower body and rear
+    bodyMat:(x,y,z)=>{if(y<8.0)return 1;if(x<cX(y)+2.0)return 1;if(x>29&&y>11.5&&Math.abs(z)<hz(x))return 1;return 0;},
+    gh:G,
+    mirror:[17.6,24.1,[3.8,2.3,3.4]],mirrorMat:'paint',
+    cuts:[[22.0,8.6,22.2]],
+    handles:[[-1.7,17.6]],handleMat:'chrome',
+    wheelOut:[24.4,24.8],
+    trim:(c)=>{const {M,ribbon,disc,box,sideStrip,onHood,gTop,yTop}=c;const {F,R,quad,mesh,tip}=bp4Kit(c);
+      const K=b7Kit(c,G,34.42,9.8,W,8.6);K.liners();K.tint();
+      const al=M.chrome,line=M.paintDk;
+      /* ---- front ---- */
+      // tall horseshoe grille, chrome surround, black mesh, red EB macaron
+      const hs=z=>{const a=Math.min(1,Math.abs(z)/3.8);return[5.9+Math.max(0,0.6-Math.abs(z)*0.25),12.6+1.0*Math.sqrt(Math.max(0,1-a*a))];};
+      ribbon(1,-4.8,4.8,20,z=>{const r=hs(z*3.8/4.8);return[r[0]-0.7,r[1]+0.7];},0.14,al);
+      ribbon(1,-3.8,3.8,18,hs,0.24,M.gloss);
+      for(let r=0;r<6;r++){const y=6.8+r*1.15;for(let k=-2;k<=2;k++){const z=k*1.2+(r%2?0.6:0);if(Math.abs(z)>3.1)continue;disc(1,z,y,0.32,M.satin,0.3,0.5);}}
+      disc(1,0,12.4,0.75,M.chrome,0.36);disc(1,0,12.4,0.6,M.redL,0.42);
+      [1,-1].forEach(s=>{
+        // headlamps: three projector bowls in a clear lens, indicator at the inner end
+        const ly=z=>{const t=(Math.abs(z)-10.3)/10.4;return[13.8+t*0.6,15.6+t*1.0];};
+        ribbon(1,s*10.0,s*21.0,14,z=>{const b=ly(z);return[b[0]-0.3,b[1]+0.3];},0.12,M.gloss);
+        ribbon(1,s*10.3,s*20.7,14,ly,0.2,M.lens);
+        [13.8,16.7,18.9].forEach(a=>{const b=ly(s*a);disc(1,s*a,(b[0]+b[1])/2,0.82,M.chrome,0.3,0.55);disc(1,s*a,(b[0]+b[1])/2,0.5,M.head,0.36);});
+        {const b=ly(s*11.4);disc(1,s*11.4,(b[0]+b[1])/2,0.5,M.amber,0.34);}
+        // oval side intakes
+        ribbon(1,s*7.4,s*19.4,14,z=>{const a=Math.abs(z),e=Math.min(1,Math.min(a-7.4,19.4-a)/1.6);const h=2.2*Math.sqrt(Math.max(0,e*(2-e)));return[8.1-h,8.1+h];},0.14,M.gloss);
+        for(let k=0;k<7;k++)disc(1,s*(9.0+k*1.6),8.1,0.4,M.satin,0.24,0.5);
+      });
+      ribbon(1,-22,22,28,()=>[4.3,5.2],0.16,M.dark);                                 // lower lip
+      for(let x=31;x<55;x+=0.8)onHood(0.9,0.1,0.22,line,x,0,0.03);                  // centre crease
+      {const cb=bpTab([[2,8.0],[-3,8.0],[-6.9,8.6],[-12.9,9.5],[-17.2,11.2],[-19.4,14.2]]),ct=bpTab([[2,24],[-8.6,22.5],[-15.5,20.6],[-18.9,17.6],[-19.4,14.2]]);
+        sideStrip(-19.4,2,x=>[cb(x),Math.min(ct(x),yTop(x))],0.05,M.paint,0.2);}            // the colour's exact C edge
+      /* ---- sides ---- */
+      // side air intake behind the C, ahead of the rear wheel
+      sideStrip(-21.0,-15.8,x=>[12.0,Math.min(19.6,12.0+(-15.8-x)*1.6)],0.08,M.gloss,0.25);
+      [1,-1].forEach(s=>{box(1.8,0.2,1.8,al,-14.3,yTop(-14.3)+0.05,s*19.3);box(1.8,0.2,1.8,al,-26.0,yTop(-26.0)+0.05,s*20.2);});   // fuel and oil fillers
+      /* ---- top: twin roof scoops over the exposed W16 (Super Sport: NACA ducts in the roof instead) ---- */
+      if(!ss)[1,-1].forEach(s=>{for(let x=-34;x<-11;x+=0.8){const y=gTop(x);const h=Math.min(1.0,(x+34)*0.2,(-11-x)*0.5+0.3);
+          box(0.85,h,3.6,M.two,x,y+h/2-0.1,s*10.6);}
+          box(0.4,0.8,2.8,M.gloss,-11.4,gTop(-11.4)+0.4,s*10.6);});
+      else[1,-1].forEach(s=>{for(let x=-9;x<0;x+=0.8)box(0.85,0.08,1.6+(x+9)*0.2,M.gloss,x,gTop(x)+0.02,s*5.5,-Math.atan2(gTop(x-1)-gTop(x+1),2));});
+      for(let x=-33;x<-19;x+=0.8)box(0.85,0.1,9.6,M.gloss,x,gTop(x)+0.03,0,-Math.atan2(gTop(x-1)-gTop(x+1),2));   // engine bay
+      [-3.2,-1.1,1.1,3.2].forEach(z=>{for(let x=-31.6;x<-20.6;x+=0.8)box(0.6,0.25,1.2,M.satin,x,gTop(x)+0.15,z);});
+      /* ---- rear ---- */
+      [1,-1].forEach(s=>{
+        // four round lamps: outer ones carry the amber indicators
+        [[10.3,M.led],[14.2,M.amber]].forEach(([z,inner])=>{disc(-1,s*z,19.7,1.85,M.gloss,0.2);disc(-1,s*z,19.7,1.6,M.tail,0.28);disc(-1,s*z,19.7,0.7,inner,0.34);});
+        ribbon(-1,s*7.4,s*15.9,10,()=>[13.9,17.1],0.12,M.gloss);                    // grille slots
+        ribbon(-1,s*7.8,s*9.0,2,()=>[14.4,16.6],0.22,M.rev);                         // reverse lamps
+        ribbon(-1,s*19.0,s*23.0,4,()=>[14.4,15.0],0.24,M.tail);                      // side reflectors
+      });
+      ribbon(-1,-6.1,6.1,10,()=>[21.8,22.2],0.28,M.led);                              // third brake light
+      ribbon(-1,-5.8,5.8,8,()=>[14.3,16.7],0.24,M.plate);
+      ribbon(-1,-1.3,1.3,3,()=>[18.9,19.9],0.3,al);                                   // EB badge
+      // diffuser and the single centre exhaust in a horseshoe-shaped surround (SS: two outlets)
+      ribbon(-1,-16.2,16.2,22,()=>[3.6,10.6],0.14,M.carbon);
+      [-12,-8,8,12].forEach(z=>ribbon(-1,z-0.2,z+0.2,1,()=>[3.6,10.4],0.4,M.satin));
+      ribbon(-1,-3.2,3.2,8,()=>[6.4,12.2],0.3,al);ribbon(-1,-2.4,2.4,8,()=>[7.0,11.5],0.36,M.gloss);
+      if(ss)[-1.1,1.1].forEach(z=>disc(-1,z,9.2,0.9,M.chrome,0.5,0.6));else disc(-1,0,9.2,1.6,M.chrome,0.5,0.62);
+      // rear wing, flush with the deck until it rises at speed
+      box(5.0,0.35,23,M.two,-46.5,yTop(-46.5)+0.3,0,-0.1);
     }});
 }
 
@@ -11636,6 +11929,7 @@ function buildF1(colorHex,name){
 }
 
 function buildCarRaw(bodyKey,colorHex,carName){
+  {const bk=bugattiKind(carName);if(bk)return bk==='chiron'?buildChironBP(colorHex,carName):buildVeyronBP(colorHex,carName);}
   if(explorerKind(carName))return buildExplorerBP(colorHex,carName);
   {const k7=b7Kind(carName);if(k7==='w205')return buildW205BP(colorHex,carName);if(k7==='escalade5')return buildEscaladeBP(colorHex,carName);if(k7==='ct4'){const o=buildCT4BP(colorHex,carName);
     // CT5: the same design language on a bigger car (4924 mm long, 2947 mm wheelbase, 1883 mm wide, 1452 mm tall),
@@ -14505,7 +14799,7 @@ const MP_PRICE={ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c
  ms_lr:75000,ms_perf:95000,mx_perf:100000,my_perf:61000,p911_carrera:98000,p911_4s:121000,p911_turbos:204000,
  mazda3turbo:34000,mx5_2024:29000,focusrs:41000,fusionsport:40000,taurussho:44000,g80_25t:49000,g80_35t:60000,
  g80_33t:56000,g70_20t:35000,g70_33t:45000,g70_25t:40000,s60_t5:37000,s60_t6:45000,s60_t8:67000,viper_acr:120000,
- viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
+ viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
  crownvic_sport:30000,marauder04:34000,crownvic_p71:25000,impala_ls06:22000,impala_ss06:28000,impala_ltz14:36000,accord_v6:34000,
  accord_20t:31000,camaro12ss:33000,camaro12v6:24000,camaro19_20t:26000,camaro21rs:30000,chall11rt:31000,
  chall11srt8:44000,chall11rtm:31990,chall11rtc:32995,chall11srt8m:44775,chall11srt8ie:46770,camaro12ls:23345,camaro12ssm:32535,camaro12zl1:54995,camaro12zl1a:56180,corvetteC7:55900,corvetteC7Z51:60900,corvetteC7GS:65900,corvetteC7ZR1:119995,charger14rt:33000,charger19sxt:29500,charger19sxtawd:32500,charger19gt:31000,charger19gtawd:33500,charger19rt:37000,charger19scat:40000,charger19hellcat:69000,charger19pursuitv6:30000,charger19pursuitv8:34000,charger19pursuitrwd:32500,mustang16v6:25000,mustang16eco:27000,mustang14gt:31000,mustang08gt:26000,
@@ -14975,7 +15269,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='890c5f2259';let dismissed=null;
+(function(){const V='9f5f54f9c8';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
