@@ -2793,7 +2793,8 @@ function buildForm(lane,color,idx){
   '<input type="number" id="launchRpm'+L+'" min="900" max="9000" step="50"></div>'+
   '</div><div class="readback" id="lcNote'+L+'"></div></fieldset>'+
   '<fieldset><legend>CHASSIS &amp; TYRES</legend><div class="grid">'+
-  '<div><label for="weight'+L+'">Weight (lb, with driver)</label><input type="number" id="weight'+L+'" min="800" max="12000" step="1"></div>'+
+  '<div><label for="weight'+L+'">Weight (lb, with a 180 lb driver)</label><input type="number" id="weight'+L+'" min="200" max="12000" step="1"></div>'+
+  '<div><label for="driver'+L+'">Driver / rider weight (lb)</label><input type="number" id="driver'+L+'" min="80" max="400" step="1" value="180"></div>'+
   '<div><label for="tireD'+L+'">Tyre diameter (in)</label><input type="number" id="tireD'+L+'" min="15" max="45" step="0.1"></div>'+
   '<div class="full"><label for="tire'+L+'">Tyre compound</label><select id="tire'+L+'">'+opts(TIRES)+'</select>'+
   '<span class="hint" id="muNote'+L+'"></span></div></div></fieldset>'+
@@ -2965,7 +2966,15 @@ function dynoWheel(c){
   try{const d=dynoSim(Object.assign({},c));v={hp:d.pk.hp,tq:d.pk.tq};}catch(e){v=null;}
   if(v){if(WHP_CACHE.size>400)WHP_CACHE.clear();WHP_CACHE.set(key,v);}
   return v;}
-function readCar(lane){return bikeTune(applyDynoEff(readCarRaw(lane)));}
+function readCar(lane){return applyDriver(bikeTune(applyDynoEff(readCarRaw(lane))),lane);}
+/* Every preset's weight includes a 180 lb driver or rider. A different person changes the total; on a bike the
+   rider is a third of the load, so he also changes the frontal area (a bigger rider fills more air) and lifts
+   the centre of gravity a little, which brings the wheelie limit in. */
+function driverLbOf(lane){const el=document.getElementById('driver'+lane);const v=el?parseFloat(el.value):NaN;return isFinite(v)&&v>=60&&v<=500?v:180;}
+function applyDriver(c,lane){if(!c)return c;const lb=driverLbOf(lane),d=lb-180;c.driverLb=lb;if(!d)return c;
+  c.weight=Math.max(150,c.weight+d);
+  if(c.bike){c.cda*=0.5+0.5*Math.pow(lb/180,2/3);c.cg=(c.cg||22)+d/180*1.6;}
+  return c;}
 /* ================= MOTORCYCLES =================
    A bike is launched and shifted by its rider, so the launch choice is a riding style rather than an
    electronic aid:
@@ -6120,6 +6129,7 @@ function buildClusters(){
       '<div class="cl-controls">'+
         '<div class="cl-ctrl-row"><span class="cl-ctrl-label">MODE</span>'+modeHtml+'</div>'+
         '<div class="cl-ctrl-row"><span class="cl-ctrl-label">LAUNCH</span>'+launchHtml+'</div>'+
+        '<div class="cl-ctrl-row"><span class="cl-ctrl-label">'+(c.bike?'RIDER':'DRIVER')+'</span><input type="number" class="cl-launch-sel cl-drv" data-lane="'+l+'" min="80" max="400" step="5" value="'+driverLbOf(l)+'" style="width:64px"><span class="cl-ctrl-label">lb</span></div>'+
         boHtml+
       '</div>';
     if(nstyle){
@@ -6207,6 +6217,7 @@ function buildClusters(){
       '<div class="cl-controls">'+
         '<div class="cl-ctrl-row"><span class="cl-ctrl-label">MODE</span>'+modeHtml+'</div>'+
         '<div class="cl-ctrl-row"><span class="cl-ctrl-label">LAUNCH</span>'+launchHtml+'</div>'+
+        '<div class="cl-ctrl-row"><span class="cl-ctrl-label">'+(c.bike?'RIDER':'DRIVER')+'</span><input type="number" class="cl-launch-sel cl-drv" data-lane="'+l+'" min="80" max="400" step="5" value="'+driverLbOf(l)+'" style="width:64px"><span class="cl-ctrl-label">lb</span></div>'+
         boHtml+
       '</div>';
     }
@@ -6226,7 +6237,9 @@ function buildClusters(){
     if(bo)bo.addEventListener('change',()=>{BURNOUTOF[bo.dataset.lane]=bo.checked;});
     setTyreReadout(l,tyreBase(ambient()),c.tire);
     // wire launch select inside cluster
-    const lSel=d.querySelector('.cl-launch-sel');
+    const dIn=d.querySelector('.cl-drv');
+    if(dIn)dIn.addEventListener('change',()=>{const f=document.getElementById('driver'+dIn.dataset.lane);if(f){f.value=dIn.value;f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}));}});
+    const lSel=d.querySelector('select.cl-launch-sel');
     if(lSel)lSel.addEventListener('change',()=>{
       const formSel=document.getElementById('launch'+lSel.dataset.lane);
       if(formSel){formSel.value=lSel.value;formSel.dispatchEvent(new Event('change'));}
@@ -15866,7 +15879,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6ec3dded85';let dismissed=null;
+(function(){const V='558ac9088c';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
