@@ -2020,26 +2020,26 @@ Object.assign(PRESETS,{
  cbr300r_16:Object.assign({},P1,{name:"2016 Honda CBR300R",mfr:"Honda",bike:1,hp:31.0,hpRpm:8500,tq:19.9,tqRpm:7250,redline:10500,
   ind:"na",disp:0.286,engSound:"i1",gears:[3.416,2.250,1.650,1.350,1.166,1.038],fd:7.217,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:537,dist:47,tireD:24.7,cda:3.6,wb:54.3,cg:22.5,ie:0.010,
-  launch:'avg',launchRpm:5000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:5000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Kawasaki Ninja 400 (2018): 399 cc parallel twin, 45 hp @ 10,000 / 38 Nm @ 8,000 (Kawasaki Europe), 366 lb wet.
     Cycle World measured 43.4 rwhp, 13.19 s @ 102.5 mph and 0-60 in 4.63 s. Assist & slipper clutch, no electronics. */
  ninja400_18:Object.assign({},P1,{name:"2018 Kawasaki Ninja 400",mfr:"Kawasaki",bike:1,hp:50.5,hpRpm:10000,tq:28.0,tqRpm:8000,redline:12000,
   ind:"na",disp:0.399,engSound:"i2",gears:[2.929,2.056,1.619,1.333,1.154,1.037],fd:6.499,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:546,dist:47,tireD:24.09,cda:3.4,wb:53.9,cg:22.5,ie:0.012,
-  launch:'avg',launchRpm:6000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:6000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Honda CBR600RR (2021): 599 cc inline four, 121 PS @ 14,000 / 64 Nm @ 11,500, 410 lb (US base, wet), wheelie
     mitigation and torque control, quickshifter optional (not fitted). Sport Rider's CBR600RR tests ran 10.5-10.96 s @ 127-133 mph. */
  cbr600rr_21:Object.assign({},P1,{name:"2021 Honda CBR600RR",mfr:"Honda",bike:1,wc:1,hp:122,hpRpm:14000,tq:47.2,tqRpm:11500,redline:15000,
   ind:"na",disp:0.599,engSound:"i4",gears:[2.615,2.000,1.666,1.444,1.304,1.208],fd:5.541,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:590,dist:48,tireD:24.8,cda:3.2,wb:53.9,cg:23,ie:0.012,
-  launch:'avg',launchRpm:7000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:7000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Honda CBR1000RR Fireblade SP (2017): 999 cc inline four, 189 hp @ 13,000 / 116 Nm @ 11,000, 431 lb wet,
     quickshifter, Ohlins semi-active suspension, torque and wheelie control (no launch control on this generation).
     Sport Rider's earlier Fireblades ran 9.67-10.33 s @ 140-150 mph. */
  cbr1000rr_17:Object.assign({},P1,{name:"2017 Honda CBR1000RR SP",mfr:"Honda",bike:1,qs:1,wc:1,hp:189,hpRpm:13000,tq:85.5,tqRpm:11000,redline:13250,
   ind:"na",disp:0.999,engSound:"i4",gears:[2.286,1.778,1.500,1.333,1.214,1.138],fd:4.614,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:611,dist:50,tireD:25.23,cda:3.2,wb:55.3,cg:23.5,ie:0.014,
-  launch:'avg',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
  /* --- Hennessey --- */
  venom_gt:Object.assign({},P1,{name:"2014 Hennessey Venom GT",mfr:"Hennessey",hp:1244,hpRpm:6600,tq:1155,tqRpm:4400,redline:6800,
   ind:"twin",disp:7.0,engSound:"v8x",gears:[2.97,2.07,1.43,1.00,0.84,0.56],fd:3.36,drive:"rwd",trans:"manual",
@@ -2978,7 +2978,8 @@ function readCar(lane){return bikeTune(applyDynoEff(readCarRaw(lane)));}
    The wheelie limit is plain statics: the front goes light when a = g * (front weight share) * wheelbase / CG height. */
 function bikeTune(c){
   if(!c||!c.bike)return c;
-  const pro=c.launch==='pro'||c.launch==='lc';
+  c.launch=(c.bikeLC&&c.launch==='lc')?'lc':'pro';     // bikes are always ridden by the expert
+  const pro=true;
   c.trans='manual';
   c.launchRpm=Math.round(c.redline*(c.launch==='lc'?0.70:pro?0.74:0.48)/50)*50;
   c.shift=c.qs?(pro?0.06:0.12):(pro?0.14:0.32);      // a quickshifter cuts the spark for ~60 ms; no clutch needed
@@ -2986,12 +2987,12 @@ function bikeTune(c){
   c.cda=c.cda*(pro?1:1.10);
   c.wheelieK=c.launch==='lc'?0.98:pro?1.0:(c.wc?0.93:0.85);   // wheelie control lets an average rider use more of it
   return c;}
-function bikeLaunchOpts(d){return [['avg','Average rider — easy clutch, shifts with the clutch'],['pro','Expert — high-rpm clutch, clutchless power-shifts']]
+function bikeLaunchOpts(d){return [['pro','Expert rider — high-rpm clutch, clutchless power-shifts']]
   .concat(d&&d.bikeLC?[['lc','Launch control']]:[]);}
 function setLaunchOpts(lane,d){const sel=document.getElementById('launch'+lane);if(!sel)return;
   const want=d&&d.bike?'bike':'car';if(sel.dataset.kind===want)return;sel.dataset.kind=want;
   const o=want==='bike'?bikeLaunchOpts(d):[['none','No launch — roll into the throttle'],['lc','Launch control'],['bb','Brake boosting']];
-  sel.innerHTML=o.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');}
+  sel.innerHTML=o.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');sel.disabled=want==='bike'&&o.length<2;}
 function bikeSub(c){return (Math.round((c.disp||0)*1000))+' CC '+({1:'SINGLE',2:'TWIN',3:'TRIPLE',4:'FOUR'}[ENGINES[c.engSound]?ENGINES[c.engSound].cyl:1]||'')+
   ' · '+c.gears.length+'-SPD SEQUENTIAL · CHAIN DRIVE · '+(c.launch==='pro'?'EXPERT RIDER':c.launch==='lc'?'LAUNCH CONTROL':'AVERAGE RIDER');}
 function applyDynoEff(c){
@@ -6085,7 +6086,7 @@ function buildClusters(){
     }).join('');
     // Launch select
     const curLaunch=c.launch||'none';
-    const launchHtml='<select class="cl-launch-sel" id="cl-launch-'+l+'" data-lane="'+l+'">'+
+    const launchHtml=(c.bike&&!c.bikeLC)?'<span class="cl-ctrl-label" style="opacity:.9">EXPERT RIDER</span>':'<select class="cl-launch-sel" id="cl-launch-'+l+'" data-lane="'+l+'">'+
       (c.bike?bikeLaunchOpts(c).map(([v,t])=>'<option value="'+v+'"'+(curLaunch===v?' selected':'')+'>'+t.split(' — ')[0]+'</option>').join(''):
       '<option value="none"'+(curLaunch==='none'?' selected':'')+'>Normal launch</option>'+
       '<option value="lc"'+(curLaunch==='lc'?' selected':'')+'>Launch control</option>'+
@@ -15865,7 +15866,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='275af24fea';let dismissed=null;
+(function(){const V='6ec3dded85';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
