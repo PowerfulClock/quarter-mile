@@ -862,6 +862,9 @@ const SHIFTP={
  manual:{normal:{dur:0.30,floor:0,rise:0.08,fall:0.30,harsh:0.42}}
 };
 function shiftProfile(c,mode){
+  // F1 seamless-shift gearbox: the next gear engages before the last one lets go, so a
+  // change takes ~30-50 ms with almost no break in drive
+  if(/formula 1|\bc38\b/i.test(c.name||''))return {dur:0.04,floor:0.96,rise:0.30,fall:0.30,harsh:0.03};
   const T=SHIFTP[c.trans];if(!T)return null;
   const P=T[mode]||T.normal;
   // a car with a slower/quicker box than its type's default scales its own shifts
@@ -3253,7 +3256,7 @@ function simulate(c){
   const cEng=Object.assign({},c,{hybHp:0,hybTq:0});   // engine-only torque for the eCVT
   const sysW=((c.sysHp||(c.hp+(c.hybHp||0)*0.65)))*745.7;
   let omega=rolling?v/r:0,tcCut=0;
-  const TC=tcuActive(c),TP=TCU[c.mode]||TCU.normal;
+  const TC=tcuActive(c),TP=/formula 1|\bc38\b/i.test(c.name||'')?TCU.drag:(TCU[c.mode]||TCU.normal);   // F1: always flat-out race strategy
   let gear=rolling?(c.startGear!=null?c.startGear:bestGearFor(c,c.startMph)):0;
   // TCU state: last shift time, the engine-speed rate it sees, the grip it believes in, a pending kickdown
   let tcLast=-9,tcRpmPrev=null,tcRate=0,tcN=m*G*(c.drive==='rwd'?rf:c.drive==='fwd'?ff:1),tcMu=mu,tcKd=0,tcKdG=-1;
@@ -14961,7 +14964,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='8fadc7b756';let dismissed=null;
+(function(){const V='c626a910ec';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
