@@ -5937,7 +5937,7 @@ function applyGauge(el,f){
   const d=el.dataset;
   if(d.a0!=null){const q=pwMap(d.pw,f);el.setAttribute('transform','rotate('+(+d.a0+(+d.span)*q).toFixed(1)+' '+d.cx+' '+d.cy+')');return true;}
   if(d.arc!=null){el.setAttribute('stroke-dasharray',(pwMap(d.pw,f)*1000).toFixed(1)+' 1000');return true;}
-  if(d.segs!=null&&d.shiftled!=null&&el._shift){const kids=el.children,K=kids.length,rpm=f*(+d.max),sh=el._shift,st=sh-Math.max(1500,sh*0.16);
+  if(d.segs!=null&&d.shiftled!=null&&el._shift){const kids=el.children,K=kids.length,rpm=f*(+d.max),sh=el._shift,st=el._st!=null?el._st:sh-Math.max(1500,sh*0.16);
     let n=Math.max(0,Math.min(K,Math.round((rpm-st)/(sh-st)*K)));
     if(rpm>=sh-40&&((performance.now()/70)|0)%2)n=0;                       // at the shift point: the whole bar flashes
     if(el._n!==n){el._n=n;for(let i=0;i<K;i++)kids[i].setAttribute('opacity',i<n?'1':'0');}return true;}
@@ -14266,7 +14266,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         stage[l]._label=P.label;stage[l]._slip=P.slip;stage[l]._load=P.load;
         setTyreReadout(l,PRE.tyreAt(l,el),c.tire);
       }
-      {const led=document.getElementById('nd-rpm-'+l);if(led)led._shift=0;}   // staging: shift lights sweep to the redline
+      {const led=document.getElementById('nd-rpm-'+l);if(led){led._shift=0;led._st=null;}}   // staging: shift lights sweep to the redline
       setNeedle('nd-rpm-'+l,rpm/meta.tachMax);
       setNeedle('nd-spd-'+l,mph/meta.spdMax);
       const em=document.getElementById('cl-mph-'+l);
@@ -14367,7 +14367,9 @@ document.getElementById('runBtn').addEventListener('click',()=>{
          if(led&&led.dataset.shiftled!=null){
            // the rpm this car really shifts at in each gear, read off its own run
            if(!r._shiftAt){r._shiftAt={};let pg=null,pr=0;for(const q of r.trace){if(pg!=null&&q.gear>pg&&r._shiftAt[pg]==null)r._shiftAt[pg]=pr;pg=q.gear;pr=q.rpm;}}
-           led._shift=r._shiftAt[s.gear]||r.car.redline;}}
+           const sa=r._shiftAt[s.gear];led._shift=sa||r.car.redline;
+           // top gear has no next shift: the lights fill from where it entered the gear up to the limiter
+           if(sa)led._st=null;else{if(r._topIn==null){let lo=Infinity;for(const q of r.trace)if(q.gear===s.gear&&q.t<=r.et&&q.rpm<lo)lo=q.rpm;r._topIn=lo<Infinity?lo:r.car.redline*0.7;}led._st=Math.min(r._topIn,r.car.redline-1500);}}}
         setNeedle('nd-rpm-'+l,s.rpm/meta.tachMax);
         const em=document.getElementById('cl-mph-'+l);
         if(em){em.textContent=mph.toFixed(0);
@@ -14964,7 +14966,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='c626a910ec';let dismissed=null;
+(function(){const V='3747da5c7d';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
