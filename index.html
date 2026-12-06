@@ -1085,7 +1085,9 @@ function sndPackFor(c){
     if(/\bgr supra\b/.test(nm)&&es==='i6')return 'bmwb58';}
   // bikes (from the user's ZX-14R mod): a Yamaha R6 inline four (1,100-16,900 rpm) for the 600, the bigger
   // Kawasaki Z900 inline four (to 8,300 rpm, pitched up) for the litre bike; twins and singles stay synthesized
-  if(c.bike){const nm=(c.name||'').toLowerCase();if(/cbr600rr/.test(nm))return 'r6';if(/cbr1000rr/.test(nm))return 'z900';return null;}
+  if(c.bike){const nm=(c.name||'').toLowerCase();if(/cbr600rr/.test(nm))return 'r6';if(/cbr1000rr/.test(nm))return 'z900';
+    if(c.engSound==='i2')return 'twin360';   // the Hirochi Outlaw mod's recorded parallel twin
+    return null;}
   // Bugatti W16 (Veyron and Chiron): the Chiron's recorded quad-turbo W16, 2,000-7,000 rpm
   if(c.engSound==='w16')return 'w16';                // the GR Supra 3.0 is BMW's B58
   // every V6 uses the recorded 3.6 Pentastar until a car gets its own recording
@@ -15863,7 +15865,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='2799e3e708';let dismissed=null;
+(function(){const V='275af24fea';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
