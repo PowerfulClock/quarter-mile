@@ -13670,17 +13670,18 @@ function drawStage(st){
     }else{
     /* step the chassis with the real frame time (a fixed 1/60 s ran the springs at the wrong speed on
        30 Hz or 120 Hz screens and made the body lag the launch by a second or more) */
-    const sp=stepSusp(l,c,suspDt);
+    const man=!!(SUSPP[l]&&SUSPP[l].man),VIS=man?SUSP_VIS:1;   // only the manual cars get the real-time step and the larger body travel
+    const sp=stepSusp(l,c,man?suspDt:0.016);
     // three.js is y-up: a positive Z rotation lifts the nose. Canvas was y-down,
     // so the sign is the opposite of the old 2D renderer.
     /* the physical pitch of a firm car is only 0.5-1 degree per g, which from a chase camera reads as no
        movement at all; the body's motion is drawn at SUSP_VIS times its computed travel so the launch squat,
        nose dive and the bob through each shift are plainly visible (stiff cars still move least) */
     const rh=sp.r+(sp.hop||0);
-    const theta=(rh-sp.f)/(2*o.S.wx)*SUSP_VIS;
+    const theta=(rh-sp.f)/(2*o.S.wx)*VIS;
     o.shell.rotation.z=theta;
-    o.shell.rotation.x=(sp.ro||0)*SUSP_VIS*0.8;  // torque-reaction roll: positive lifts the left (driver's) side
-    o.shell.position.y=((sp.f+rh)/2)*U*-1*SUSP_VIS;
+    o.shell.rotation.x=(sp.ro||0)*(man?SUSP_VIS*0.8:1);  // torque-reaction roll: positive lifts the left (driver's) side
+    o.shell.position.y=((sp.f+rh)/2)*U*-1*VIS;
     }
     const wr=o.S.wr*U;
     // driven wheels spin at wheel speed (so they visibly outrun the car under
@@ -13886,16 +13887,16 @@ function suspProfile(c){
   if(/nascar|cup car/.test(n))k='stock';
   else if(/formula 1|\bf1\b|c38/.test(n))k='formula';
   else if(/koenigsegg|jesko|agera|regera|mclaren p1|bugatti|veyron|chiron|venom|aventador|svj|zr1|gt3 rs|senna/.test(n))k='hyper';
-  else if(/mclaren|720s|765|huracan|\br8\b|c8|z06|corvette|911|gt3|turbo s|viper|ford gt|nsx|gt-r|cayman/.test(n))k='supercar';
+  else if(/mclaren|720s|765|huracan|\br8\b|c8|z06|corvette|911|gt3|turbo s|viper|gt500|ford gt|nsx|gt-r|cayman/.test(n))k='supercar';
   else if(/x[357] m\b|x3 m40|x5 m50|x7|urus|trackhawk|durango (srt|hellcat)|explorer st|sq5|model x|model y|cayenne/.test(n))k=/durango|model y|sq5/.test(n)?'suv':'perfsuv';
   else if(/escalade-v|escalade v\b/.test(n))k='perfsuv';
   else if(/durango|explorer|tahoe|escalade|suv/.test(n)||body==='durango')k='suv';
-  else if(/\bm[2-8]\b|rs ?7|amg|plaid|lucid|zl1|gt350|gt500|focus rs|golf r|elantra n|type r|supra|m340|m440|m550|m850|g70 3\.3|stinger/.test(n))k='sport';
+  else if(/\bm[2-8]\b|rs ?7|amg|plaid|lucid|zl1|gt350|focus rs|golf r|elantra n|type r|supra|m340|m440|m550|m850|g70 3\.3|stinger/.test(n))k='sport';
   else if(/gti|mazda3|mx-5|miata|wrx|focus st|camaro|g70|model 3|s60/.test(n))k='hot';
   else if(/challenger|charger|mustang|chevelle|camaro|gto|demon|hellcat|scat|srt8|crown victoria p71|police|marauder/.test(n))k='muscle';
   else if(/crown victoria|town car|grand marquis|impala ls|buick/.test(n))k='floaty';
   else if(/g80|genesis|lincoln|mkz|s-class|lexus|model s/.test(n))k='luxury';
-  const P=Object.assign({cls:k},T[k]);
+  const P=Object.assign({cls:k},T[k]);P.man=(c.trans||'')==='manual';
   const A=suspArch(c);P.arch=A;
   /* era: springs and dampers have stiffened decade by decade. A 1960s-70s car rides around 1.0-1.2 Hz on soft,
      lightly damped shocks with lots of travel; 1980s-90s cars sit between that and today's 1.3-1.6 Hz norm. */
@@ -16196,7 +16197,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6cccd0ea04';let dismissed=null;
+(function(){const V='903659d849';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
