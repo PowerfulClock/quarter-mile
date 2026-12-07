@@ -2039,7 +2039,7 @@ Object.assign(PRESETS,{
  cbr1000rr_17:Object.assign({},P1,{name:"2017 Honda CBR1000RR SP",mfr:"Honda",bike:1,qs:1,wc:1,hp:189,hpRpm:13000,tq:85.5,tqRpm:11000,redline:13250,
   ind:"na",disp:0.999,engSound:"i4",gears:[2.286,1.778,1.500,1.333,1.214,1.138],fd:4.614,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:611,dist:50,tireD:25.23,cda:3.2,wb:55.3,cg:23.5,ie:0.014,
-  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,vmax:186,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Kawasaki Ninja ZX-4R (2023+): 399 cc inline four, 77 PS @ 14,500 (80 PS with ram air), 39 Nm @ 13,000,
     16,000 rpm redline, 414.5 lb wet, KTRC. Gearing estimated from its ~145 mph limiter-bound top speed. No published
     quarter-mile test yet. Uses the Ninja 400 body. */
@@ -2071,7 +2071,7 @@ Object.assign(PRESETS,{
  zx10r_09:Object.assign({},P1,{name:"2009 Kawasaki Ninja ZX-10R",mfr:"Kawasaki",bike:1,hp:208,hpRpm:12500,tq:83.0,tqRpm:8700,redline:13000,
   ind:"na",disp:0.998,engSound:"i4",gears:[2.600,2.053,1.737,1.550,1.400,1.304],fd:3.886,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:638,dist:50,tireD:25.23,cda:2.95,wb:55.7,cg:23.5,ie:0.014,
-  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,vmax:186,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Suzuki GSX-R750 (2011+): 750 cc inline four, 148 hp @ 12,800 / 64 lb-ft @ 11,200, 418 lb wet; gears 2.79-1.20,
     primary 1.857 x final 44/17. Sport Rider: 10.40 s @ 134.7 mph ('11). */
  gsxr750_11:Object.assign({},P1,{name:"2011 Suzuki GSX-R750",mfr:"Suzuki",bike:1,hp:148,hpRpm:12800,tq:64.0,tqRpm:11200,redline:14500,
@@ -2089,7 +2089,7 @@ Object.assign(PRESETS,{
  s1000rr_18:Object.assign({},P1,{name:"2018 BMW S 1000 RR",mfr:"BMW",bike:1,qs:1,wc:1,hp:199,hpRpm:13500,tq:83.3,tqRpm:10500,redline:14200,
   ind:"na",disp:0.999,engSound:"i4",gears:[2.647,2.091,1.727,1.500,1.360,1.261],fd:4.373,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:630,dist:50,tireD:24.8,cda:2.95,wb:56.1,cg:23.5,ie:0.014,
-  launch:'pro',launchRpm:8000,gripAdj:1.1,shift:0.32,vmax:186,modes:['normal'],mode:'normal'}),
+  launch:'pro',launchRpm:8000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
  /* --- Hennessey --- */
  venom_gt:Object.assign({},P1,{name:"2014 Hennessey Venom GT",mfr:"Hennessey",hp:1244,hpRpm:6600,tq:1155,tqRpm:4400,redline:6800,
   ind:"twin",disp:7.0,engSound:"v8x",gears:[2.97,2.07,1.43,1.00,0.84,0.56],fd:3.36,drive:"rwd",trans:"manual",
@@ -15974,7 +15974,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='9bf0065bd2';let dismissed=null;
+(function(){const V='a9508cd7da';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
