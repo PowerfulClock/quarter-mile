@@ -13652,6 +13652,7 @@ function drawStage(st){
     return (i-(n-1)/2)*3.6;
   };
   const laneZ={};lanes.forEach(l=>laneZ[l]=laneZof(l));
+  {const now=performance.now();suspDt=Math.max(0.004,Math.min(0.05,(now-(suspLast||now-16))/1000));suspLast=now;}
   lanes.forEach(l=>{
     const c=st[l],o=carObj[l];if(!o)return;
     // race distance is measured at the front tyre, so the car sits with its front
@@ -13667,14 +13668,19 @@ function drawStage(st){
       o.shell.rotation.set(0,0,a);o.shell.position.set(-wxb+wxb*Math.cos(a),wxb*Math.sin(a)+(a<0?0:0),0);
       if(o.anim)o.anim(c);
     }else{
-    const sp=stepSusp(l,c,0.016);
+    /* step the chassis with the real frame time (a fixed 1/60 s ran the springs at the wrong speed on
+       30 Hz or 120 Hz screens and made the body lag the launch by a second or more) */
+    const sp=stepSusp(l,c,suspDt);
     // three.js is y-up: a positive Z rotation lifts the nose. Canvas was y-down,
     // so the sign is the opposite of the old 2D renderer.
+    /* the physical pitch of a firm car is only 0.5-1 degree per g, which from a chase camera reads as no
+       movement at all; the body's motion is drawn at SUSP_VIS times its computed travel so the launch squat,
+       nose dive and the bob through each shift are plainly visible (stiff cars still move least) */
     const rh=sp.r+(sp.hop||0);
-    const theta=(rh-sp.f)/(2*o.S.wx);
+    const theta=(rh-sp.f)/(2*o.S.wx)*SUSP_VIS;
     o.shell.rotation.z=theta;
-    o.shell.rotation.x=sp.ro||0;                 // torque-reaction roll: positive lifts the left (driver's) side
-    o.shell.position.y=((sp.f+rh)/2)*U*-1;
+    o.shell.rotation.x=(sp.ro||0)*SUSP_VIS*0.8;  // torque-reaction roll: positive lifts the left (driver's) side
+    o.shell.position.y=((sp.f+rh)/2)*U*-1*SUSP_VIS;
     }
     const wr=o.S.wr*U;
     // driven wheels spin at wheel speed (so they visibly outrun the car under
@@ -13859,7 +13865,7 @@ window.addEventListener('resize',()=>{ready=false;initStage();blankStage();});
    geometry. The body then follows that target as a damped oscillator at the axle's ride frequency and
    damping ratio, so stiff, well-damped supercars barely pitch and settle at once, soft luxury sedans
    squat, float and bob, and drag set-ups lift the nose with soft front rebound. Bump stops limit travel. */
-const SUSP={},SUSPP={};['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
+const SUSP={},SUSPP={},SUSP_VIS=2.3;let suspDt=0.016,suspLast=0;['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
 function suspProfile(c){
   const n=(c.name||'').toLowerCase(),body=c.body||'',mode=c.mode||'normal',tire=c.tire||'';
   // class table: ride frequency front/rear (Hz), damping ratio, anti-squat, anti-dive, anti-lift, travel (in)
@@ -13880,11 +13886,11 @@ function suspProfile(c){
   if(/nascar|cup car/.test(n))k='stock';
   else if(/formula 1|\bf1\b|c38/.test(n))k='formula';
   else if(/koenigsegg|jesko|agera|regera|mclaren p1|bugatti|veyron|chiron|venom|aventador|svj|zr1|gt3 rs|senna/.test(n))k='hyper';
-  else if(/mclaren|720s|765|huracan|\br8\b|c8|z06|corvette|911|gt3|turbo s|viper|gt500|gt350|ford gt|nsx|gt-r|cayman/.test(n))k='supercar';
+  else if(/mclaren|720s|765|huracan|\br8\b|c8|z06|corvette|911|gt3|turbo s|viper|ford gt|nsx|gt-r|cayman/.test(n))k='supercar';
   else if(/x[357] m\b|x3 m40|x5 m50|x7|urus|trackhawk|durango (srt|hellcat)|explorer st|sq5|model x|model y|cayenne/.test(n))k=/durango|model y|sq5/.test(n)?'suv':'perfsuv';
   else if(/escalade-v|escalade v\b/.test(n))k='perfsuv';
   else if(/durango|explorer|tahoe|escalade|suv/.test(n)||body==='durango')k='suv';
-  else if(/\bm[2-8]\b|rs ?7|amg|plaid|lucid|zl1|focus rs|golf r|elantra n|type r|supra|m340|m440|m550|m850|g70 3\.3|stinger/.test(n))k='sport';
+  else if(/\bm[2-8]\b|rs ?7|amg|plaid|lucid|zl1|gt350|gt500|focus rs|golf r|elantra n|type r|supra|m340|m440|m550|m850|g70 3\.3|stinger/.test(n))k='sport';
   else if(/gti|mazda3|mx-5|miata|wrx|focus st|camaro|g70|model 3|s60/.test(n))k='hot';
   else if(/challenger|charger|mustang|chevelle|camaro|gto|demon|hellcat|scat|srt8|crown victoria p71|police|marauder/.test(n))k='muscle';
   else if(/crown victoria|town car|grand marquis|impala ls|buick/.test(n))k='floaty';
@@ -16190,7 +16196,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='aabdb1c5c0';let dismissed=null;
+(function(){const V='6cccd0ea04';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
