@@ -13866,7 +13866,7 @@ window.addEventListener('resize',()=>{ready=false;initStage();blankStage();});
    geometry. The body then follows that target as a damped oscillator at the axle's ride frequency and
    damping ratio, so stiff, well-damped supercars barely pitch and settle at once, soft luxury sedans
    squat, float and bob, and drag set-ups lift the nose with soft front rebound. Bump stops limit travel. */
-const SUSP={},SUSPP={},SUSP_VIS=2.3;let suspDt=0.016,suspLast=0;['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
+const SUSP={},SUSPP={},SUSP_VIS=1.5;let suspDt=0.016,suspLast=0;['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
 function suspProfile(c){
   const n=(c.name||'').toLowerCase(),body=c.body||'',mode=c.mode||'normal',tire=c.tire||'';
   // class table: ride frequency front/rear (Hz), damping ratio, anti-squat, anti-dive, anti-lift, travel (in)
@@ -13916,6 +13916,10 @@ function suspProfile(c){
   if(mode==='track'){P.ff*=1.15;P.fr*=1.15;P.z*=1.22;}
   if(mode==='drag'){P.z*=0.85;P.zf=P.z*0.55;P.as*=0.7;P.ad*=0.6;P.dragLift=/demon/.test(n)?1.6:1.25;}
   P.zf=P.zf||P.z;
+  /* settle instead of bounce: the damping ratios above are close to the real cars', but at those values the
+     body visibly oscillates two or three times after every launch and shift. Damping is raised to ~0.6-0.85 so
+     it squats or dives once and settles (the size of the movement is unchanged) */
+  P.z=Math.min(0.85,P.z*1.75);P.zf=Math.min(0.85,P.zf*1.75);
   // driven axle sets which geometry resists the torque reaction
   P.drive=c.drive||'rwd';
   // tyre sidewall compliance adds squat on soft drag tyres
@@ -16197,7 +16201,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='903659d849';let dismissed=null;
+(function(){const V='b8bdbc1897';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
