@@ -1085,7 +1085,7 @@ function sndPackFor(c){
     if(/\bgr supra\b/.test(nm)&&es==='i6')return 'bmwb58';}
   // bikes (from the user's ZX-14R mod): a Yamaha R6 inline four (1,100-16,900 rpm) for the 600, the bigger
   // Kawasaki Z900 inline four (to 8,300 rpm, pitched up) for the litre bike; twins and singles stay synthesized
-  if(c.bike){const nm=(c.name||'').toLowerCase();if(/cbr600rr/.test(nm))return 'r6';if(/cbr1000rr/.test(nm))return 'z900';
+  if(c.bike){if(c.engSound==='i4')return (c.disp||0)>0.8?'z900':'r6';   // 600/750-class fours get the R6, litre bikes the bigger four
     if(c.engSound==='i2')return 'twin360';   // the Hirochi Outlaw mod's recorded parallel twin
     return null;}
   // Bugatti W16 (Veyron and Chiron): the Chiron's recorded quad-turbo W16, 2,000-7,000 rpm
@@ -2040,6 +2040,56 @@ Object.assign(PRESETS,{
   ind:"na",disp:0.999,engSound:"i4",gears:[2.286,1.778,1.500,1.333,1.214,1.138],fd:4.614,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:611,dist:50,tireD:25.23,cda:3.2,wb:55.3,cg:23.5,ie:0.014,
   launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Kawasaki Ninja ZX-4R (2023+): 399 cc inline four, 77 PS @ 14,500 (80 PS with ram air), 39 Nm @ 13,000,
+    16,000 rpm redline, 414.5 lb wet, KTRC. Gearing estimated from its ~145 mph limiter-bound top speed. No published
+    quarter-mile test yet. Uses the Ninja 400 body. */
+ zx4r_24:Object.assign({},P1,{name:"2024 Kawasaki Ninja ZX-4R",mfr:"Kawasaki",bike:1,wc:1,hp:83,hpRpm:14500,tq:30.0,tqRpm:13000,redline:16000,
+  ind:"na",disp:0.399,engSound:"i4",gears:[2.929,2.056,1.619,1.333,1.154,1.037],fd:7.8,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:595,dist:48,tireD:24.56,cda:3.3,wb:54.3,cg:22.5,ie:0.010,
+  launch:'pro',launchRpm:9000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Kawasaki Ninja 500 (2024): 451 cc parallel twin, 51 hp @ 10,000 / 31.7 lb-ft @ 7,500, 375 lb wet. Ninja 400 gearbox
+    with a slightly taller final drive. No published quarter-mile test. Uses the Ninja 400 body. */
+ ninja500_24:Object.assign({},P1,{name:"2024 Kawasaki Ninja 500",mfr:"Kawasaki",bike:1,hp:56,hpRpm:10000,tq:33.0,tqRpm:7500,redline:11500,
+  ind:"na",disp:0.451,engSound:"i2",gears:[2.929,2.056,1.619,1.333,1.154,1.037],fd:6.3,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:555,dist:47,tireD:24.09,cda:3.4,wb:54.1,cg:22.5,ie:0.012,
+  launch:'pro',launchRpm:6000,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Kawasaki Ninja 650 (2017+): 649 cc parallel twin, 67.3 hp @ 8,500 / 48.4 lb-ft @ 7,000, 425 lb wet; gears 2.438-0.852,
+    primary 2.095 x final 46/15. Sport Rider ran the earlier, heavier Ninja 650 at 12.26 s @ 108 mph. Ninja 400 body. */
+ ninja650_17:Object.assign({},P1,{name:"2017 Kawasaki Ninja 650",mfr:"Kawasaki",bike:1,hp:72,hpRpm:8500,tq:49.5,tqRpm:7000,redline:10500,
+  ind:"na",disp:0.649,engSound:"i2",gears:[2.438,1.714,1.333,1.111,0.966,0.852],fd:6.425,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:605,dist:48,tireD:24.56,cda:3.5,wb:55.5,cg:23,ie:0.014,
+  launch:'pro',launchRpm:5500,gripAdj:1.0,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Kawasaki Ninja ZX-6R (2024): 636 cc inline four, 124 hp @ 13,000 (127 with ram air), 51.6 lb-ft @ 11,000, 16,000 rpm,
+    437 lb wet; gears 2.846-1.300, primary 1.900 x final 43/15; quickshifter (up), KTRC, launch control. Sport Rider's
+    636s ran 10.61-10.71 s @ 131-133 mph. */
+ zx6r_24:Object.assign({},P1,{name:"2024 Kawasaki Ninja ZX-6R",mfr:"Kawasaki",bike:1,qs:1,wc:1,hp:135,hpRpm:13500,tq:52.0,tqRpm:11000,redline:16000,
+  ind:"na",disp:0.636,engSound:"i4",gears:[2.846,2.200,1.850,1.600,1.421,1.300],fd:5.447,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:617,dist:49,tireD:24.8,cda:3.05,wb:55.1,cg:23,ie:0.012,
+  launch:'pro',launchRpm:9000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Kawasaki Ninja ZX-10R (2009): 998 cc inline four, 188 hp @ 12,500 (200 with ram air), 83 lb-ft @ 8,700, 458 lb wet;
+    gears 2.600-1.304, primary 1.611 x final 41/17. No quickshifter or traction control. Sport Rider: 9.72 s @ 149.5 mph. */
+ zx10r_09:Object.assign({},P1,{name:"2009 Kawasaki Ninja ZX-10R",mfr:"Kawasaki",bike:1,hp:208,hpRpm:12500,tq:83.0,tqRpm:8700,redline:13000,
+  ind:"na",disp:0.998,engSound:"i4",gears:[2.600,2.053,1.737,1.550,1.400,1.304],fd:3.886,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:638,dist:50,tireD:25.23,cda:2.95,wb:55.7,cg:23.5,ie:0.014,
+  launch:'pro',launchRpm:7000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Suzuki GSX-R750 (2011+): 750 cc inline four, 148 hp @ 12,800 / 64 lb-ft @ 11,200, 418 lb wet; gears 2.79-1.20,
+    primary 1.857 x final 44/17. Sport Rider: 10.40 s @ 134.7 mph ('11). */
+ gsxr750_11:Object.assign({},P1,{name:"2011 Suzuki GSX-R750",mfr:"Suzuki",bike:1,hp:148,hpRpm:12800,tq:64.0,tqRpm:11200,redline:14500,
+  ind:"na",disp:0.750,engSound:"i4",gears:[2.79,2.05,1.71,1.50,1.35,1.20],fd:4.806,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:598,dist:49,tireD:24.8,cda:3.2,wb:54.7,cg:23,ie:0.012,
+  launch:'pro',launchRpm:8000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Suzuki GSX-R600 (2011+): 599 cc inline four, 124 hp @ 13,500 / 51 lb-ft @ 11,500, 412 lb wet, same body as the 750.
+    Sport Rider: 10.63 s @ 129.5 mph ('11). */
+ gsxr600_11:Object.assign({},P1,{name:"2011 Suzuki GSX-R600",mfr:"Suzuki",bike:1,hp:128,hpRpm:13500,tq:50.0,tqRpm:11500,redline:16000,
+  ind:"na",disp:0.599,engSound:"i4",gears:[2.785,2.052,1.714,1.500,1.360,1.240],fd:5.395,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:592,dist:49,tireD:24.8,cda:3.05,wb:54.7,cg:23,ie:0.012,
+  launch:'pro',launchRpm:9000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* BMW S 1000 RR (2018): 999 cc inline four, 199 hp @ 13,500 / 83.3 lb-ft @ 10,500, 450 lb wet; gears 2.647-1.261,
+    primary 1.652 x final 45/17; Shift Assist Pro, DTC with wheelie control. Sport Rider: 10.19 s @ 151.5 mph ('15). */
+ s1000rr_18:Object.assign({},P1,{name:"2018 BMW S 1000 RR",mfr:"BMW",bike:1,qs:1,wc:1,hp:199,hpRpm:13500,tq:83.3,tqRpm:10500,redline:14200,
+  ind:"na",disp:0.999,engSound:"i4",gears:[2.647,2.091,1.727,1.500,1.360,1.261],fd:4.373,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:630,dist:50,tireD:24.8,cda:2.95,wb:56.1,cg:23.5,ie:0.014,
+  launch:'pro',launchRpm:8000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
  /* --- Hennessey --- */
  venom_gt:Object.assign({},P1,{name:"2014 Hennessey Venom GT",mfr:"Hennessey",hp:1244,hpRpm:6600,tq:1155,tqRpm:4400,redline:6800,
   ind:"twin",disp:7.0,engSound:"v8x",gears:[2.97,2.07,1.43,1.00,0.84,0.56],fd:3.36,drive:"rwd",trans:"manual",
@@ -2877,7 +2927,7 @@ function hasCustomModel(body,name){
 function hasCustomCluster(body,name){
   const nm=name||'',yr=parseInt(nm,10)||0;
   if(['challenger','camaro','mustang'].indexOf(body)>=0)return true;
-  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja 400|cbr600rr|cbr1000rr/i.test(nm))return true;
+  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja (400|500|650|zx-(4|6|10)r)|gsx-r|s ?1000 ?rr|cbr600rr|cbr1000rr/i.test(nm))return true;
   if(/charger/i.test(nm)&&yr>=2024)return true;
   if(/corvette/i.test(nm)&&/\bC[678]\b/.test(nm))return true;
   if(/mustang|shelby/i.test(nm)&&yr>=2005)return true;
@@ -5484,12 +5534,16 @@ function displayCBR300(l,c,tk,rf){
    right with odometer, big digital speed and fuel economy; telltales and two buttons down the left; a red
    shift lamp at the bottom right that lights as the revs reach the change point. */
 function displayNinja400(l,c,tk,rf){
-  clusterMeta[l].tachMax=15000;
-  const o=[],cx=172,cy=94,R=74,wh='#f2f2f2',A0=-180,SP=235,rd=Math.min(0.999,(+c.redline||12000)/15000);
+  // the same analogue-tach + LCD layout serves the other Kawasakis, the GSX-Rs and the S 1000 RR; the scale and
+  // LCD colours follow the bike (Suzuki: dark LCD with white digits, BMW: grey-green positive LCD)
+  const nm=c.name||'',suz=/suzuki/i.test(nm),bmw=/\bbmw\b/i.test(nm),rl=+c.redline||12000,nk0=Math.max(15,Math.ceil(rl/1000)+3),nk=nk0>15?Math.ceil(nk0/2)*2:nk0,big=nk>15,mxr=nk*1000;
+  clusterMeta[l].tachMax=mxr;
+  const o=[],cx=172,cy=94,R=74,wh='#f2f2f2',A0=-180,SP=235,rd=Math.min(0.999,rl/mxr);
+  const L1=bmw?'#101410':'#eaf2ff',L2=bmw?'#2a342c':'#cfe0ff',L0=bmw?'#0a0c0a':'#f4f8ff',LB=suz?'#121416':bmw?'#8e9b8f':'#1d3a9a',LR=bmw?'#3a443c':'#9fb4ff';
   o.push('<polygon points="38,40 74,14 236,10 264,22 392,22 412,40 404,150 384,166 250,168 236,176 110,176 72,160 44,140" fill="#1a1b1e" stroke="url(#njr'+l+')" stroke-width="3"/>');
   o.push('<polygon points="250,32 386,32 398,46 390,146 252,150 244,138" fill="#070809" stroke="#3a3d42" stroke-width="1.2"/>');
   o.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+6)+'" fill="#0d0e10" stroke="#55585e" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#08090a"/>');
-  o.push(gDial({cx,cy,R:R-2,a0:A0,span:SP,redFrac:rd,scale:uniScale(15,4,i=>i),
+  o.push(gDial({cx,cy,R:R-2,a0:A0,span:SP,redFrac:rd,scale:big?uniScale(nk/2,4,i=>i*2):uniScale(nk,4,i=>i),
     ticks:{lM:10,wM:2.2,lm:5,wm:1,cM:wh,cm:'#cfcfcf',red:'#ff3a5a'},lab:{r:R-20,sz:12.5,w:700,col:wh,red:'#ff3a6a',it:true},
     needle:{id:'nd-rpm-'+l,col:'#f4f4f4',r0:-4,r1:R-6,w:2.6,tw:1.1}}));
   // inner dotted ring and the short red arc under the scale
@@ -5498,26 +5552,26 @@ function displayNinja400(l,c,tk,rf){
   o.push(T(cx+4,cy-30,'x1000r/min',6.5,wh,{w:600}));
   o.push('<polygon points="'+(cx-7)+','+(cy-8)+' '+(cx+7)+','+(cy-8)+' '+(cx+10)+','+cy+' '+(cx+6)+','+(cy+9)+' '+(cx-6)+','+(cy+9)+' '+(cx-10)+','+cy+'" fill="#1c1d20" stroke="#444" stroke-width="0.8"/>');
   // gear indicator and clock: a blue LCD set into the right of the dial
-  o.push('<polygon points="'+(cx+22)+','+(cy-10)+' '+(cx+58)+','+(cy-10)+' '+(cx+60)+','+(cy+40)+' '+(cx+24)+','+(cy+44)+'" fill="#1d3a9a" stroke="#0a1230" stroke-width="1"/>');
-  o.push(T(cx+40,cy-2,'GEAR',5.5,'#cfe0ff',{w:700}),T(cx+40,cy+23,'N',24,'#eaf2ff',{w:800,id:'cl-gear2-'+l}),T(cx+40,cy+35,'1050',8,'#eaf2ff',{w:700}),T(cx+40,cy+41,'CLOCK',3.8,'#cfe0ff',{w:600}));
+  o.push('<polygon points="'+(cx+22)+','+(cy-10)+' '+(cx+58)+','+(cy-10)+' '+(cx+60)+','+(cy+40)+' '+(cx+24)+','+(cy+44)+'" fill="'+LB+'" stroke="#0a1230" stroke-width="1"/>');
+  o.push(T(cx+40,cy-2,'GEAR',5.5,L2,{w:700}),T(cx+40,cy+23,'N',24,L1,{w:800,id:'cl-gear2-'+l}),T(cx+40,cy+35,'1050',8,L1,{w:700}),T(cx+40,cy+41,'CLOCK',3.8,L2,{w:600}));
   // main LCD
   o.push('<polygon points="262,40 380,40 388,52 380,138 264,138 258,128" fill="url(#njl'+l+')" stroke="#0a1230" stroke-width="1"/>');
-  o.push(T(370,58,'317.2',12,'#eaf2ff',{w:700,anchor:'end'}),T(382,58,'mi',5,'#cfe0ff',{w:700,anchor:'end'}),T(272,56,'ODO',4.5,'#cfe0ff',{w:700,anchor:'start'}));
-  o.push('<line x1="284" y1="66" x2="384" y2="66" stroke="#9fb4ff" stroke-width="0.8"/>');
-  o.push(T(372,108,'0',36,'#f4f8ff',{w:800,anchor:'end',id:'cl-mph-'+l}),T(376,106,'mph',6,'#cfe0ff',{w:700,anchor:'start'}));
-  o.push('<line x1="284" y1="114" x2="384" y2="114" stroke="#9fb4ff" stroke-width="0.8"/>');
-  o.push(T(290,130,'AV',5,'#cfe0ff',{w:700,anchor:'start'}),T(372,131,'52.1',11,'#eaf2ff',{w:700,anchor:'end'}),T(384,131,'mpg',4.5,'#cfe0ff',{w:700,anchor:'end'}));
-  for(let i=0;i<6;i++)o.push('<rect x="268" y="'+(74+i*9)+'" width="'+(5+i*0.0)+'" height="6" fill="'+(i<5?'#eaf2ff':'#4a5a9a')+'"/>');
-  o.push(T(271,71,'F',5,'#cfe0ff',{w:800}),T(271,134,'E',5,'#cfe0ff',{w:800}));
+  o.push(T(370,58,'317.2',12,L1,{w:700,anchor:'end'}),T(382,58,'mi',5,L2,{w:700,anchor:'end'}),T(272,56,'ODO',4.5,L2,{w:700,anchor:'start'}));
+  o.push('<line x1="284" y1="66" x2="384" y2="66" stroke="'+LR+'" stroke-width="0.8"/>');
+  o.push(T(372,108,'0',36,L0,{w:800,anchor:'end',id:'cl-mph-'+l}),T(376,106,'mph',6,L2,{w:700,anchor:'start'}));
+  o.push('<line x1="284" y1="114" x2="384" y2="114" stroke="'+LR+'" stroke-width="0.8"/>');
+  o.push(T(290,130,'AV',5,L2,{w:700,anchor:'start'}),T(372,131,'52.1',11,L1,{w:700,anchor:'end'}),T(384,131,'mpg',4.5,L2,{w:700,anchor:'end'}));
+  for(let i=0;i<6;i++)o.push('<rect x="268" y="'+(74+i*9)+'" width="'+(5+i*0.0)+'" height="6" fill="'+(i<5?L1:'#4a5a9a')+'"/>');
+  o.push(T(271,71,'F',5,L2,{w:800}),T(271,134,'E',5,L2,{w:800}));
   // telltales and buttons down the left
   o.push('<circle cx="70" cy="62" r="7" fill="#101113" stroke="#3a3d42" stroke-width="1"/>','<circle cx="70" cy="138" r="7" fill="#101113" stroke="#3a3d42" stroke-width="1"/>');
   o.push(T(68,84,'⚙',8,'#e0a020',{w:800}),T(68,103,'N',9,'#2fd060',{w:800}),T(68,121,'ABS',5.5,'#e0a020',{w:800}));
   // shift lamp
-  o.push('<g id="nd-rpm-'+l+'-2" data-segs="1" data-shiftled="1" data-max="15000"><rect x="318" y="150" width="34" height="12" rx="2" fill="#ff4a2a" opacity="0" filter="url(#njg'+l+')"/></g>');
+  o.push('<g id="nd-rpm-'+l+'-2" data-segs="1" data-shiftled="1" data-max="'+mxr+'"><rect x="318" y="150" width="34" height="12" rx="2" fill="'+(bmw?'#ffd21a':'#ff4a2a')+'" opacity="0" filter="url(#njg'+l+')"/></g>');
   o.push('<rect x="318" y="150" width="34" height="12" rx="2" fill="none" stroke="#5a2018" stroke-width="1"/>');
   return svgWrap(o.join(''),
     '<linearGradient id="njr'+l+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a8e95"/><stop offset="0.5" stop-color="#3a3d42"/><stop offset="1" stop-color="#7a7e85"/></linearGradient>'+
-    '<linearGradient id="njl'+l+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2346b8"/><stop offset="1" stop-color="#14287a"/></linearGradient>'+glowDef('njg'+l,1.6),
+    '<linearGradient id="njl'+l+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(suz?'#16191c':bmw?'#9aa79a':'#2346b8')+'"/><stop offset="1" stop-color="'+(suz?'#07080a':bmw?'#7e8c80':'#14287a')+'"/></linearGradient>'+glowDef('njg'+l,1.6),
     '<rect x="0" y="0" width="440" height="180" rx="18" fill="#0a0a0b"/>');
 }
 /* Honda Fireblade-family TFT (2017 CBR1000RR, 2021 CBR600RR uses the same layout): black screen under a slim
@@ -6062,7 +6116,7 @@ function buildClusters(){
     const lambo=cs?cs==='lambo':/lamborghini/i.test(nm);
     const yr=parseInt(nm,10)||0;
     const isAcc=/\baccord\b/i.test(nm);
-    const NEWC={cbr300:/cbr300r/i,ninja400:/ninja 400/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
+    const NEWC={cbr300:/cbr300r/i,ninja400:/ninja (400|500|650|zx-(4|6|10)r)|gsx-r|s ?1000 ?rr/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
@@ -12148,7 +12202,10 @@ function buildF1(colorHex,name){
    left hand, flicking the gear lever up with his left toe, tucking in behind the screen as the speed
    builds and sitting up on the brakes after the finish. */
 function bikeKind(name){const n=(name||'').toLowerCase();if(/cbr300r/.test(n))return 'cbr300r';if(/ninja 400/.test(n))return 'ninja400';
-  if(/cbr600rr/.test(n))return 'cbr600rr';if(/cbr1000rr/.test(n))return 'cbr1000rr';return null;}
+  if(/cbr600rr/.test(n))return 'cbr600rr';if(/cbr1000rr/.test(n))return 'cbr1000rr';
+  if(/zx-6r/.test(n))return 'zx6r';if(/zx-10r/.test(n))return 'zx10r09';if(/gsx-r ?(600|750)/.test(n))return 'gsxr';if(/s ?1000 ?rr/.test(n))return 's1000rr';
+  if(/zx-4r|ninja (500|650)/.test(n))return 'ninja400';      // no blueprints: the Ninja 400 body
+  return null;}
 function bikeKit(shell){
   const mk=(c,r,m,e,ei,x)=>new TH.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},e!=null?{emissive:e,emissiveIntensity:ei}:{},x||{}));
   const add=(g,m,x,y,z)=>{const o=new TH.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=true;shell.add(o);return o;};
@@ -12340,6 +12397,42 @@ const BIKE_SPECS={
    spar:[[9.4,20.6],[2,20.6],[-3.6,18.6],[-6.4,14.6],[-6.2,10.4],[-3.2,10.8],[-2,14.4],[3,15.4],[8.6,16.4]],frameMat:'silver',armMat:'silver',armR:1.3,
    hip:[-7.6,22.8],peg:[-9.5,12.0],piv:[-6.4,12.6],fender:'paint'}
 };
+/* Bikes built from the user's later blueprints, derived from the closest existing body and then changed where
+   the blueprint differs: wheelbase, livery panels, wheel/fork finish, headlamps and exhaust. */
+(function(){const D=(b,o)=>Object.assign({},BIKE_SPECS[b],o);
+ // 2024 Kawasaki Ninja ZX-6R: 1400 mm wheelbase; green with a black lower half and red flashes, twin slit LEDs
+ // with the ram-air slot between them, black 5-spoke wheels, short low muffler on the right
+ BIKE_SPECS.zx6r=D('cbr600rr',{WB:35.56,spokes:5,split:true,rim:'gloss',fork:'satin',bodyMats:['paint','blk','blk','red'],sec:0x2a2c30,
+   side:Object.assign({},BIKE_SPECS.cbr600rr.side,{panels:[{pts:[[15.2,17.4],[12.8,13.2],[10.6,9.0],[6.0,8.0],[3.0,9.2],[4.6,13.0],[9.6,16.8]],mat:'blk'},{pts:[[11.6,12.2],[8.2,10.6],[8.0,9.6],[11.0,10.6]],mat:'red'},{pts:[[7.6,19.4],[3.6,16.8],[4.4,16.0],[8.6,18.6]],mat:'red'}]}),
+   belly:Object.assign({},BIKE_SPECS.cbr600rr.belly,{mat:'blk',panels:[{pts:[[0,4.4],[5,4.4],[5,5.0],[0,5.0]],mat:'red',z:4.1}]}),
+   heads:BIKE_SPECS.ninja400.heads.map(h=>Object.assign({},h,{x:19.4,y:20.6,z:2.4})),
+   exhaust:{type:'side',a:[-6.4,5.8],b:[-14.8,9.6],z:5.0,r1:2.6,r2:2.8,flat:0.78,mat:'silver',shield:false,cap:'gloss'},
+   mirror:{base:[14.6,24.6,5.0],head:[15.6,26.6,8.8]}});
+ // 2009 Kawasaki Ninja ZX-10R: 1415 mm wheelbase; green with a black tail underside and black side panel,
+ // twin projector headlamps, silver wheels, right-side canister
+ BIKE_SPECS.zx10r09=D('cbr1000rr',{WB:35.94,rim:'silver',fork:'satin',calGold:false,qs:false,bodyMats:['paint','blk','blk','blk'],
+   side:Object.assign({},BIKE_SPECS.cbr1000rr.side,{panels:[{pts:[[12.6,19.4],[6.0,16.0],[4.0,11.0],[8.0,9.0],[11.6,12.6],[13.4,16.8]],mat:'sec'}]}),
+   belly:Object.assign({},BIKE_SPECS.cbr1000rr.belly,{mat:'paint',panels:[]}),sec:0xb9bec4,frameMat:'silver',armMat:'blk',
+   heads:[{x:19.4,y:20.6,z:2.3,sy:0.9,sz:1.6}],
+   exhaust:{type:'side',a:[-8.2,7.4],b:[-17.6,13.0],z:5.6,r1:2.3,r2:2.4,flat:0.74,mat:'satin',shield:false,cap:'gloss'}});
+ // Suzuki GSX-R750 / GSX-R600 (2011+ L1 generation, same body): 1390 mm wheelbase; MotoGP-style blue with a
+ // coral belly pan and yellow flashes, gold fork, angled side silencer, stacked twin headlamp
+ BIKE_SPECS.gsxr=D('cbr600rr',{WB:35.31,spokes:3,split:true,fork:'gold',extra:{coral:0xd6566a,yellow:0xe8d838},bodyMats:['paint','blk','white','yellow'],
+   side:Object.assign({},BIKE_SPECS.cbr600rr.side,{panels:[{pts:[[14.2,18.6],[10.0,15.2],[9.0,13.2],[10.6,13.0],[14.8,16.8]],mat:'white'},{pts:[[12.2,12.8],[7.6,10.2],[8.4,9.6],[12.8,12.0]],mat:'yellow'}]}),
+   belly:Object.assign({},BIKE_SPECS.cbr600rr.belly,{mat:'coral',panels:[]}),
+   heads:[{x:19.4,y:20.2,z:1.3,sy:1.0,sz:1.1}],
+   exhaust:{type:'side',a:[-8.6,8.8],b:[-18.6,15.6],z:5.4,r1:2.2,r2:2.5,flat:0.72,mat:'silver',shield:false,cap:'satin'}});
+ // BMW S 1000 RR (2018): 1438 mm wheelbase; Motorsport livery (light grey, blue tank and nose, red flashes),
+ // the asymmetric face (big round-ish lamp on the left, slim one on the right), gill vents, gold fork,
+ // silver wheels, belly-mounted pre-silencer and the short angled end can on the right
+ BIKE_SPECS.s1000rr=D('cbr1000rr',{WB:36.52,rim:'silver',fork:'gold',calGold:false,extra:{lgrey:0xc9ccd0},bodyMats:['paint','blk','lgrey','red'],
+   side:Object.assign({},BIKE_SPECS.cbr1000rr.side,{mat:'lgrey',panels:[{pts:[[14.8,19.0],[9.0,19.8],[6.4,16.2],[8.6,15.6],[13.0,17.0]],mat:'paint'},
+     {pts:[[13.6,15.8],[8.8,14.0],[8.4,13.4],[13.8,15.0]],mat:'red'},{pts:[[12.6,13.6],[8.0,12.2],[8.0,11.6],[12.8,12.8]],mat:'blk'}]}),
+   belly:Object.assign({},BIKE_SPECS.cbr1000rr.belly,{mat:'blk',panels:[]}),
+   tank:Object.assign({},BIKE_SPECS.cbr1000rr.tank,{cls:(x,y,z)=>(Math.abs(z)>3.6&&y<22.4)?2:0}),
+   heads:[{x:19.5,y:20.4,z:2.1,sy:1.3,sz:1.15,side:-1},{x:19.5,y:20.6,z:2.2,style:'slit',sy:0.55,sz:1.5,roll:-0.3,side:1}],
+   exhaust:{type:'side',a:[-9.8,8.0],b:[-17.0,13.2],z:5.6,r1:2.6,r2:2.9,flat:0.62,mat:'silver',shield:false,cap:'satin'}});
+})();
 function buildSportBike(colorHex,name,P){
   const grp=new TH.Group(),shell=new TH.Group();grp.add(shell);
   const K=bikeKit(shell),mk=K.mk;
@@ -12350,7 +12443,8 @@ function buildSportBike(colorHex,name,P){
     glass:new TH.MeshStandardMaterial({color:0x2b3440,roughness:0.05,metalness:0.4,transparent:true,opacity:0.5,side:TH.DoubleSide}),
     lcd:mk(0xff3a2a,0.4,0,0xff2a1a,0.8),white:mk(0xf2f4f6,0.3,0.3),blue:mk(0x1b2fb8,0.3,0.45),sec:mk(P.sec||0x5e6268,0.4,0.4),
     gold:mk(0xc89a3a,0.3,0.7),silver:mk(0xaeb3b9,0.35,0.6)};
-  M.rim=P.rim==='gold'?M.gold:P.rim==='grey'?M.sec:M.gloss;M.fork=P.fork==='gold'?M.gold:M.satin;
+  Object.entries(P.extra||{}).forEach(([k,c])=>{M[k]=mk(c,0.3,0.4);});
+  M.rim=P.rim==='gold'?M.gold:P.rim==='grey'?M.sec:P.rim==='silver'?M.silver:M.gloss;M.fork=P.fork==='gold'?M.gold:M.satin;
   const mat=k=>typeof k==='string'?M[k]:k,orange=M.paint;
   const WB=P.WB,wx=WB/2,rF=P.rF,rR=P.rR;
   /* ---- wheels: black 5 split-spoke 17s with the orange rim stripe, discs on the right ---- */
@@ -12459,13 +12553,14 @@ function buildSportBike(colorHex,name,P){
     K.box(1.5,1.6,3.0,M.gloss,Mi.head[0],Mi.head[1],s*Mi.head[2],0.1,s*0.25);
     K.box(0.12,1.2,2.6,mk(0x9fb4c8,0.08,0.6,0x1c2632,1),Mi.head[0]-0.8,Mi.head[1],s*Mi.head[2],0.1,s*0.25);
     if(Mi.sig)K.box(0.6,0.35,1.6,M.amber,Mi.head[0]+0.6,Mi.head[1]-0.35,s*(Mi.head[2]+0.4),0,s*0.25);
-    P.heads.forEach(h=>{const hl=new TH.Group();hl.position.set(h.x,h.y,s*h.z);hl.rotation.set(s*(h.rx||0),s*(h.ry||0.55),(h.rz||0)*s*0+(h.tilt||0));shell.add(hl);
+    P.heads.forEach(h=>{if(h.side&&h.side!==s)return;const hl=new TH.Group();hl.position.set(h.x,h.y,s*h.z);hl.rotation.set(s*(h.rx||0),s*(h.ry||0.55),(h.rz||0)*s*0+(h.tilt||0));shell.add(hl);
       const lens=new TH.Mesh(new TH.SphereGeometry(1,16,10),M.lens);lens.scale.set(h.sx||0.5,h.sy||1.3,h.sz||1.75);if(h.roll)lens.rotation.x=s*h.roll;hl.add(lens);
       if(h.style==='slit'){const st=new TH.Mesh(new TH.BoxGeometry(0.2,0.32,(h.sz||1.75)*1.6),M.head);st.position.set((h.sx||0.5)*0.85,(h.sy||1.3)*0.25,0);if(h.roll)st.rotation.x=s*h.roll;hl.add(st);
         const st2=new TH.Mesh(new TH.BoxGeometry(0.2,0.22,(h.sz||1.75)*1.2),M.head);st2.position.set((h.sx||0.5)*0.85,-(h.sy||1.3)*0.3,s*0.2);if(h.roll)st2.rotation.x=s*h.roll;hl.add(st2);}
       else{const pr=new TH.Mesh(new TH.CylinderGeometry(0.62,0.62,0.3,16),M.head);pr.rotation.z=Math.PI/2;pr.position.set(0.32,0,s*0.25);hl.add(pr);
         const ring=new TH.Mesh(new TH.TorusGeometry(0.75,0.14,6,16),M.steel);ring.rotation.y=Math.PI/2;ring.position.set(0.36,0,s*0.25);hl.add(ring);}});
     if(P.fsig){const sig=new TH.Mesh(new TH.SphereGeometry(0.62,10,8),M.amber);sig.scale.set(1.4,0.6,1.2);sig.position.set(P.fsig[0],P.fsig[1],s*P.fsig[2]);shell.add(sig);}});
+  if(P===BIKE_SPECS.s1000rr)K.box(8.4,2.4,5.2,M.alu,1.6,3.6,0.4);          // the big pre-silencer under the engine
   /* ---- exhaust ---- */
   {const X=P.exhaust,xm=mat(X.mat||'alu');
    K.rod([6.6,13.8,0.8],[5.6,6.2,1.4],0.55,0.55,M.satin);
@@ -15409,7 +15504,7 @@ const MP_PRICE={ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c
  ms_lr:75000,ms_perf:95000,mx_perf:100000,my_perf:61000,p911_carrera:98000,p911_4s:121000,p911_turbos:204000,
  mazda3turbo:34000,mx5_2024:29000,focusrs:41000,fusionsport:40000,taurussho:44000,g80_25t:49000,g80_35t:60000,
  g80_33t:56000,g70_20t:35000,g70_33t:45000,g70_25t:40000,s60_t5:37000,s60_t6:45000,s60_t8:67000,viper_acr:120000,
- viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,cbr300r_16:4699,ninja400_18:4999,cbr600rr_21:11799,cbr1000rr_17:19999,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
+ viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,cbr300r_16:4699,ninja400_18:4999,cbr600rr_21:11799,cbr1000rr_17:19999,zx4r_24:9299,ninja500_24:5299,ninja650_17:7399,zx6r_24:11299,zx10r_09:13299,gsxr750_11:11999,gsxr600_11:11199,s1000rr_18:16995,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
  crownvic_sport:30000,marauder04:34000,crownvic_p71:25000,impala_ls06:22000,impala_ss06:28000,impala_ltz14:36000,accord_v6:34000,
  accord_20t:31000,camaro12ss:33000,camaro12v6:24000,camaro19_20t:26000,camaro21rs:30000,chall11rt:31000,
  chall11srt8:44000,chall11rtm:31990,chall11rtc:32995,chall11srt8m:44775,chall11srt8ie:46770,camaro12ls:23345,camaro12ssm:32535,camaro12zl1:54995,camaro12zl1a:56180,corvetteC7:55900,corvetteC7Z51:60900,corvetteC7GS:65900,corvetteC7ZR1:119995,charger14rt:33000,charger19sxt:29500,charger19sxtawd:32500,charger19gt:31000,charger19gtawd:33500,charger19rt:37000,charger19scat:40000,charger19hellcat:69000,charger19pursuitv6:30000,charger19pursuitv8:34000,charger19pursuitrwd:32500,mustang16v6:25000,mustang16eco:27000,mustang14gt:31000,mustang08gt:26000,
@@ -15879,7 +15974,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='5d235c82af';let dismissed=null;
+(function(){const V='fb4f5702b6';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
