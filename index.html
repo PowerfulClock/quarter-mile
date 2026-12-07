@@ -2090,6 +2090,61 @@ Object.assign(PRESETS,{
   ind:"na",disp:0.999,engSound:"i4",gears:[2.647,2.091,1.727,1.500,1.360,1.261],fd:4.373,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:630,dist:50,tireD:24.8,cda:2.95,wb:56.1,cg:23.5,ie:0.014,
   launch:'pro',launchRpm:8000,gripAdj:1.1,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* --- 1964 Chevrolet Impala Sport Coupe (two-door hardtop). The 1964 brochure ratings are SAE gross; the hp / tq
+    entered here are net-equivalent (about 80-83 % of gross power, 88 % of torque) so the engine model is not
+    flattered; the advertised gross figure stays in the name. Bias-ply 7.50-14 tyres: low grip off the line.
+    230 Six 140 gross; 283 195; 327 250 / 300; 409 340 / 400 / 425. Powerglide 2-speed, Saginaw 3-speed,
+    Muncie 4-speed (wide 2.56 / close 2.20 first). Times are estimates from period road tests. --- */
+ impala64_6:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala 230 Six (140 hp)",mfr:"Chevrolet",hp:112,hpRpm:4400,tq:194,tqRpm:1600,redline:4600,
+  ind:"na",disp:3.8,engSound:"i6",gears:[2.47,1.53,1.00],fd:3.36,drive:"rwd",trans:"manual",
+  layout:"front",tire:"touring",weight:3440,dist:54,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:1800,gripAdj:0.85}),
+ impala64_283:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala 283 V8 (195 hp)",mfr:"Chevrolet",hp:156,hpRpm:4800,tq:251,tqRpm:2400,redline:5000,
+  ind:"na",disp:4.6,engSound:"v8",gears:[1.76,1.00],fd:3.08,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:3580,dist:55,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:1800,gripAdj:0.85}),
+ impala64_327:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala SS 327 (250 hp)",mfr:"Chevrolet",hp:205,hpRpm:4400,tq:308,tqRpm:2800,redline:5000,
+  ind:"na",disp:5.4,engSound:"v8",gears:[1.76,1.00],fd:3.08,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:3620,dist:55,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:1900,gripAdj:0.85}),
+ impala64_327h:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala SS 327 (300 hp)",mfr:"Chevrolet",hp:246,hpRpm:5000,tq:317,tqRpm:3200,redline:5500,
+  ind:"na",disp:5.4,engSound:"v8",gears:[2.56,1.91,1.48,1.00],fd:3.36,drive:"rwd",trans:"manual",
+  layout:"front",tire:"touring",weight:3620,dist:55,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:2400,gripAdj:0.85}),
+ impala64_409:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala SS 409 (340 hp)",mfr:"Chevrolet",hp:280,hpRpm:5000,tq:370,tqRpm:3200,redline:5500,
+  ind:"na",disp:6.7,engSound:"v8",gears:[1.76,1.00],fd:3.08,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:3780,dist:56,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:2000,gripAdj:0.85}),
+ impala64_409h:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala SS 409 (400 hp)",mfr:"Chevrolet",hp:330,hpRpm:5800,tq:374,tqRpm:3600,redline:6200,
+  ind:"na",disp:6.7,engSound:"v8",gears:[2.20,1.64,1.27,1.00],fd:3.70,drive:"rwd",trans:"manual",
+  layout:"front",tire:"touring",weight:3780,dist:56,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:2600,gripAdj:0.85}),
+ impala64_425:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1964 Chevrolet Impala SS 409 (425 hp)",mfr:"Chevrolet",hp:350,hpRpm:6000,tq:374,tqRpm:4200,redline:6400,
+  ind:"na",disp:6.7,engSound:"v8",gears:[2.20,1.64,1.27,1.00],fd:4.11,drive:"rwd",trans:"manual",
+  layout:"front",tire:"touring",weight:3800,dist:56,tireD:27.8,cda:10.4,wb:119,cg:21.5,launchRpm:2800,gripAdj:0.85}),
+ /* --- 1963 Buick Riviera: 401 Nailhead (325 gross / 445 lb-ft) standard, 425 (340 / 465) optional, Twin
+    Turbine two-speed automatic, 3.23 axle, 7.10-15 bias-ply tyres. Net-equivalent ratings as above. --- */
+ riviera63:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1963 Buick Riviera 401 (325 hp)",mfr:"Buick",hp:266,hpRpm:4400,tq:392,tqRpm:2800,redline:4800,
+  ind:"na",disp:6.6,engSound:"v8",gears:[1.82,1.00],fd:3.23,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:4000,dist:54,tireD:28.0,cda:9.8,wb:117,cg:21,launchRpm:1800,gripAdj:0.85}),
+ riviera63_425:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1963 Buick Riviera 425 (340 hp)",mfr:"Buick",hp:279,hpRpm:4400,tq:409,tqRpm:2800,redline:4800,
+  ind:"na",disp:7.0,engSound:"v8",gears:[1.82,1.00],fd:3.23,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:4030,dist:54,tireD:28.0,cda:9.8,wb:117,cg:21,launchRpm:1800,gripAdj:0.85}),
+ /* --- 1993 Lexus GS 300: 2JZ-GE 3.0 inline six, 220 hp @ 5,800 / 210 lb-ft @ 4,800, A341E four-speed
+    automatic, 3.916 final drive, 215/60R16, 3,660 lb. --- */
+ gs300_93:Object.assign({},P1,{modes:['normal','sport'],mode:'normal',name:"1993 Lexus GS 300",mfr:"Lexus",hp:220,hpRpm:5800,tq:210,tqRpm:4800,redline:6500,
+  ind:"na",disp:3.0,engSound:"i6",gears:[2.531,1.531,1.000,0.705],fd:3.916,drive:"rwd",trans:"auto",
+  layout:"front",tire:"allseason",weight:3660,dist:53,tireD:26.2,cda:6.9,wb:109.4,cg:20,launchRpm:2000,stall:2.4}),
+ /* --- 1995 Buick Skylark sedan: Custom with the 2.3 Quad OHC four (150 hp, 3T40 three-speed automatic) and
+    the Gran Sport with the 3100 V6 (155 hp / 185 lb-ft, 4T60-E four-speed). Front-drive. --- */
+ skylark95:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1995 Buick Skylark Custom 2.3",mfr:"Buick",hp:150,hpRpm:6000,tq:145,tqRpm:4800,redline:6500,
+  ind:"na",disp:2.3,engSound:"i4",gears:[2.84,1.60,1.00],fd:3.18,drive:"fwd",trans:"auto",
+  layout:"front",tire:"touring",weight:2920,dist:62,tireD:25.0,cda:7.3,wb:103.4,cg:20.5,launchRpm:1800,stall:2.4}),
+ skylark95gs:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1995 Buick Skylark Gran Sport 3.1 V6",mfr:"Buick",hp:155,hpRpm:5200,tq:185,tqRpm:4000,redline:6000,
+  ind:"na",disp:3.1,engSound:"v6",gears:[2.92,1.57,1.00,0.70],fd:3.33,drive:"fwd",trans:"auto",
+  layout:"front",tire:"allseason",weight:3050,dist:63,tireD:24.9,cda:7.3,wb:103.4,cg:20.5,launchRpm:1900}),
+ /* --- 1978 Chevrolet Caprice Classic Estate wagon: 305 two-barrel (145 hp net / 245 lb-ft) standard, 350
+    four-barrel (170 / 270) optional, Turbo Hydra-matic 350, P225/75R15, about 4,050 lb. --- */
+ caprice78wag:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1978 Chevrolet Caprice Classic Estate 305",mfr:"Chevrolet",hp:145,hpRpm:3800,tq:245,tqRpm:2400,redline:4600,
+  ind:"na",disp:5.0,engSound:"v8",gears:[2.52,1.52,1.00],fd:2.73,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:4180,dist:53,tireD:28.3,cda:10.8,wb:116,cg:22,launchRpm:1600}),
+ caprice78wag350:Object.assign({},P1,{modes:['normal'],mode:'normal',name:"1978 Chevrolet Caprice Classic Estate 350",mfr:"Chevrolet",hp:170,hpRpm:3800,tq:270,tqRpm:2400,redline:4600,
+  ind:"na",disp:5.7,engSound:"v8",gears:[2.52,1.52,1.00],fd:3.08,drive:"rwd",trans:"auto",
+  layout:"front",tire:"touring",weight:4220,dist:53,tireD:28.3,cda:10.8,wb:116,cg:22,launchRpm:1700}),
  /* --- Hennessey --- */
  venom_gt:Object.assign({},P1,{name:"2014 Hennessey Venom GT",mfr:"Hennessey",hp:1244,hpRpm:6600,tq:1155,tqRpm:4400,redline:6800,
   ind:"twin",disp:7.0,engSound:"v8x",gears:[2.97,2.07,1.43,1.00,0.84,0.56],fd:3.36,drive:"rwd",trans:"manual",
@@ -2936,7 +2991,7 @@ function modelFamily(name,mfr){
 function hasCustomModel(body,name){
   if(body==='mustang'&&(isS550(name)||isS197(name)||isS650(name)))return true;
   if(['durango','charger','camaro','crownvic','challenger','viper','viperacr'].indexOf(body)>=0)return true;
-  return !!(evKind(name)||audiKind(name)||fordKind(name)||chevyKind(name)||bmwKind(name)||jpKind(name)||luxKind(name)||vwKind(name)||bp3Kind(name)||bp4Kind(name)||bp5Kind(name)||bp6Kind(name)||explorerKind(name)||b7Kind(name)||bugattiKind(name)||bikeKind(name)||revueltoKind(name));
+  return !!(evKind(name)||audiKind(name)||fordKind(name)||chevyKind(name)||bmwKind(name)||jpKind(name)||luxKind(name)||vwKind(name)||bp3Kind(name)||bp4Kind(name)||bp5Kind(name)||bp6Kind(name)||explorerKind(name)||b7Kind(name)||bugattiKind(name)||bikeKind(name)||revueltoKind(name)||classicKind(name));
 }
 function hasCustomCluster(body,name){
   const nm=name||'',yr=parseInt(nm,10)||0;
@@ -6815,6 +6870,7 @@ escalade5:{wx:39.0,wr:10.6,archR:12.9,nose:62.4,tail:-73.3,rocker:-9.6,belt:-35}
 ct4:{wx:35.25,wr:8.2,archR:9.0,nose:57.8,tail:-63.0,rocker:-4.2,belt:-24.8},
 chiron:{wx:34.43,wr:8.6,archR:9.7,nose:58.6,tail:-56.8,rocker:-3.2,belt:-21},
 revuelto:{wx:35.29,wr:9.0,archR:9.6,nose:65.4,tail:-60.3,rocker:-3.3,belt:-21},
+imp64:{wx:38.6,wr:8.9,archR:10.3,nose:60.4,tail:-76.4,rocker:-4.8,belt:-22.8},riv63:{wx:38.0,wr:9.0,archR:10.5,nose:61.6,tail:-71.8,rocker:-5.3,belt:-22.8},gs93:{wx:35.3,wr:8.45,archR:9.8,nose:60.6,tail:-64.1,rocker:-4.2,belt:-23.6},sky95:{wx:33.4,wr:8.2,archR:9.5,nose:60.5,tail:-61.9,rocker:-4.0,belt:-22.6},cap78:{wx:37.4,wr:9.15,archR:10.4,nose:64.6,tail:-74.2,rocker:-6.8,belt:-26.7},
 veyron:{wx:34.42,wr:8.6,archR:9.8,nose:58.3,tail:-55.0,rocker:-4.4,belt:-22.4},
 crownvic:{wx:37.75,wr:8.8,archR:10.4,nose:65,tail:-76,rocker:-5,belt:-27},
 sedan:{wx:34,wr:8.37,archR:10.35,rocker:-7,belt:-27,doors:3,ws:[20,-27.5,-4,-38],bl:[-41,-27,-27,-37],
@@ -7172,6 +7228,11 @@ function wheelSpec(body,name){
     if(/\bst\b/.test(n)){f=r=ty(21,275,45);style='split5';finish='black';cal='red';}
     else if(/platinum/.test(n)){f=r=ty(20,255,55);style='split6';finish='chrome';cal='silver';}
     else{f=r=ty(18,255,65);style='ten';finish='silver';cal='silver';}
+  }else if(body==='imp64'){f=r=ty(14,190,92);style='cover';finish='chrome';cal='black';
+  }else if(body==='riv63'){f=r=ty(15,180,90);style='turbine';finish='chrome';cal='black';
+  }else if(body==='gs93'){f=r=ty(16,215,60);style='ten';finish='silver';cal='silver';
+  }else if(body==='sky95'){if(/gran sport/.test(n)){f=r=ty(16,205,55);style='five';finish='silver';}else{f=r=ty(15,195,65);style='ten';finish='silver';}cal='silver';
+  }else if(body==='cap78'){f=r=ty(15,225,75);style='steel';finish='silver';cal='black';
   }else if(body==='revuelto'){f=ty(20,265,35);r=ty(21,345,30);style='split5';finish=/\bsv\b/.test(n)?'black':'gunmetal';cal=/\bsv\b/.test(n)?'yellow':'black';
   }else if(body==='chiron'){f=ty(20,285,30);r=ty(21,355,25);style='split5';finish=/super sport/.test(n)?'black':'gunmetal';cal=/super sport/.test(n)?'black':'blue';
   }else if(body==='veyron'){f=ty(20,265,30);r=ty(21,365,24);style='multi';finish=/super sport/.test(n)?'black':'silver';cal=/super sport/.test(n)?'black':'silver';
@@ -7192,6 +7253,7 @@ const WHEEL_FIN={
   bronze:{color:0x8a6a3a,metalness:0.6,roughness:0.32,emissive:0x1a1208}};
 function buildWheelX(R,rimR,W,style,finish,cal){
   if(style==='steel')return buildSteelWheel(R,rimR,W);
+  if(style==='cover'||style==='turbine')return buildCoverWheel(R,rimR,W,style);
   const grp=new TH.Group(),fz=W*0.5;
   const rubber=new TH.MeshStandardMaterial({color:0x0c0e10,roughness:0.97,metalness:0.02});
   const rubber2=new TH.MeshStandardMaterial({color:0x16181b,roughness:0.9,metalness:0.02});
@@ -7356,6 +7418,40 @@ function buildCrownVic(colorHex,name){
   grp.add(headlight);grp.add(htgt);headlight.target=htgt;headlight.visible=false;
   const taillight=new TH.PointLight(0xff2a1a,0.4,14,2);taillight.position.set((S.tail-2)*U,0.5,0);grp.add(taillight);
   return {grp,shell,wheels,S:Object.assign({},S,{wr:rearR}),brake:tailMat,head:headMat,depth:BW,headlight,taillight};
+}
+/* full chrome wheel covers on a bias-ply tyre: 'cover' = 1960s Chevrolet covers with radial flutes round a
+   three-bar spinner; 'turbine' = Buick's slotted turbine-style cover with a domed centre */
+function buildCoverWheel(R,rimR,W,kind){
+  rimR=rimR||R*0.6;W=W||R*0.62;const grp=new TH.Group(),fz=W*0.5;
+  const rubber=new TH.MeshStandardMaterial({color:0x0c0e10,roughness:0.97});
+  const rubber2=new TH.MeshStandardMaterial({color:0x16181b,roughness:0.9});
+  const chrome=new TH.MeshStandardMaterial({color:0xeef1f4,roughness:0.16,metalness:0.6,emissive:0x34373c});
+  const satin=new TH.MeshStandardMaterial({color:0xa9afb6,roughness:0.35,metalness:0.55,emissive:0x1c1e21});
+  const black=new TH.MeshStandardMaterial({color:0x0a0b0d,roughness:0.8});
+  const tread=new TH.Mesh(new TH.CylinderGeometry(R,R,W,28,1,true),rubber);tread.rotation.x=Math.PI/2;tread.castShadow=true;grp.add(tread);
+  for(let i=0;i<16;i++){const b=new TH.Mesh(new TH.BoxGeometry(R*0.08,R*0.04,W*0.86),rubber2);const a=i/16*Math.PI*2;
+    b.position.set(Math.cos(a)*R,Math.sin(a)*R,0);b.rotation.z=a;grp.add(b);}
+  [1,-1].forEach(s=>{const z=s*fz,ry=s<0?Math.PI:0;
+    const side=new TH.Mesh(new TH.RingGeometry(rimR*0.98,R,28),rubber2);side.position.z=z;side.rotation.y=ry;grp.add(side);
+    const dish=new TH.Mesh(new TH.CylinderGeometry(rimR*0.55,rimR*1.0,R*0.12,28),chrome);dish.rotation.x=Math.PI/2*s;dish.position.z=z+s*R*0.04;grp.add(dish);
+    if(kind==='cover'){
+      for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const f=new TH.Mesh(new TH.BoxGeometry(rimR*0.34,R*0.025,R*0.03),satin);
+        f.position.set(Math.cos(a)*rimR*0.76,Math.sin(a)*rimR*0.76,z+s*R*0.09);f.rotation.z=a;grp.add(f);}
+      const hub=new TH.Mesh(new TH.CylinderGeometry(rimR*0.3,rimR*0.36,R*0.14,20),chrome);hub.rotation.x=Math.PI/2;hub.position.z=z+s*R*0.12;grp.add(hub);
+      for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5;const b=new TH.Mesh(new TH.BoxGeometry(rimR*0.62,R*0.07,R*0.06),chrome);   // spinner bars
+        b.position.set(Math.cos(a)*rimR*0.2,Math.sin(a)*rimR*0.2,z+s*R*0.2);b.rotation.z=a;grp.add(b);}
+      const ring=new TH.Mesh(new TH.TorusGeometry(rimR*0.58,R*0.018,6,28),satin);ring.position.z=z+s*R*0.1;grp.add(ring);
+    }else{
+      for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const sl=new TH.Mesh(new TH.BoxGeometry(rimR*0.36,R*0.05,R*0.02),black);
+        sl.position.set(Math.cos(a)*rimR*0.72,Math.sin(a)*rimR*0.72,z+s*R*0.1);sl.rotation.z=a+0.35;grp.add(sl);}
+      const dome=new TH.Mesh(new TH.SphereGeometry(rimR*0.34,16,8,0,Math.PI*2,0,Math.PI/2),chrome);dome.rotation.x=s*Math.PI/2;dome.position.z=z+s*R*0.08;grp.add(dome);
+      const c2=new TH.Mesh(new TH.CircleGeometry(rimR*0.12,14),new TH.MeshStandardMaterial({color:0xb01818,roughness:0.4}));
+      c2.position.z=z+s*(R*0.08+rimR*0.345);c2.rotation.y=ry;grp.add(c2);}
+  });
+  grp.userData.blur=[1,-1].map(s=>{const d=new TH.Mesh(new TH.CircleGeometry(rimR*0.98,28),
+    new TH.MeshBasicMaterial({color:0xc3c8ce,transparent:true,opacity:0,depthWrite:false,side:TH.DoubleSide}));
+    d.position.z=s*(fz+R*0.16);d.visible=false;grp.add(d);return d;});
+  return grp;
 }
 function buildSteelWheel(R,rimR,W){
   rimR=rimR||R*0.66;W=W||R*0.72;const grp=new TH.Group(),fz=W*0.5;
@@ -8500,7 +8596,7 @@ function bpCar(colorHex,name,C){
   const xs=[];for(let x=TAIL;x<NOSE;x+=0.4)xs.push(+x.toFixed(2));
   (C.extraX||[]).forEach(v=>xs.push(v));[TAIL+0.2,TAIL+0.5,NOSE-0.5,NOSE-0.2,NOSE].forEach(v=>xs.push(v));
   if(C.two!=null)M.two=new TH.MeshStandardMaterial({color:C.two,roughness:0.28,metalness:0.55,side:TH.DoubleSide});
-  shell.add(loftMesh([...new Set(xs)].filter(v=>v>=TAIL&&v<=NOSE).sort((a,b)=>a-b),section,C.bodyMat||(()=>0),C.bodyMat?[M.paint,M.two||M.paintDk,M.carbon]:[M.paint]));
+  shell.add(loftMesh([...new Set(xs)].filter(v=>v>=TAIL&&v<=NOSE).sort((a,b)=>a-b),section,C.bodyMat||(()=>0),C.bodyMat?(C.bodyMats?C.bodyMats(M):[M.paint,M.two||M.paintDk,M.carbon]):[M.paint]));
   // ---- greenhouse ----
   const G=C.gh,gTop=bpTab(G.top);
   const gxs=[];for(let x=G.x0;x<=G.x1;x+=0.4)gxs.push(x);gxs.push(G.x1);
@@ -8611,7 +8707,7 @@ function bpCar(colorHex,name,C){
     (C.cuts||[]).forEach(([x,y0,y1])=>box(0.3,y1-y0,0.35,M.dark,x,(y0+y1)/2,s*(planW(x)-0.8)));
     (C.handles||[]).forEach(([x,y])=>box(2.6,0.6,0.5,C.handleMat==='chrome'?M.chrome:C.handleMat==='paint'?M.paint:M.dark,x,y,s*(planW(x)-0.5)));
     if(C.rocker)box(C.rocker[1]-C.rocker[0],1.4,0.6,M.dark,(C.rocker[0]+C.rocker[1])/2,(C.rockerY||6.2),s*(Math.min(planW(C.rocker[0]),planW(C.rocker[1]))-2.0));
-    const mr=C.mirror;if(!C.mirrorSides||C.mirrorSides.includes(s))addMirror(shell,mr[0],mr[1],s,G.GB-0.6,W+1.2,C.mirrorMat==='dark'?M.gloss:M.paint,M.dark,mr[2]||[4,2.6,3.2]);
+    const mr=C.mirror;if(mr&&(!C.mirrorSides||C.mirrorSides.includes(s)))addMirror(shell,mr[0],mr[1],s,G.GB-0.6,W+1.2,C.mirrorMat==='dark'?M.gloss:M.paint,M.dark,mr[2]||[4,2.6,3.2]);
   });
   [wx,-wx].forEach(ax=>{const lin=new TH.Mesh(new TH.CylinderGeometry(AR*0.97,AR*0.97,W*2-6,20,1,true),
     new TH.MeshStandardMaterial({color:0x0b0d0f,roughness:1,side:TH.BackSide}));lin.rotation.x=Math.PI/2;lin.position.set(ax,wr,0);shell.add(lin);});
@@ -9149,6 +9245,238 @@ function buildCT4BP(colorHex,name){
     }});
 }
 
+/* ---------- Classics and 1990s sedans from scaled blueprints: 1964 Chevrolet Impala Sport Coupe, 1963 Buick
+   Riviera, 1993 Lexus GS 300, 1995 Buick Skylark sedan, 1978 Chevrolet Caprice Classic Estate wagon ----------
+   Impala 5331 x 2022 x 1397 (3023 wb); Riviera 5283 x 1938 x 1346 (2972); GS 300 4950 x 1796 x 1400 (2779);
+   Skylark 4803 x 1745 x 1354 (2626); Caprice Estate 5453 x 2009 x 1473 (2946). 1 unit = 39.37 mm.
+   Chrome bumpers are part of the body loft and painted chrome by region (bodyMat index 1). */
+function classicKind(name){const n=(name||'').toLowerCase(),yr=parseInt(name,10)||0;
+  if(/impala/.test(n)&&yr>=1961&&yr<=1964)return 'imp64';
+  if(/riviera/.test(n)&&yr>=1963&&yr<=1965)return 'riv63';
+  if(/lexus gs ?300/.test(n)&&yr>=1993&&yr<=1997)return 'gs93';
+  if(/skylark/.test(n)&&yr>=1992&&yr<=1998)return 'sky95';
+  if(/caprice/.test(n)&&/estate|wagon/.test(n)&&yr>=1977&&yr<=1990)return 'cap78';return null;}
+function buildClassicBP(kind,colorHex,name){
+  const n=(name||'').toLowerCase();
+  const lin=(x0,y0,x1,y1)=>x=>y0+(y1-y0)*(x-x0)/(x1-x0);
+  let D;
+  if(kind==='imp64'){const ss=/\bss\b/.test(n),v8=!/six|230/.test(n);
+    const belt=()=>22.8;
+    D={NOSE:60.4,TAIL:-76.4,W:25.3,wx:38.6,wr:8.9,AR:10.3,
+      plan:[[60.4,19],[60.1,22.6],[59.4,24.3],[58.3,25.1],[56,25.3],[-70,25.3],[-73.6,25.0],[-75.4,24.2],[-76.4,22.4]],
+      top:[[60.4,12.4],[59.4,12.8],[59.2,16.0],[58.7,19.6],[58.0,21.5],[57.0,22.6],[55,23.0],[45,23.1],[30,23.3],[24.6,23.5],[23.0,23.1],[18,22.8],[0,22.8],[-20,22.8],
+        [-30,22.9],[-36,23.2],[-39,23.4],[-45,23.3],[-55,22.8],[-65,22.1],[-70,21.4],[-73,20.7],[-74.4,19.2],[-75.0,13.9],[-75.6,13.6],[-76.4,13.2]],
+      bot:[[60.4,5.6],[59.5,5.0],[52,5.0],[45,5.4],[30,4.8],[-30,4.8],[-46,5.8],[-60,6.6],[-70,6.8],[-75,6.8],[-76.4,7.4]],
+      gh:{x0:-38.6,x1:23.6,GB:21.0,GT:16.0,roof:[9,-27],rearSide:2.5,
+        top:[[23.6,23.6],[20.6,26.2],[17.5,28.4],[15.4,30.0],[12.3,32.0],[10.2,33.1],[8.1,33.8],[0,34.3],[-14,34.4],[-20,34.1],[-24,33.4],[-28.2,32.4],[-30.3,31.4],[-32.4,29.6],[-34.5,28.0],[-36.5,26.4],[-38.6,24.0]],
+        side:(x,y,gt)=>{if(y<belt()+0.25||y>gt-2.0)return 0;if(x>9.6)return 0;if(x<-24.4-(y-22.7)*0.5)return 0;return 1;}},
+      mirror:null,cuts:[[20.9,5.2,22.4],[-28.4,5.2,22.4]],handles:[[-9,19.4]],handleMat:'chrome',
+      bodyMat:(x,y,z)=>{const az=Math.abs(z);
+        if(x>58.5&&y<13.0)return 1;if(x>51.8&&y>7.0&&y<12.6&&az>23.8)return 1;           // front bumper, wrapping round to the wheel arch
+        if(x<-74.9&&y<13.7)return 1;if(x<-70.5&&y>7.6&&y<13.3&&az>23.8)return 1;         // rear bumper
+        return 0;},
+      trim:(c,K,k4)=>{const {M,ribbon,disc,box,sideStrip,onHood,planW,surfX,yTop}=c;const {F,R,tip}=k4;
+        const alu=new TH.MeshStandardMaterial({color:0xb9bfc6,roughness:0.35,metalness:0.65,emissive:0x1d1f22});
+        // full-width grille: black ground, five bright horizontal bars, heavier centre bar with the bowtie
+        F(0,25.0,()=>[13.2,19.8],0.1,M.gloss,16);
+        [13.6,14.9,17.7,19.0].forEach(y=>F(0,24.6,()=>[y-0.13,y+0.13],0.2,M.chrome,14));
+        F(0,24.8,()=>[16.0,16.7],0.24,M.chrome,14);F(0,25.2,()=>[19.9,20.5],0.16,M.chrome,14);   // centre bar, hood-edge moulding
+        ribbon(1,-1.7,1.7,4,z=>{const a=Math.abs(z)/1.7;return[16.35-0.45-(a>0.45?0.15:0),16.35+0.45+(a<0.45?0.15:0)];},0.34,M.amber);
+        // quad round headlamps in chrome bezels
+        [22.0,17.5].forEach(z=>[1,-1].forEach(s=>{disc(1,s*z,16.4,2.25,M.chrome,0.3);disc(1,s*z,16.4,1.85,M.head,0.38);disc(1,s*z,16.4,0.5,M.chrome,0.44);}));
+        F(14.6,20.6,()=>[9.5,11.0],0.2,M.amber,6);                                           // parking / turn lamps in the bumper
+        F(0,3.9,()=>[6.0,8.6],0.22,M.plate,4);
+        // hood: raised centre spine and the twin creases
+        for(let x=24.5;x<58;x+=0.8){onHood(0.85,0.12,0.3,M.paintLt,x,0,0.03);[1,-1].forEach(s=>onHood(0.85,0.08,0.2,M.paintDk,x,s*12.5,0.02));}
+        // body side: full-length bright spear, SS rocker moulding, script and crossed-flags badge on the quarter
+        sideStrip(-72,57,()=>[16.9,17.35],0.12,M.chrome,0.6);
+        if(ss)sideStrip(-30,29,()=>[5.0,5.9],0.1,M.chrome,0.6);
+        sideStrip(-66.5,-59.5,()=>[11.8,12.3],0.12,M.chrome,0.4);sideStrip(-68.4,-67.2,()=>[11.5,12.6],0.14,M.amber,0.4);
+        if(ss)sideStrip(-52,-48,()=>[14.0,14.8],0.14,M.redL,0.4);
+        // hardtop brightwork: belt moulding, drip rail, vent-window post; driver's round chrome mirror
+        K.ghStrip(-38.4,23.4,()=>[22.75,23.2],0.06,M.chrome,0.5);
+        K.ghStrip(-27.5,9.5,x=>{const g=c.gTop(x);return[g-0.5,g-0.15];},0.05,M.chrome,0.5);
+        K.ghStrip(9.2,9.9,x=>[23.0,c.gTop(x)-1.8],0.05,M.chrome,0.2);
+        box(0.8,1.4,1.0,M.chrome,12.5,23.6,-(planW(12.5)+0.4));box(0.6,1.9,2.2,M.chrome,12.5,24.9,-(planW(12.5)+1.3));
+        // rear: brushed cove panel with three round lamps a side (inner pair carry the back-up lamps)
+        R(0,24.8,()=>[13.8,18.7],0.1,ss?M.satin:alu,16);R(0,25.0,()=>[18.7,19.2],0.16,M.chrome,14);
+        [23.0,19.0,15.0].forEach((z,i)=>[1,-1].forEach(s=>{disc(-1,s*z,16.25,1.75,M.chrome,0.26);disc(-1,s*z,16.25,1.45,M.tail,0.32);
+          if(i===2)disc(-1,s*z,16.25,0.65,M.rev,0.38);}));
+        ribbon(-1,-2.6,2.6,4,()=>[15.9,16.6],0.3,M.chrome);
+        R(0,3.9,()=>[9.0,11.4],0.26,M.plate,4);
+        (v8?[-15,15]:[-15]).forEach(z=>tip(z,6.0,0.95));
+      }};
+  }else if(kind==='riv63'){const big=/425/.test(n);
+    const belt=()=>22.8;
+    D={NOSE:61.6,TAIL:-71.8,W:24.4,wx:38.0,wr:9.0,AR:10.5,
+      plan:[[61.6,18.5],[61.0,21.4],[59.6,22.4],[57,22.8],[54,23.2],[48,23.7],[45,24.1],[33,24.3],[30,24.1],[27.6,23.6],[-26.9,23.6],[-29.8,24.4],[-34,24.3],[-43,23.9],
+        [-47.5,23.4],[-50.5,22.8],[-53.4,22.5],[-59.3,22.3],[-65.2,22.1],[-68.1,21.7],[-70.5,21.0],[-71.8,19.5]],
+      top:[[61.6,11.8],[61.3,15.5],[61.0,19.0],[60,19.9],[57.8,21.0],[54.5,21.6],[50,22.0],[43,22.4],[35,22.7],[25,23.1],[22.5,23.2],[18,22.8],[0,22.8],[-20,22.8],
+        [-30,23.4],[-37,24.4],[-40.5,24.8],[-45,24.2],[-50,23.4],[-55,22.5],[-60,21.7],[-65,21.0],[-68.1,20.3],[-69.4,18.2],[-70.4,15.2],[-71.0,13.9],[-71.8,13.5]],
+      bot:[[61.6,7.2],[60.8,6.4],[55,6.0],[45,5.6],[30,5.3],[-30,5.3],[-46,6.0],[-60,6.4],[-68,6.2],[-71.8,6.6]],
+      gh:{x0:-40.5,x1:22.5,GB:20.2,GT:15.0,roof:[7.5,-28],rearSide:2.0,
+        top:[[22.5,23.4],[20.3,24.8],[17,26.6],[14.7,28.0],[12.5,29.4],[10.3,30.6],[8.8,31.5],[7,32.3],[4,32.9],[0,33.3],[-8,33.6],[-14,33.6],[-20,33.2],[-25,32.7],
+          [-28.4,32.2],[-30.6,31.2],[-31.7,30.0],[-33.9,28.7],[-36.1,27.3],[-38.3,25.9],[-40.5,24.9]],
+        side:(x,y,gt)=>{if(y<belt()+0.25||y>gt-1.7)return 0;if(x>11.4-(y-23)*0.3)return 0;if(x<-23.2-(y-23)*0.35)return 0;return 1;}},
+      mirror:null,cuts:[[20.6,5.6,22.4],[-22.8,5.6,22.4]],handles:[[-11.5,19.9]],handleMat:'chrome',
+      bodyMat:(x,y,z)=>{const az=Math.abs(z);
+        if(x>60.3&&y>8.3&&y<12.0)return 1;if(x>55&&y>8.6&&y<11.7&&az>22.4)return 1;
+        if(x<-70.6&&y>10.6&&y<14.0)return 1;if(x<-66&&y>10.9&&y<13.7&&az>21.0)return 1;return 0;},
+      trim:(c,K,k4)=>{const {M,ribbon,disc,box,sideStrip,onHood,planW,surfX}=c;const {F,R,mesh,tip}=k4;
+        // fine-mesh grille across the nose carrying the four round lamps; fender-tip clamshell grilles
+        mesh(1,0.2,17.2,12.2,17.3,0.1,22,5);F(0,17.6,()=>[17.3,17.7],0.16,M.chrome,10);F(0,17.6,()=>[11.9,12.3],0.16,M.chrome,10);
+        [14.35,9.75].forEach(z=>[1,-1].forEach(s=>{disc(1,s*z,14.7,2.05,M.chrome,0.28);disc(1,s*z,14.7,1.65,M.head,0.36);}));
+        F(18.0,22.9,()=>[11.0,17.6],0.12,M.gloss,6);F(18.8,22.2,()=>[13.6,15.0],0.16,M.amber,4);
+        [11.6,12.8,15.6,16.8].forEach(y=>F(18.0,22.9,()=>[y-0.12,y+0.12],0.22,M.chrome,6));
+        F(18.0,22.6,()=>[6.6,8.3],0.1,M.gloss,4);
+        [5.2,-5.2].forEach(z=>box(0.9,5.2,0.9,M.chrome,surfX(1,z,9)+0.5,8.9,z));             // bumper guards
+        F(0,3.6,()=>[4.8,7.6],0.22,M.plate,4);
+        for(let x=23;x<59;x+=0.8)onHood(0.85,0.12,0.26,M.paintLt,x,0,0.03);                 // hood windsplit
+        // body side: the three bright "gills" ahead of the rear wheel, bright rocker, belt and drip mouldings, mirror
+        [15.1,13.0,10.9].forEach(y=>sideStrip(-24.6,-15.0,()=>[y-0.2,y+0.2],0.14,M.chrome,0.5));
+        sideStrip(-27,28,()=>[5.4,6.1],0.1,M.chrome,0.6);
+        K.ghStrip(-40.2,22.4,()=>[22.75,23.15],0.06,M.chrome,0.5);
+        K.ghStrip(-28,8,x=>{const g=c.gTop(x);return[g-0.5,g-0.15];},0.05,M.chrome,0.5);
+        box(0.8,1.4,1.0,M.chrome,12,23.6,-(planW(12)+0.4));box(0.6,1.9,2.2,M.chrome,12,24.9,-(planW(12)+1.3));
+        // rear: slim red lamps above the bumper, plate in the bumper centre, round back-up lamps in the valance
+        R(8.8,17.3,()=>[15.0,16.7],0.12,M.chrome,6);R(9.1,17.0,()=>[15.2,16.5],0.2,M.tail,6);
+        R(0,4.0,()=>[10.6,14.6],0.26,M.plate,4);R(4.0,4.5,()=>[10.4,14.8],0.22,M.chrome,2);
+        [-12.5,12.5].forEach(z=>{disc(-1,z,7.0,1.15,M.chrome,0.2);disc(-1,z,7.0,0.9,M.rev,0.26);});
+        for(let i=0;i<5;i++)ribbon(-1,-4.4+i*2.0,-3.4+i*2.0,1,()=>[19.2,19.9],0.14,M.chrome);   // B U I C K
+        [-16,16].forEach(z=>tip(z,5.2,0.9));
+      }};
+  }else if(kind==='gs93'){
+    const belt=x=>26.4+(20-x)*0.025;
+    D={NOSE:60.6,TAIL:-64.1,W:22.8,wx:35.3,wr:8.45,AR:9.8,
+      plan:[[60.6,10],[60.2,14.5],[59.4,17.5],[58,19.8],[56,21.3],[52,22.4],[46,22.8],[-48,22.8],[-54,22.6],[-58,22.2],[-61,21.4],[-62.8,20.2],[-63.6,18.5],[-64.1,15]],
+      top:[[60.6,10.5],[60.3,14.0],[59.2,17.6],[57.1,20.2],[55,21.3],[52,22.3],[48.8,23.2],[45.7,23.9],[42.5,24.5],[39.4,25.0],[35.3,25.5],[31,25.9],[28,26.1],[26,26.0],
+        [20,26.4],[0,26.9],[-20,27.4],[-40,28.0],[-48.6,28.6],[-51.2,28.4],[-55,28.1],[-59.6,27.7],[-61.6,26.6],[-62.7,24.8],[-63.6,20.5],[-64.1,16]],
+      bot:[[60.6,5.6],[59,4.8],[52,4.4],[40,4.4],[25,4.2],[-25,4.2],[-46,5.4],[-58,6.0],[-62,7.2],[-64.1,9]],
+      gh:{x0:-48.6,x1:28,GB:20.4,GT:16.2,roof:[6,-29],rearSide:1.2,
+        top:[[28,26.3],[26.9,26.6],[23.8,27.6],[20.7,29.2],[17.5,30.9],[14.4,32.6],[11.3,34.2],[8.2,35.5],[6.1,36.2],[3,36.6],[-6,36.8],[-15,36.6],[-23,36.3],[-27,36.1],
+          [-30,35.9],[-34.6,35.2],[-38.7,33.9],[-42.9,32.2],[-46,30.6],[-48.6,29.0]],
+        side:(x,y,gt)=>{if(y<belt(x)+0.25||y>gt-1.6)return 0;if(x>25.5-(y-26.5)*1.45)return 0;
+          if(x<-6.1&&x>-9.5)return 2;if(x<-25.2&&x>-26.0)return 2;if(x<-32.5+(y-28)*0.45)return 0;return 1;}},
+      mirror:[17.5,28.2,[3.4,2.3,2.8]],mirrorMat:'dark',cuts:[[23.5,5,26.4],[-7.8,5,27.0],[-31.5,5,27.6]],handles:[[-2.6,24.0],[-28.2,24.6]],handleMat:'paint',
+      bodyMat:(x,y)=>{if(y<5.4&&x<28&&x>-27)return 2;if(x<-57.5&&y<9.6)return 2;if(x>57&&y<6.4)return 2;return 0;},
+      bodyMats:M=>[M.paint,M.chrome,M.satin],
+      trim:(c,K,k4)=>{const {M,ribbon,disc,box,sideStrip,onHood}=c;const {F,R,quad,tip}=k4;
+        // long oval headlamps with a projector and the amber turn lamp in the outer end
+        quad(1,8.0,20.2,[16.3,19.0],[15.6,19.9],0.1,M.gloss,12);
+        quad(1,8.4,17.9,[16.5,18.8],[15.9,19.6],0.16,M.lens,10);F(18.0,20.0,()=>[16.0,18.4],0.2,M.amber,3);
+        [14.2,10.6].forEach((z,i)=>[1,-1].forEach(s=>{disc(1,s*z,17.6,i?1.0:1.3,M.chrome,0.22);disc(1,s*z,17.6,i?0.75:1.0,M.head,0.28);}));
+        // small oval grille with the L badge; lower intake with fog lamps at its ends; plate
+        F(0,7.3,a=>{const h=1.85*Math.sqrt(Math.max(0,1-(a/7.3)**2.4));return[18.2-h,18.2+h];},0.08,M.chrome,8);
+        F(0,6.8,a=>{const h=1.5*Math.sqrt(Math.max(0,1-(a/6.8)**2.4));return[18.2-h,18.2+h];},0.14,M.gloss,8);
+        for(let k=1;k<6;k++)F(0,6.4,()=>[16.9+k*0.45-0.05,16.9+k*0.45+0.05],0.18,M.satin,6);
+        disc(1,0,18.2,0.85,M.chrome,0.24);
+        F(0,18.2,()=>[9.0,11.8],0.12,M.gloss,12);F(17.0,20.1,()=>[9.2,11.6],0.18,M.lens,3);[18.5,-18.5].forEach(z=>disc(1,z,10.4,0.9,M.head,0.24));
+        F(0,3.9,()=>[10.9,13.8],0.24,M.plate,4);
+        sideStrip(54.7,59.9,()=>[10.4,12.1],0.12,M.amber,0.4);
+        for(let x=25;x<57.5;x+=0.8){const t=(x-25)/32.5;[1,-1].forEach(s=>onHood(0.85,0.08,0.2,M.paintDk,x,s*(13.5-t*6.6),0.02));}
+        // black window surrounds, rocker, door rubbing strip
+        K.ghStrip(-48,27.5,x=>{const y=belt(x);return[y-0.1,y+0.3];},0.06,M.gloss,0.5);
+        K.ghStrip(-33,25,x=>{const g=c.gTop(x);return[g-1.65,g-1.25];},0.06,M.gloss,0.5);
+        // rear: wide two-tone lamps (red over amber) with the back-up lamp inboard, garnish badge, black valance, twin tips
+        R(6.0,20.1,()=>[20.5,24.3],0.1,M.gloss,10);R(6.2,19.9,()=>[22.15,24.1],0.18,M.tail,10);R(8.7,19.9,()=>[20.7,22.05],0.18,M.amber,8);R(6.2,8.6,()=>[20.7,22.05],0.2,M.rev,2);
+        sideStrip(-63.3,-59.0,()=>[21.9,23.7],0.12,M.tail,0.4);sideStrip(-63.3,-59.0,()=>[20.4,21.8],0.12,M.amber,0.4);
+        disc(-1,0,25.6,0.85,M.chrome,0.2);
+        R(0,3.9,()=>[10.6,14.4],0.26,M.plate,4);
+        [-11.3,11.3].forEach(z=>tip(z,7.6,0.95));
+      }};
+  }else if(kind==='sky95'){const gsr=/gran sport/.test(n);
+    const belt=x=>22.1+(18.8-x)*0.0304;
+    D={NOSE:60.5,TAIL:-61.9,W:22.3,wx:33.4,wr:8.2,AR:9.5,
+      plan:[[60.5,9],[60.0,13.0],[59,15.5],[58.1,17.0],[56.7,19.0],[55.3,20.5],[52.6,21.7],[49.8,22.2],[-50,22.2],[-53.6,21.4],[-56.4,20.3],[-57.7,19.3],[-59.1,17.4],[-60.5,13.6],[-61.9,9]],
+      top:[[60.5,11.0],[59.5,13.2],[57.4,15.5],[56.4,17.6],[54.3,19.1],[52.2,19.9],[49.1,20.6],[45,21.2],[42,22.0],[38,22.6],[34.6,23.0],[31.5,23.3],[29.5,23.6],[27,23.3],[25.5,23.3],
+        [20,22.6],[0,22.8],[-24.3,23.4],[-36,23.8],[-43.3,24.0],[-50,24.1],[-55,23.8],[-58.4,23.1],[-60.6,21.0],[-61.5,18.5],[-61.9,15]],
+      bot:[[60.5,6.8],[59.5,5.6],[52,5.0],[45,4.8],[27,4.0],[-25,4.0],[-45,4.8],[-56,5.6],[-61,7.6],[-61.9,8.4]],
+      gh:{x0:-43.3,x1:25.5,GB:19.6,GT:15.6,roof:[6,-27],rearSide:1.2,
+        top:[[25.5,23.4],[23.3,23.9],[21.2,25.2],[19.1,26.5],[17.1,27.6],[15,29.0],[12,30.3],[9.8,31.4],[7.8,32.4],[5,33.2],[2,33.7],[-2,34.0],[-15,34.3],[-23,34.0],[-27.4,33.6],
+          [-30.5,32.7],[-33.6,31.0],[-36.7,29.3],[-39.8,27.6],[-41.9,25.9],[-43.3,24.9]],
+        side:(x,y,gt)=>{if(y<belt(x)+0.25||y>gt-1.6)return 0;if(x>21.5-(y-22.3)*0.95)return 0;
+          if(x<-5.3&&x>-8.8)return 2;if(x<-23.2&&x>-24.6)return 2;if(x<-27.0-(31-y)*0.25)return 0;return 1;}},
+      mirror:[13.8,23.6,[3.2,2.2,2.6]],mirrorMat:'dark',cuts:[[22,5,22.2],[-7,5,22.8],[-28,5,23.2]],handles:[[-0.9,19.3],[-24.3,20.3]],
+      bodyMat:(x,y)=>{if(y<5.0&&x<27&&x>-26)return 2;if((x>57||x<-58)&&y<7.4)return 2;return 0;},
+      bodyMats:M=>[M.paint,M.chrome,M.gloss],
+      trim:(c,K,k4)=>{const {M,ribbon,disc,box,sideStrip,onHood}=c;const {F,R}=k4;
+        // full-width lamp band: composite headlamps either side of Buick's waterfall grille, amber corners
+        F(7.6,20.9,()=>[14.0,17.4],0.1,M.gloss,12);
+        F(8.3,13.4,()=>[14.4,17.0],0.16,M.head,6);F(14.4,17.9,()=>[14.4,17.0],0.16,M.head,6);F(18.1,20.7,()=>[14.4,17.0],0.16,M.amber,4);
+        [13.9,18.0].forEach(z=>F(z-0.2,z+0.2,()=>[14.2,17.2],0.2,M.gloss,1));
+        F(0,7.6,a=>[14.0,17.9+(7.6-a)*0.09],0.1,M.gloss,8);
+        for(let z=0.45;z<7.4;z+=0.9)[1,-1].forEach(s=>ribbon(1,s*z-0.1,s*z+0.1,1,()=>[14.3,17.6+(7.6-z)*0.08],0.18,M.chrome));
+        disc(1,0,16.9,0.8,M.chrome,0.26);
+        F(0,9.8,()=>[7.9,10.3],0.12,M.gloss,8);
+        F(0,22.3,()=>[11.7,12.9],0.12,M.gloss,14);sideStrip(-58,58,()=>[11.7,12.9],0.14,M.gloss,0.6);R(0,22.3,()=>[11.7,12.9],0.12,M.gloss,14);
+        sideStrip(50,56.6,()=>[14.1,17.6],0.08,M.gloss,0.4);sideStrip(51.5,55.5,()=>[14.8,16.4],0.14,M.amber,0.4);
+        F(0,3.9,()=>[7.6,10.2],0.24,M.plate,4);
+        for(let x=25;x<56;x+=0.8)onHood(0.85,0.08,0.22,M.paintDk,x,0,0.02);
+        K.ghStrip(-43,23.5,x=>{const y=belt(x);return[y-0.1,y+0.3];},0.06,M.gloss,0.5);
+        // rear: red lamp band with a black centre panel, back-up lamps inboard, red bumper reflectors, single tip
+        R(0,20.6,()=>[15.8,19.0],0.1,M.gloss,14);R(6.5,20.3,()=>[16.1,18.7],0.18,M.tail,10);R(4.3,6.4,()=>[16.1,18.7],0.2,M.rev,2);
+        [11.0,15.5].forEach(z=>R(z-0.15,z+0.15,()=>[16.0,18.8],0.22,M.gloss,1));
+        disc(-1,0,17.4,0.7,M.chrome,0.2);
+        R(9.5,14.6,()=>[12.95,13.4],0.18,M.tail,3);
+        sideStrip(-58.8,-49.6,()=>[14.9,18.2],0.12,M.tail,0.4);
+        R(0,3.9,()=>[8.0,11.0],0.24,M.plate,4);
+        k4.tip(-11.7,6.4,0.75);
+      }};
+  }else{ // cap78
+    const belt=()=>26.7,sz=/350/.test(n);
+    D={NOSE:64.6,TAIL:-74.2,W:24.4,wx:37.4,wr:9.15,AR:10.4,
+      plan:[[64.6,19],[64.0,22.5],[63.2,23.2],[60.2,23.2],[58.7,23.0],[50,23.0],[47,23.8],[29,23.8],[27,23.2],[-27.4,23.2],[-29.5,23.9],[-45.5,23.9],[-47.5,23.1],[-68.1,22.6],[-69.6,23.3],[-72.6,23.3],[-74.2,20.5]],
+      top:[[64.6,16.4],[63.8,16.8],[60.9,16.8],[60.6,23.2],[59.1,24.2],[55,24.9],[50,25.3],[45,25.8],[40,26.4],[35,26.8],[30,27.2],[22,27.7],[16.8,27.6],[13,26.8],[0,26.7],[-30,26.7],
+        [-60,26.7],[-66,26.7],[-68.0,26.4],[-68.3,17.0],[-68.6,16.8],[-74.2,16.6]],
+      bot:[[64.6,9.8],[61,9.4],[55,8.0],[45,7.0],[30,6.8],[-28,6.8],[-46,7.4],[-60,7.8],[-68,8.6],[-74.2,10.6]],
+      gh:{x0:-68.1,x1:16.8,GB:22.0,GT:19.2,roof:[3,-70],rearSide:0,
+        top:[[16.8,27.7],[14.9,28.7],[12.6,30.6],[10.4,32.5],[8.1,34.0],[5.8,35.9],[4.0,36.9],[2.0,37.3],[-60,37.4],[-64,37.2],[-66.5,36.6],[-68.1,35.4]],
+        side:(x,y,gt)=>{if(y<belt()+0.25||y>gt-1.7)return 0;if(x>15.2-(y-27)*1.15)return 0;
+          if(x<-9.6&&x>-12.3)return 0;if(x<-24.7&&x>-32.3)return 0;if(x<-64.4+(y<29?(29-y)*0.6:0))return 0;return 1;}},
+      mirror:null,cuts:[[15.5,7,26.4],[-11,7,26.4],[-31.4,7,26.4]],handles:[[-4,25.3],[-27.5,25.3]],handleMat:'chrome',
+      bodyMat:(x,y,z)=>{const az=Math.abs(z);
+        if(x>60.7&&y<16.9)return 1;if(x>56&&y>10.4&&y<16.4&&az>22.2)return 1;
+        if(x<-68.3&&y<16.9)return 1;if(x<-64&&y>11.0&&y<16.4&&az>21.8)return 1;return 0;},
+      trim:(c,K,k4)=>{const {M,ribbon,disc,box,sideStrip,onHood,planW,surfX}=c;const {F,R,mesh,tip}=k4;
+        const alu=new TH.MeshStandardMaterial({color:0xc4c9cf,roughness:0.3,metalness:0.65,emissive:0x202226});
+        // quad rectangular headlamps in a bright bezel, egg-crate grille, header moulding, bowtie
+        F(10.8,21.5,()=>[15.6,19.7],0.08,M.chrome,8);
+        F(11.3,16.0,()=>[16.1,19.2],0.16,M.head,4);F(16.5,21.0,()=>[16.1,19.2],0.16,M.head,4);
+        mesh(1,0.2,10.4,14.6,19.8,0.1,7,4);F(0,10.9,()=>[19.8,20.2],0.14,M.chrome,8);F(0,10.9,()=>[14.3,14.7],0.14,M.chrome,8);
+        F(0,22.6,()=>[20.4,20.8],0.12,M.chrome,14);
+        ribbon(1,-1.4,1.4,4,z=>{const a=Math.abs(z)/1.4;return[21.7-0.35-(a>0.45?0.12:0),21.7+0.35+(a<0.45?0.12:0)];},0.3,M.amber);
+        F(12.2,19.5,()=>[11.3,12.5],0.24,M.amber,6);                                          // parking lamps in the bumper
+        F(0,6.0,()=>[13.0,14.6],0.24,M.gloss,4);                                             // bumper centre rub strip
+        F(0,3.9,()=>[7.4,10.0],0.22,M.plate,4);
+        box(1.4,0.9,0.5,M.chrome,59.5,24.6,0);                                               // hood ornament
+        for(let x=18;x<59;x+=0.8)[1,-1].forEach(s=>onHood(0.85,0.08,0.22,M.paintDk,x,s*9.5,0.02));
+        // sides: wraparound marker lamps, wide bright rocker and quarter mouldings, thin body moulding
+        sideStrip(57.2,60.4,()=>[20.4,24.0],0.12,M.amber,0.4);sideStrip(-67.8,-65.0,()=>[20.4,23.4],0.12,M.tail,0.4);
+        sideStrip(-27.4,27,()=>[8.6,12.6],0.12,alu,0.6);sideStrip(-66,-48.5,()=>[9.2,12.4],0.12,alu,0.6);
+        sideStrip(-67,58,()=>[22.5,22.9],0.1,M.chrome,0.6);
+        K.ghStrip(-68,16.5,()=>[26.7,27.1],0.06,M.chrome,0.5);
+        K.ghStrip(-66.5,4,x=>{const g=c.gTop(x);return[g-0.5,g-0.15];},0.05,M.chrome,0.5);
+        box(0.8,1.4,1.0,M.chrome,8.2,27.6,-(planW(8.2)+0.4));box(0.6,1.7,2.4,M.chrome,8.2,28.9,-(planW(8.2)+1.4));
+        // roof rack: side rails, two cross bars and five bright slats over the cargo area
+        [1,-1].forEach(s=>box(48,0.5,0.6,M.chrome,-42,38.6,s*17.8));[-19,-65].forEach(x=>box(1.0,0.6,36,M.chrome,x,38.9,0));
+        [-12,-6,0,6,12].forEach(z=>box(44,0.18,0.9,M.chrome,-42,37.55,z));
+        // rear: tall corner lamps (red over the back-up lamp), tailgate glass, moulding, handle, plate, tip
+        R(19.0,22.6,()=>[15.6,19.4],0.08,M.chrome,3);R(19.3,22.3,()=>[17.0,19.1],0.16,M.tail,3);R(19.3,22.3,()=>[15.85,16.9],0.18,M.rev,3);
+        K.capQuad(-15.7,15.7,26.4,33.6,M.glass,0.06);K.capQuad(-16.2,16.2,33.6,34.0,M.chrome,0.08);K.capQuad(-16.2,16.2,26.0,26.4,M.chrome,0.08);
+        R(0,18,()=>[24.0,24.35],0.14,M.chrome,10);box(0.4,0.7,5,M.chrome,-68.4,22.4,0);
+        R(0,6.0,()=>[15.4,16.4],0.24,M.gloss,4);R(0,3.9,()=>[11.6,14.4],0.26,M.plate,4);
+        tip(14,7.6,0.95);
+      }};
+  }
+  const G=Object.assign({},D.gh);G.topF=bpTab(G.top);const sideFn=G.side;G.side=(x,y)=>sideFn(x,y,G.topF(x));
+  const wk={imp64:'imp64',riv63:'riv63',gs93:'gs93',sky95:'sky95',cap78:'cap78'}[kind];
+  return bpCar(colorHex,name,{body:wk,NOSE:D.NOSE,TAIL:D.TAIL,W:D.W,wx:D.wx,wr:D.wr,AR:D.AR,plan:D.plan,top:D.top,bot:D.bot,
+    tumbleY:kind==='gs93'||kind==='sky95'?15:16,tumble:kind==='gs93'?1.8:1.2,crown:[58,26,0.4],
+    flare:{r:0.1,t:0.6,arc:0.6,sz:0.4,in:0.5},
+    bodyMat:D.bodyMat,bodyMats:D.bodyMats||(M=>[M.paint,M.chrome,M.gloss]),
+    gh:G,mirror:D.mirror,mirrorMat:D.mirrorMat,cuts:D.cuts,handles:D.handles,handleMat:D.handleMat,
+    trim:(c)=>{const K=b7Kit(c,G,D.wx,D.AR,D.W,D.wr);K.liners();K.tint();D.trim(c,K,bp4Kit(c));}});
+}
 /* ---------- Lamborghini Revuelto (LB744, 2024-) and Revuelto SV, from a scaled blueprint ----------
    4947 x 2033 x 1160 mm, 2779 wheelbase; 1 unit = 39.37 mm. Y-shaped headlamp and tail-lamp signatures,
    black wedge intakes behind the doors, twin hexagonal exhausts set high between the tail lamps,
@@ -12840,6 +13168,7 @@ function buildSportBike(colorHex,name,P){
 function buildCarRaw(bodyKey,colorHex,carName){
   {const bk=bikeKind(carName);if(bk)return buildSportBike(colorHex,carName,BIKE_SPECS[bk]);}
   if(revueltoKind(carName))return buildRevueltoBP(colorHex,carName);
+  {const ck=classicKind(carName);if(ck)return buildClassicBP(ck,colorHex,carName);}
   {const bk=bugattiKind(carName);if(bk)return bk==='chiron'?buildChironBP(colorHex,carName):buildVeyronBP(colorHex,carName);}
   if(explorerKind(carName))return buildExplorerBP(colorHex,carName);
   {const k7=b7Kind(carName);if(k7==='w205')return buildW205BP(colorHex,carName);if(k7==='escalade5')return buildEscaladeBP(colorHex,carName);if(k7==='ct4'){const o=buildCT4BP(colorHex,carName);
@@ -15722,7 +16051,7 @@ function showSlip(rA,rB){
    host's presence carries the room settings, each player's carries their car.
    The physics are deterministic, so a race needs no streaming at all — every
    screen loads the same cars and conditions and computes the identical race. */
-const MP_PRICE={revuelto27:608358,revuelto27sv:749667,ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
+const MP_PRICE={impala64_6:2800,impala64_283:3000,impala64_327:3300,impala64_327h:3400,impala64_409:3600,impala64_409h:3800,impala64_425:3900,riviera63:4400,riviera63_425:4500,gs300_93:37000,skylark95:14000,skylark95gs:17000,caprice78wag:6500,caprice78wag350:6700,revuelto27:608358,revuelto27sv:749667,ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
  challSXT11:25000,challRT23:39000,scatpack23:47000,hellcat23:67000,demon170:100000,z06:107000,porsche911:114000,
  camaro16v6:26700,elantraN:33000,sq5:54000,durangoHC:96000,mclaren720s:285000,mclaren765LT:358000,porscheGT3:162000,
  camaroSS19:37000,camaroZL1:62000,corvetteC7Z06:80000,corvetteC8:59000,shelbyGT350:60000,shelbyGT500:73000,
@@ -16201,7 +16530,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='b8bdbc1897';let dismissed=null;
+(function(){const V='ce8bd5e48b';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
