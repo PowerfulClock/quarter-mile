@@ -2076,7 +2076,7 @@ Object.assign(PRESETS,{
     primary 1.857 x final 44/17. Sport Rider: 10.40 s @ 134.7 mph ('11). */
  gsxr750_11:Object.assign({},P1,{name:"2011 Suzuki GSX-R750",mfr:"Suzuki",bike:1,hp:148,hpRpm:12800,tq:64.0,tqRpm:11200,redline:14500,
   ind:"na",disp:0.750,engSound:"i4",gears:[2.79,2.05,1.71,1.50,1.35,1.20],fd:4.806,drive:"rwd",trans:"manual",
-  layout:"mid",tire:"summer",weight:598,dist:49,tireD:24.8,cda:3.2,wb:54.7,cg:23,ie:0.012,
+  layout:"mid",tire:"summer",weight:598,dist:49,tireD:24.8,cda:3.1,wb:54.7,cg:23,ie:0.012,
   launch:'pro',launchRpm:8000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
  /* Suzuki GSX-R600 (2011+): 599 cc inline four, 124 hp @ 13,500 / 51 lb-ft @ 11,500, 412 lb wet, same body as the 750.
     Sport Rider: 10.63 s @ 129.5 mph ('11). */
@@ -3715,11 +3715,17 @@ function simulate(c){
       // a downshift blips a little past the new revs, then settles (rev-matching)
       if(coasting&&tgt>shiftFrom)disp+=(tgt-shiftFrom)*0.35*Math.sin(Math.PI*k);
     }
+    // pinned in top gear: the cut-ignition limiter makes the revs saw up and down a few hundred rpm
+    // (sharper and quicker on a bike) rather than sitting dead on the line
+    let onLim=false;
+    if(!isEV&&!isECVT&&!shifting&&!coasting&&gear>=c.gears.length-1&&rpm>=c.redline*0.997){
+      onLim=true;const hz=c.bike?14:10,dep=c.bike?Math.max(250,c.redline*0.025):Math.max(150,c.redline*0.03),ph=(t*hz)%1;
+      disp=c.redline-dep*(ph<0.3?ph/0.3:1-(ph-0.3)/0.7);}
     if(trapAero===null&&x*FT_PER_M>=(c.raceFt||1320))trapAero={drag:aeroDrag,down:aeroDown,roll:aeroRoll,v};
     if(tRoll===null&&x>=0.3048)tRoll=t;      // 1 ft: the industry rollout mark
     if(sixty===null&&v*MPH_PER_MS>=60)sixty=t;
     if(hopT>0)hopT-=DT;
-    trace.push({t,x,v,rpm:disp,gear,a,tl:limited,slip:sr,slipSpd:slipSpd,fric:fricKW,omega:omega,boost:Math.min(1,boost),
+    trace.push({t,x,v,rpm:disp,lim:onLim,gear,a,tl:limited,slip:sr,slipSpd:slipSpd,fric:fricKW,omega:omega,boost:Math.min(1,boost),
       ups:lastUp,hold:MD.hold,harsh,shifting,tt:tyreT,wh});
   }
   const etFinal=etDone!==null?etDone:t;
@@ -15974,7 +15980,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='a9508cd7da';let dismissed=null;
+(function(){const V='467ed634c9';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
