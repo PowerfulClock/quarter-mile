@@ -1177,7 +1177,7 @@ class SampleEngine{
     if(this.tone<1){this.lp=ctx.createBiquadFilter();this.lp.type='lowpass';this.lp.Q.value=0.6;this.lp.frequency.value=6000;
       this.out.connect(this.lp);this.lp.connect(tail);}else this.out.connect(tail);
     for(const k in pack.layers){const g=ctx.createGain();g.gain.value=0;g.connect(this.out);
-      const list=pack.layers[k];this.L[k]={list,g,act:new Map(),grain:list.length>40,cur:null};}
+      const list=pack.layers[k];this.L[k]={list,g,act:new Map(),grain:list.length>40&&list[0].buf.duration<0.25,cur:null};}   // grain mode only for packs of single engine cycles, not for long loops
   }
   voice(Ly,s){let v=Ly.act.get(s);if(v)return v;
     const ctx=this.ctx,src=ctx.createBufferSource(),g=ctx.createGain();
@@ -16530,7 +16530,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='ce8bd5e48b';let dismissed=null;
+(function(){const V='fd6437485b';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
