@@ -2148,8 +2148,8 @@ Object.assign(PRESETS,{
  /* --- Hennessey --- */
  venom_gt:Object.assign({},P1,{name:"2014 Hennessey Venom GT",mfr:"Hennessey",hp:1244,hpRpm:6600,tq:1155,tqRpm:4400,redline:6800,
   ind:"twin",disp:7.0,engSound:"v8x",gears:[2.97,2.07,1.43,1.00,0.84,0.56],fd:3.36,drive:"rwd",trans:"manual",
-  layout:"mid",tire:"summer",weight:2743,dist:43,tireD:27.6,cda:7.7,wb:110.2,cg:17,
-  launchRpm:4000,gripAdj:1.16,shift:0.20,modes:['normal','sport','track'],mode:'normal'}),
+  layout:"mid",tire:"summer",weight:2743,dist:43,tireD:27.6,cda:6.0,wb:110.2,cg:17,
+  launchRpm:4000,gripAdj:1.0,shift:0.20,   /* real runs: 0-100 mph 5.6-5.9, 1/4 10.29 @ 158.8, 0-186 13.2-13.6, 0-200 14.51, 265.7-270.5 mph */modes:['normal','sport','track'],mode:'normal'}),
 });
 
 Object.assign(PRESETS,{
@@ -16530,7 +16530,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='fd6437485b';let dismissed=null;
+(function(){const V='f0281b9c97';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
