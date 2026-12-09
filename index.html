@@ -13738,7 +13738,7 @@ function initStage(){
       'check your connection and reload.</div>';return;}
   TH=window.THREE;
   const isFS=(document.fullscreenElement||document.webkitFullscreenElement)===stageWrap;
-  const W=stageWrap.clientWidth||960,H=isFS?(stageWrap.clientHeight||window.innerHeight):340;
+  const W=stageWrap.clientWidth||960,H=isFS?(stageWrap.clientHeight||window.innerHeight):(stageWrap.clientHeight||340);   // the stage's real height, so the picture is never stretched
   if(!rend){
     try{rend=new TH.WebGLRenderer({antialias:true,alpha:false});}
     catch(e){failed=true;
@@ -15063,7 +15063,7 @@ function dynoPlaceCar(){
 }
 function dynoView(t){
   const g=DYNO.geom||{len:4.6,nose:2.3,tail:-2.3},mode=(document.getElementById('viewMode')||{}).value||'chase';
-  const cam=DYNO.cam,W=(stageWrap&&stageWrap.clientWidth)||960,H=340;cam.aspect=W/H;cam.updateProjectionMatrix();
+  const cam=DYNO.cam,W=(stageWrap&&stageWrap.clientWidth)||960,H=(stageWrap&&stageWrap.clientHeight)||340;cam.aspect=W/H;cam.updateProjectionMatrix();
   const sw=Math.sin(t*0.12)*0.25;
   if(mode==='side'){cam.position.set(0.2+sw,0.95,g.len*0.92+0.7);cam.lookAt(0,0.62,0);}
   else if(mode==='wide'){cam.position.set(g.tail-3.2,2.6,4.4+sw);cam.lookAt(0.4,0.6,0);}
@@ -16737,7 +16737,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='965af86766';let dismissed=null;
+(function(){const V='575f45035b';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
