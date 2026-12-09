@@ -931,7 +931,9 @@ function aeroDefault(c){const n=(c.name||'').toLowerCase(),hp=c.hp||200;
 /* Rolling resistance rises with speed and falls with inflation pressure:
    Crr = 0.005 + (1/p)(0.01 + 0.0095(v/100 km/h)^2), p in bar. */
 const TIRE_BAR={drag:1.2,track:2.0,summer:2.4,allweather:2.4,allseason:2.4,touring:2.4,winter:2.2};
-function crrAt(tire,v){const p=TIRE_BAR[tire]||2.4,k=v*3.6/100;return 0.005+(0.01+0.0095*k*k)/p;}
+/* the fit is for road tyres up to ~200 km/h; carried on as v^2 it predicted 7 % rolling resistance at 400 km/h
+   (about 200 hp on a Veyron), several times what speed-rated tyres measure, so it levels off past 220 km/h */
+function crrAt(tire,v){const p=TIRE_BAR[tire]||2.4,k=Math.min(2.2,v*3.6/100);return 0.005+(0.01+0.0095*k*k)/p;}
 function ambient(){const v=parseFloat(document.getElementById('temp').value);return isNaN(v)?75:v;}
 function raceDist(){return parseFloat(document.getElementById('dist').value)||1320;}
 function startMph(){return parseFloat(document.getElementById('startMph').value)||0;}
@@ -1967,34 +1969,35 @@ Object.assign(PRESETS,{
 
 Object.assign(PRESETS,{
  /* --- Bugatti: quad-turbo W16, AWD ---
-    Weights are as-driven (fuel and driver). Veyron 16.4 checked against an owner's 10.17 s @ 139.4 mph at
+    Weights are as-driven (fuel and driver). Drag (cda) is set from the top-speed runs and 0-300 km/h times
+    (Veyron 253 mph / 16.7 s, Super Sport 267.9 / 14.6, Chiron 0-300 13.1 s, Super Sport 12.1 s, 304.8 mph prototype). Veyron 16.4 checked against an owner's 10.17 s @ 139.4 mph at
     Palm Beach; Chiron sits between an owner's 9.9 s (Drag Times) and Car and Driver's 9.1 s Super Sport. */
  veyron:Object.assign({},P1,{name:"2008 Bugatti Veyron 16.4",mfr:"Bugatti",hp:987,hpRpm:6000,tq:922,tqRpm:2200,redline:6500,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4300,dist:45,tireD:27.6,cda:8.0,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4300,dist:45,tireD:27.6,cda:5.6,wb:106.7,cg:18.5,
   launchRpm:3200,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  veyron_ss:Object.assign({},P1,{name:"2011 Bugatti Veyron Super Sport",mfr:"Bugatti",hp:1184,hpRpm:6400,tq:1106,tqRpm:3000,redline:6500,
-  ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4190,dist:45,tireD:27.6,cda:7.8,wb:106.7,cg:18.5,
+  ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.4,drive:"awd",trans:"dct",
+  layout:"mid",tire:"summer",weight:4190,dist:45,tireD:27.6,cda:5.0,wb:106.7,cg:18.5,
   launchRpm:3400,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  chiron:Object.assign({},P1,{name:"2018 Bugatti Chiron",mfr:"Bugatti",hp:1479,hpRpm:6700,tq:1180,tqRpm:2000,redline:6900,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.56,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4570,dist:44,tireD:28.3,cda:8.0,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4570,dist:44,tireD:28.3,cda:7.0,wb:106.7,cg:18.5,
   launchRpm:3600,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  /* Chiron Super Sport: 1,600 PS (1,578 hp) at 7,050 rpm, longtail body (+250 mm) for 440 km/h, taller
     final drive. Car and Driver measured 0-100 mph 4.1 s, 1/4 mile 9.1 s @ 161 mph, 1/2 mile @ 197 mph. */
  chiron_ss:Object.assign({},P1,{name:"2022 Bugatti Chiron Super Sport",mfr:"Bugatti",hp:1578,hpRpm:7050,tq:1180,tqRpm:2250,redline:7100,
   ind:"quad",disp:8.0,engSound:"w16",gears:[2.73,1.85,1.36,1.07,0.86,0.71,0.58],fd:3.40,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4587,dist:44,tireD:28.3,cda:8.2,wb:106.7,cg:18.5,
+  layout:"mid",tire:"summer",weight:4587,dist:44,tireD:28.3,cda:5.4,wb:106.7,cg:18.5,
   launchRpm:3600,gripAdj:0.95,modes:['normal','sport','track'],mode:'normal'}),
  /* --- Koenigsegg --- */
  agera_rs:Object.assign({},P1,{name:"2017 Koenigsegg Agera RS",mfr:"Koenigsegg",hp:1160,hpRpm:7800,tq:944,tqRpm:4100,redline:8250,
   ind:"twin",disp:5.0,engSound:"v8f",gears:[3.36,2.14,1.56,1.21,0.97,0.79,0.65],fd:3.36,drive:"rwd",trans:"dct",
-  layout:"mid",tire:"summer",weight:3075,dist:44,tireD:27.4,cda:6.8,wb:104.7,cg:17,
+  layout:"mid",tire:"summer",weight:3075,dist:44,tireD:27.4,cda:6.0,wb:104.7,cg:17,
   launchRpm:4200,gripAdj:1.16,modes:['normal','sport','track'],mode:'normal'}),
  jesko:Object.assign({},P1,{name:"2023 Koenigsegg Jesko Absolut",mfr:"Koenigsegg",hp:1280,hpRpm:7800,tq:1106,tqRpm:5100,redline:8500,
   ind:"twin",disp:5.0,engSound:"v8f",gears:[3.29,2.42,1.92,1.56,1.29,1.08,0.92,0.79,0.68],fd:3.30,drive:"rwd",trans:"dct",
-  layout:"mid",tire:"summer",weight:3064,dist:44,tireD:27.6,cda:5.6,wb:105.7,cg:17,
+  layout:"mid",tire:"summer",weight:3064,dist:44,tireD:27.6,cda:6.6,wb:105.7,cg:17,
   launchRpm:4400,gripAdj:1.18,shift:0.03,modes:['normal','sport','track'],mode:'normal'}),
  /* Jesko on E85: 1,600 hp / 1,500 Nm. Koenigsegg's Racelogic-verified runs (production tyres, unprepped
     runway, 2026 launch/shift software): 0-100 km/h 2.35 s, 0-200 4.88 s, 0-300 8.30 s,
@@ -2003,7 +2006,7 @@ Object.assign(PRESETS,{
     1/2 mile @ 209 mph. Both: Absolut kerb 1,390 kg, Cd 0.278. */
  jesko_e85:Object.assign({},P1,{name:"2023 Koenigsegg Jesko Absolut E85",mfr:"Koenigsegg",hp:1600,hpRpm:7800,tq:1106,tqRpm:5100,redline:8500,
   ind:"twin",disp:5.0,engSound:"v8f",gears:[3.29,2.42,1.92,1.56,1.29,1.08,0.92,0.79,0.68],fd:3.30,drive:"rwd",trans:"dct",
-  layout:"mid",tire:"summer",weight:3064,dist:44,tireD:27.6,cda:5.6,wb:105.7,cg:17,
+  layout:"mid",tire:"summer",weight:3064,dist:44,tireD:27.6,cda:6.6,wb:105.7,cg:17,
   launchRpm:4400,gripAdj:1.30,shift:0.03,modes:['normal','sport','track'],mode:'normal'}),
  /* Regera: 1,100 hp V8 + three motors, but the combined system is rated 1,500 hp.
     Koenigsegg Direct Drive: one fixed 2.73 ratio, top speed limited to 410 km/h (255 mph).
@@ -2699,11 +2702,11 @@ Object.assign(PRESETS,{
  revuelto27:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2027 Lamborghini Revuelto",mfr:"Lamborghini",hp:814,hpRpm:9250,tq:535,tqRpm:6750,redline:9500,
   ind:"na",disp:6.5,engSound:"v12",hybHp:250,hybTq:516,sysHp:1001,sysTq:793,
   gears:[3.60,2.48,1.875,1.477,1.205,1.011,0.864,0.727],fd:4.4,drive:"awd",trans:"dct",
-  layout:"mid",tire:"summer",weight:4250,dist:44,tireD:29.15,cda:7.7,wb:109.4,cg:17.5,shift:0.04,launch:'lc',launchRpm:4500,gripAdj:1.4}),
+  layout:"mid",tire:"summer",weight:4250,dist:44,tireD:29.15,cda:9.0,wb:109.4,cg:17.5,shift:0.04,launch:'lc',launchRpm:4500,gripAdj:1.4}),
  revuelto27sv:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2027 Lamborghini Revuelto SV",mfr:"Lamborghini",hp:814,hpRpm:9250,tq:535,tqRpm:6750,redline:9500,
   ind:"na",disp:6.5,engSound:"v12",hybHp:300,hybTq:516,sysHp:1050,sysTq:1051,
   gears:[3.60,2.48,1.875,1.477,1.205,1.011,0.864,0.727],fd:4.4,drive:"awd",trans:"dct",
-  layout:"mid",tire:"track",weight:4230,dist:44,tireD:29.15,cda:8.1,wb:109.4,cg:17.3,shift:0.04,launch:'lc',launchRpm:4500,gripAdj:1.2}),
+  layout:"mid",tire:"track",weight:4230,dist:44,tireD:29.15,cda:9.4,wb:109.4,cg:17.3,shift:0.04,launch:'lc',launchRpm:4500,gripAdj:1.2}),
  /* Aventador S: 740 hp, rear-wheel steering, same ISR gearbox. Lamborghini: 0-62 2.9 s;
     magazine runs ~2.7 s and ~10.5 s at ~136 mph. */
  aventadorS:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2018 Lamborghini Aventador S",mfr:"Lamborghini",hp:730,hpRpm:8400,tq:509,tqRpm:5500,redline:8700,
@@ -16530,7 +16533,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='f0281b9c97';let dismissed=null;
+(function(){const V='c3be06829e';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
