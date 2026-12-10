@@ -503,8 +503,10 @@ border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;animati
 .gx-search{position:relative}
 .gx-search input{width:100%;padding:11px 14px 11px 40px;font-size:16px;border-radius:12px}
 .gx-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.6}
-.gx-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.gx-chips::-webkit-scrollbar{display:none}
+.gx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gx-brands{overflow:hidden;transition:max-height .3s var(--ease)}
+.gx-brands.clip{max-height:66px}
+.gx-more{background:transparent!important;border-style:dashed!important;color:var(--paint)!important}
 .gx-chip{flex:none;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;background:var(--asphalt-3);border:1px solid var(--line);color:var(--dim);transform:none!important;display:flex;gap:6px;align-items:center}
 .gx-chip b{font-weight:600;opacity:.6;font-size:11.5px}
 .gx-chip:hover{color:var(--paint)}
@@ -16751,7 +16753,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='567a365204';let dismissed=null;
+(function(){const V='63269d1f81';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -16947,6 +16949,17 @@ function gxDraw(){
   const brands={};inCat.forEach(e=>{if(e.cat!=='My garage')brands[e.mfr]=(brands[e.mfr]||0)+1;});
   const bl=Object.keys(brands).sort();if(GX.brand&&!brands[GX.brand])GX.brand=null;
   $('#gxBrands',gx).innerHTML='<button type="button" class="gx-chip'+(GX.brand?'':' on')+'" data-b="">All makes</button>'+bl.map(b=>'<button type="button" class="gx-chip'+(b===GX.brand?' on':'')+'" data-b="'+esc(b)+'">'+esc(b)+' <b>'+brands[b]+'</b></button>').join('');
+  {const bx=$('#gxBrands',gx);bx.classList.remove('clip');
+    if(bx.scrollHeight>74){const chips=[...bx.children];
+      if(!GX.allMakes){
+        // show two rows of makes and a "+N more" chip at the end of the second row
+        const row2=[...new Set(chips.map(c=>c.offsetTop))].sort((a,b)=>a-b)[1];
+        chips.forEach(c=>{if(c.offsetTop>row2)c.hidden=true;});
+        const t=document.createElement('button');t.type='button';t.className='gx-chip gx-more';t.dataset.more='1';bx.appendChild(t);
+        const cnt=()=>chips.filter(c=>c.hidden).length;t.textContent='+'+cnt()+' more makes';
+        for(let k=chips.length-1;k>0&&t.offsetTop>row2;k--){if(chips[k].hidden||chips[k].classList.contains('on'))continue;chips[k].hidden=true;t.textContent='+'+cnt()+' more makes';}
+        bx.classList.add('clip');}
+      else bx.insertAdjacentHTML('beforeend','<button type="button" class="gx-chip gx-more" data-more="0">Fewer makes</button>');}}
   const show=inCat.filter(e=>!GX.brand||e.mfr===GX.brand);
   let groups;
   if(GX.brand||GX.cat!=='All'){const by={};show.forEach(e=>{const g=GX.brand?e.cat:e.mfr;(by[g]=by[g]||[]).push(e);});
@@ -16987,6 +17000,7 @@ gx.addEventListener('click',e=>{
   if(e.target.classList.contains('gx-back')||e.target.closest('#gxClose')){gxClose();return;}
   const ln=e.target.closest('#gxLanes button');if(ln){GX.lane=ln.dataset.l;gxLanes();gxDraw();return;}
   const c=e.target.closest('[data-c]');if(c){GX.cat=c.dataset.c;GX.brand=null;gxDraw();return;}
+  const mo=e.target.closest('[data-more]');if(mo){GX.allMakes=mo.dataset.more==='1';gxDraw();return;}
   const b=e.target.closest('[data-b]');if(b){GX.brand=b.dataset.b||null;gxDraw();return;}
   const cd=e.target.closest('.gx-card');if(cd&&!cd.disabled)gxLoad(cd.dataset.k);});
 let fT=0;$('#gxFind',gx).addEventListener('input',e=>{clearTimeout(fT);fT=setTimeout(()=>{GX.q=e.target.value;gxDraw();},120);});
