@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><script>window.QM_VER="8f60ca879b";</script>
+<script>/* phone detection: phones get the touch layout; computers and iPads/tablets keep the full layout */
+(function(){var d=document.documentElement,ua=navigator.userAgent||'',tp=navigator.maxTouchPoints||0,f=null;
+try{var q=/[?&]layout=(phone|desktop)/.exec(location.search);f=q?q[1]:localStorage.getItem('qmLayout');}catch(e){}
+var coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),sm=Math.min(screen.width||0,screen.height||0);
+var tablet=/iPad|Tablet|PlayBook|Silk|Kindle/i.test(ua)||(/Macintosh/.test(ua)&&tp>1)||(/Android/i.test(ua)&&!/Mobile/i.test(ua));
+var auto=!tablet&&(/iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|Opera Mini/i.test(ua)||(coarse&&sm>0&&sm<=540));
+var on=f==='phone'?true:f==='desktop'?false:auto;window.QX_PHONE_AUTO=auto;window.QX_PHONE=on;if(on)d.classList.add('qx-phone');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quarter Mile</title>
@@ -555,6 +562,111 @@ padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);an
 @keyframes qxToast{0%{opacity:0;transform:translate(-50%,10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,6px)}}
 .qx-in{animation:qxRise .55s var(--ease) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- phone layout: only html.qx-phone (set in <head> for phones); computers and tablets never match ---------- */
+.qx-dock,.tp-act,.tp-rot{display:none}
+.qx-lay{font-size:12px;padding:6px 11px;border-radius:999px;background:transparent}
+.stage3d.qx-pfs{position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2000;border:0!important;border-radius:0!important;margin:0;touch-action:none}
+html.qx-fslock,html.qx-fslock body{overflow:hidden!important;overscroll-behavior:none}
+html.qx-fslock .qx-dock{display:none!important}
+html.qx-phone{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html.qx-phone body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+html.qx-phone header.qx-top{margin:0 calc(-1*max(12px,env(safe-area-inset-right,0px))) 12px calc(-1*max(12px,env(safe-area-inset-left,0px)));padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));flex-wrap:nowrap}
+html.qx-phone .qx-logo{width:32px;height:32px;border-radius:9px}html.qx-phone .qx-logo svg{width:19px;height:19px}
+html.qx-phone .qx-brand h1{font-size:24px;white-space:nowrap}
+html.qx-phone .qx-lay{white-space:nowrap;flex:none}
+@media (max-width:360px){html.qx-phone .qx-brand h1{font-size:21px}html.qx-phone .qx-logo{width:28px;height:28px}html.qx-phone .qx-lay{padding:5px 9px;font-size:11px}}
+/* what matters on a phone comes first: cars, the strip, the gauges and the slip; weather, multiplayer and tuning after */
+html.qx-phone .wrap{display:flex;flex-direction:column}
+html.qx-phone .wrap>*{order:20;min-width:0}
+html.qx-phone .wrap>header.qx-top{order:0}
+html.qx-phone #lineup{order:1}html.qx-phone #race{order:2}html.qx-phone .wrap>.strip{order:3}html.qx-phone #raceView{order:4}html.qx-phone #slip{order:5}
+html.qx-phone #conditions{order:6}html.qx-phone .wrap>.setup{order:7}html.qx-phone #mpPanel{order:8}html.qx-phone #specs{order:9}html.qx-phone #carForms{order:10}html.qx-phone .wrap>footer{order:11}
+html.qx-phone .qx-sec-h{margin:18px 0 8px}html.qx-phone .qx-sec-h h2{font-size:22px}html.qx-phone .qx-sec-h span{font-size:12px;text-align:right}
+html.qx-phone #lineup .qx-sec-h{flex-wrap:wrap}
+html.qx-phone #lineup .qx-tools{flex-wrap:wrap;gap:8px}
+html.qx-phone .qx-slots{gap:8px}
+html.qx-phone .qx-slot .qx-sth{aspect-ratio:auto;min-height:0;height:clamp(84px,25vw,150px)}
+html.qx-phone fieldset,html.qx-phone .card,html.qx-phone .card-body,html.qx-phone .grid>*,html.qx-phone .cluster{min-width:0}
+html.qx-phone .card input[type=number],html.qx-phone .card input[type=text],html.qx-phone .card input:not([type]){width:100%;min-width:0}
+html.qx-phone .qx-slot .qx-sb{padding:8px 10px 10px}
+html.qx-phone .qx-slot .qx-sn b{font-size:17px}
+html.qx-phone .strip{padding:10px;margin-bottom:12px}
+html.qx-phone .tree{margin-bottom:8px}
+html.qx-phone .stage3d{height:clamp(210px,66vw,340px);border-radius:10px}
+@media (orientation:landscape){html.qx-phone .stage3d{height:min(70vh,380px)}}
+html.qx-phone .viewbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+html.qx-phone .viewbar .qs{min-width:0!important;width:100%}html.qx-phone .viewbar .qs[hidden]{display:none}
+html.qx-phone .viewbar select{min-width:0;width:100%}
+html.qx-phone #fsBtn,html.qx-phone .controls #runBtn,html.qx-phone .controls #resetBtn{display:none}
+html.qx-phone .controls{margin-top:10px;gap:10px}
+html.qx-phone .controls input[type=range]{flex:1;min-width:0}
+html.qx-phone .setup{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px 12px}
+html.qx-phone .setup .fld{min-width:0}
+html.qx-phone .setup input[type=number]{width:100%!important}
+html.qx-phone .setup input[type=range]{width:100%!important}
+html.qx-phone .setup .airnote{grid-column:1/-1}
+html.qx-phone .mp{padding:10px 12px}
+html.qx-phone .mp-row{flex-wrap:wrap}
+/* no zoom-in when a field is tapped: iOS zooms any input under 16px */
+html.qx-phone input[type=number],html.qx-phone input[type=text],html.qx-phone input:not([type]),html.qx-phone textarea,html.qx-phone .qs-find,html.qx-phone .qs-btn{font-size:16px!important}
+html.qx-phone .qs.sm .qs-btn{font-size:14px!important}
+html.qx-phone .qs-btn{min-height:40px}
+html.qx-phone button{touch-action:manipulation}
+/* dropdowns open as a sheet from the bottom of the screen */
+html.qx-phone .qs-pop{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;min-width:0!important;max-width:none;
+  border-radius:18px;padding:8px;z-index:2100;transform-origin:bottom center;animation-name:qxSheet;box-shadow:0 -10px 60px rgba(0,0,0,.6),0 0 0 100vmax rgba(0,0,0,.45)}
+html.qx-phone .qs-list{max-height:min(440px,60vh)}
+html.qx-phone .qs-o{padding:13px 12px;font-size:16px;border-radius:10px}
+@keyframes qxSheet{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+/* the bar along the bottom: garage, run, reset, full screen */
+html.qx-phone .qx-dock{display:flex;align-items:stretch;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60;
+  padding:9px max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  background:rgba(11,13,17,.9);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid var(--line);
+  animation:qxRise .5s var(--ease) both}
+.qx-dock button{height:52px;min-width:52px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 8px;font-size:11px;font-weight:600;border-radius:14px;color:var(--paint)}
+.qx-dock button svg{width:20px;height:20px;flex:none}
+.qx-dock button.go{flex:1;min-width:0;flex-direction:row;gap:8px;font-size:16px;padding:0 12px;border-radius:14px;white-space:nowrap}.qx-dock button.go span{overflow:hidden;text-overflow:ellipsis}
+.qx-dock button.go svg{width:16px;height:16px}
+.qx-dock button:disabled{opacity:.45}
+html.qx-phone .qx-toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+html.qx-phone #qmUpd{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 24px)}
+/* in the page, the 3D view keeps only the car chips; the settings live under it */
+html.qx-phone .stage3d:not(.qx-fsv) .tp-set,html.qx-phone .stage3d:not(.qx-fsv) .tp-fs{display:none}
+html.qx-phone .tp-cars{max-width:calc(100% - 20px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.qx-phone .tp-cars::-webkit-scrollbar{display:none}
+html.qx-phone .tp-cars button{flex:none;max-width:190px;font-size:11px;padding:6px 9px}
+html.qx-phone .tp-hint{display:none}
+/* full screen on a phone */
+html.qx-phone .qx-fsv .tp-cars{left:max(10px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));max-width:calc(100% - 190px)}
+html.qx-phone .qx-fsv .tp-cars button{font-size:12px;padding:8px 11px}
+html.qx-phone .qx-fsv .tp-fs{right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));font-size:12px;padding:9px 13px;border-radius:10px}
+html.qx-phone .qx-fsv .tp-set{right:max(10px,env(safe-area-inset-right,0px));top:calc(max(10px,env(safe-area-inset-top,0px)) + 46px)}
+html.qx-phone .qx-fsv .tp-set button{font-size:10.5px;padding:7px 9px;border-radius:8px}
+html.qx-phone .qx-fsv .tp-act{display:flex;flex-direction:column;gap:8px;position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:auto}
+html.qx-phone .qx-fsv .tp-act button{font:700 13px 'Inter',sans-serif;border-radius:999px;padding:0;width:58px;height:58px;display:grid;place-items:center;background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.3);color:#fff}
+html.qx-phone .qx-fsv .tp-act button.go{width:72px;height:72px;font-size:16px;background:linear-gradient(180deg,#38e088,#22b864);color:#06140c;border-color:#2bc46f}
+html.qx-phone .qx-fsv .tp-act button:disabled{opacity:.4}
+html.qx-phone .qx-fsv .tp-read{left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));border-radius:10px}
+html.qx-phone .qx-fsv .tp-cl{width:min(40vw,380px);bottom:max(8px,env(safe-area-inset-bottom,0px))}
+@media (orientation:portrait){
+  html.qx-phone .qx-fsv .tp-cl{width:94vw;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 0px)}
+  html.qx-phone .qx-fsv .tp-read{bottom:auto;top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px)}
+  html.qx-phone .qx-fsv .tp-act{bottom:auto;top:50%;transform:translateY(-50%)}
+  html.qx-phone .qx-fsv .tp-rot{display:block;position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top,0px)) + 176px);white-space:nowrap;font:600 12px 'Inter',sans-serif;
+    background:rgba(10,12,16,.8);border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:999px;animation:qxToast 5s var(--ease) both;pointer-events:none}}
+/* garage: one sideways-scrolling row each for categories and makes, so the cars show sooner */
+html.qx-phone .gx-head{padding-top:calc(10px + env(safe-area-inset-top,0px));gap:10px}
+html.qx-phone .gx-head{flex-wrap:nowrap}html.qx-phone .gx-head h2{font-size:20px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.qx-phone .gx-head h2{flex:1 1 auto}html.qx-phone .gx-lanes{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}html.qx-phone .gx-lanes button{padding:6px 9px;white-space:nowrap;flex:none}@media (max-width:360px){html.qx-phone .gx-head h2{display:none}html.qx-phone .gx-lanes{margin-right:auto}}html.qx-phone .gx-x{flex:none}
+html.qx-phone .gx-bar{gap:8px;padding-top:10px;padding-bottom:10px}
+html.qx-phone .gx-chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch}
+html.qx-phone .gx-chips::-webkit-scrollbar{display:none}
+html.qx-phone .gx-brands,html.qx-phone .gx-brands.clip{max-height:none}
+html.qx-phone .gx-chip{padding:8px 13px}
+html.qx-phone .gx-card:hover:not(:disabled){transform:none}
+/* the long notes fold away under one heading */
+.qx-how>summary{cursor:pointer;font:600 16px 'Inter',sans-serif;color:var(--paint);padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.qx-how>summary::-webkit-details-marker{display:none}
+html.qx-phone footer{font-size:14px;margin-top:20px}
 </style>
 </head>
 <body>
@@ -562,6 +674,7 @@ padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);an
 <header class="qx-top">
   <div class="qx-brand"><div class="qx-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="4" rx="1" fill="#fff"/><rect x="10" y="3" width="4" height="4" rx="1" fill="#fff" opacity=".55"/><rect x="17" y="3" width="4" height="4" rx="1" fill="#fff"/><rect x="3" y="10" width="4" height="4" rx="1" fill="#fff" opacity=".55"/><rect x="10" y="10" width="4" height="4" rx="1" fill="#fff"/><rect x="17" y="10" width="4" height="4" rx="1" fill="#fff" opacity=".55"/><path d="M4 21h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
     <div><h1>Quarter Mile</h1><p>Line up to four cars or bikes and run them down the strip — simulated every millisecond.</p></div></div>
+  <button type="button" class="qx-lay" id="qxLay" hidden></button>
   <nav class="qx-nav" aria-label="Sections"><a href="#lineup">Lineup</a><a href="#conditions">Conditions</a><a href="#race">Race</a><a href="#specs">Specs &amp; tuning</a></nav>
   <div class="qx-legacy" hidden>
     <input type="text" id="presetSearch">
@@ -732,6 +845,8 @@ padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);an
         <button type="button" id="tpMb" title="Motion blur (B)">Motion blur: Normal</button></div>
       <div class="tp-cl" id="tpCl"></div>
       <div class="tp-read" id="tpRead"></div>
+      <div class="tp-act"><button type="button" class="go" id="tpRun">Run</button><button type="button" id="tpReset">Reset</button></div>
+      <div class="tp-rot">Turn your phone sideways for the full view</div>
       <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · G: g-force · V: speed fx · B: blur · F: full screen</div></div></div>
   <div id="dynoPanel" class="dyno-panel" hidden><canvas id="dynoCanvas" width="1100" height="470"></canvas></div>
   <div id="rcPanel" class="rc-panel" hidden>
@@ -6889,7 +7004,13 @@ function bindOrbit(el){
     if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
     else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
     orbitIdleRedraw();},{passive:true});
-  el.addEventListener('touchend',()=>{ORBIT.drag=false;});
+  el.addEventListener('touchend',e=>{ORBIT.drag=false;if(e.touches.length<2)ORBIT.pd=0;});
+  // two fingers: pinch to zoom the chase / third-person camera
+  const pd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  el.addEventListener('touchstart',e=>{if(e.touches.length===2){ORBIT.drag=false;ORBIT.pd=pd(e);}},{passive:true});
+  el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!ORBIT.pd)return;const vm=viewMode();if(vm!=='tp'&&vm!=='chase')return;
+    const d=pd(e),k=ORBIT.pd/Math.max(1,d);ORBIT.pd=d;
+    if(vm==='tp')TP.dist=Math.max(3,Math.min(45,TP.dist*k));else ORBIT.dist=Math.max(6,Math.min(60,(ORBIT.dist||17)*k));orbitIdleRedraw();},{passive:true});
 }
 let _nightState=null,_todState=null;
 /* Time of day is independent of the track and the number of racers. Night and
@@ -7034,9 +7155,11 @@ function gcamCycle(){const e=document.getElementById('gcamSel');if(!e)return;e.s
    stays in its card (the race keeps updating it); about 30 times a second its markup is copied over with every id
    renamed, so its needles, digital speed and gear show here too and switch with the car you're watching. */
 const TPCL={lane:null,src:null,last:'',t:0};
+// is the 3D view full screen? real browser full screen, or the phone's own full-window mode (iPhones have no element full screen)
+function stageFS(){const s=document.getElementById('stage3d');return !!s&&((document.fullscreenElement||document.webkitFullscreenElement)===s||s.classList.contains('qx-pfs'));}
 function tpClRestore(){const box=document.getElementById('tpCl');if(box)box.innerHTML='';TPCL.lane=TPCL.src=null;TPCL.last='';}
 function tpClDock(l){const box=document.getElementById('tpCl');if(!box)return;
-  const fs=(document.fullscreenElement||document.webkitFullscreenElement)===document.getElementById('stage3d');
+  const fs=stageFS();
   if(!fs||viewMode()!=='tp'){if(TPCL.lane)tpClRestore();return;}
   const now=performance.now();if(TPCL.lane===l&&now-TPCL.t<33)return;TPCL.t=now;
   if(TPCL.lane!==l||!TPCL.src||!TPCL.src.isConnected){
@@ -7065,17 +7188,28 @@ function tpSelect(l){TP.lane=l;_tpSig='';orbitIdleRedraw();}
 function tpRefreshUI(){const tp=viewMode()==='tp';
   ['tpCar','tpCarLbl'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!tp;});
   const h=document.getElementById('tpHud');if(h&&!tp)h.hidden=true;
-  if(!tp||!(document.fullscreenElement||document.webkitFullscreenElement))tpClRestore();
+  if(!tp||!stageFS())tpClRestore();
   const gb=document.getElementById('tpG');if(gb)gb.textContent='G-force cam: '+gcamLabel();
   const lab=id=>{const e=document.getElementById(id);return e?e.options[e.selectedIndex].text:'';};
   const sb=document.getElementById('tpSfx');if(sb)sb.textContent='Speed effects: '+lab('sfxSel');
   const mb=document.getElementById('tpMb');if(mb)mb.textContent='Motion blur: '+lab('mbSel');
-  const fs=document.getElementById('tpFs');if(fs)fs.textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Full screen';}
+  const fs=document.getElementById('tpFs');if(fs)fs.textContent=stageFS()?'Exit full screen':'Full screen';}
 function tpFullscreen(){const el=document.getElementById('stage3d');if(!el)return;
+  if(el.classList.contains('qx-pfs')){pfsSet(false);return;}
   const cur=document.fullscreenElement||document.webkitFullscreenElement;
   if(cur){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
   const vs=document.getElementById('viewMode');if(vs&&vs.value!=='tp'){vs.value='tp';vs.dispatchEvent(new Event('change'));}
-  const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);}
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!window.QX_PHONE){if(f)f.call(el);return;}
+  // phones: real full screen where the browser allows it (Android), turned sideways; otherwise fill the whole window
+  let pr=null;try{pr=f?f.call(el,{navigationUI:'hide'}):null;}catch(_){pr=null;}
+  if(pr&&pr.then)pr.then(()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(_){}}).catch(()=>pfsSet(true));
+  else if(!f)pfsSet(true);
+  else setTimeout(()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))pfsSet(true);},400);}
+function pfsSet(on){const el=document.getElementById('stage3d');if(!el||el.classList.contains('qx-pfs')===on)return;
+  if(on){const s=el.closest('.qx-in');if(s)s.classList.remove('qx-in');}   // a finished entrance animation would still trap a fixed child
+  el.classList.toggle('qx-pfs',on);document.documentElement.classList.toggle('qx-fslock',on);
+  if(on)window.scrollTo(0,window.scrollY);stageFsChanged();}
 function followMode(){const e=document.getElementById('followMode');return e?e.value:'leader';}
 
 /* Outlines drawn nose-right, ground at y=0, scaled at 1 unit = 1.55 in
@@ -13754,7 +13888,7 @@ function initStage(){
     stageWrap.innerHTML='<div class="glfail">3D view needs three.js, which loads from a CDN — '+
       'check your connection and reload.</div>';return;}
   TH=window.THREE;
-  const isFS=(document.fullscreenElement||document.webkitFullscreenElement)===stageWrap;
+  const isFS=stageFS();
   const W=stageWrap.clientWidth||960,H=isFS?(stageWrap.clientHeight||window.innerHeight):(stageWrap.clientHeight||340);   // the stage's real height, so the picture is never stretched
   if(!rend){
     try{rend=new TH.WebGLRenderer({antialias:true,alpha:false});}
@@ -14704,8 +14838,13 @@ document.getElementById('tpMb').addEventListener('click',e=>{e.stopPropagation()
   el.addEventListener('change',()=>{try{localStorage.setItem('qm_'+id,el.value);}catch(_){}tpRefreshUI();orbitIdleRedraw();});});
 document.getElementById('gcamSel').addEventListener('change',e=>{try{localStorage.setItem('qmGcam',e.target.value);}catch(_){}tpRefreshUI();});
 try{const v=localStorage.getItem('qmGcam');if(v!=null){const e=document.getElementById('gcamSel');if([...e.options].some(o=>o.value===v))e.value=v;}}catch(_){}
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{tpRefreshUI();ready=false;initStage();
-  if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();}));
+function stageFsChanged(){const el=document.getElementById('stage3d');
+  if(el&&(document.fullscreenElement||document.webkitFullscreenElement)===el&&el.classList.contains('qx-pfs')){el.classList.remove('qx-pfs');document.documentElement.classList.remove('qx-fslock');}
+  if(el)el.classList.toggle('qx-fsv',stageFS());
+  tpRefreshUI();ready=false;initStage();
+  if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,stageFsChanged));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('stage3d').classList.contains('qx-pfs'))pfsSet(false);});
 // keyboard for the third-person camera (ignored while typing in a field)
 window.addEventListener('keydown',e=>{
   if(viewMode()!=='tp')return;const t=e.target;if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&t.type!=='range')return;
@@ -16754,7 +16893,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='ad5fe6ffc2';let dismissed=null;
+(function(){const V='c9edad7c14';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -16839,7 +16978,7 @@ function openPop(api){
     if(!find&&e.key.length===1){const c=e.key.toLowerCase(),j=items.findIndex((o,i)=>i>act&&!o.disabled&&o.textContent.trim().toLowerCase().startsWith(c));
       const k=j>=0?j:items.findIndex(o=>!o.disabled&&o.textContent.trim().toLowerCase().startsWith(c));if(k>=0){act=k;mark(true);}}};
   document.addEventListener('keydown',key,true);
-  if(find){find.addEventListener('input',()=>{draw(find.value);place();});setTimeout(()=>find.focus(),0);}
+  if(find){find.addEventListener('input',()=>{draw(find.value);place();});if(!window.QX_PHONE)setTimeout(()=>find.focus(),0);}
   btn.setAttribute('aria-expanded','true');
   QS.open={api,pop,key,place};
 }
@@ -16847,7 +16986,7 @@ function closePop(instant){const o=QS.open;if(!o)return;QS.open=null;
   document.removeEventListener('keydown',o.key,true);o.api.btn.setAttribute('aria-expanded','false');
   if(instant)o.pop.remove();else{o.pop.classList.add('out');setTimeout(()=>o.pop.remove(),150);}}
 document.addEventListener('pointerdown',e=>{if(QS.open&&!QS.open.pop.contains(e.target)&&!QS.open.api.btn.contains(e.target))closePop();},true);
-window.addEventListener('resize',()=>closePop(true));
+let qsW=window.innerWidth;window.addEventListener('resize',()=>{if(window.QX_PHONE&&window.innerWidth===qsW)return;qsW=window.innerWidth;closePop(true);});
 document.addEventListener('scroll',e=>{if(QS.open&&!QS.open.pop.contains(e.target))QS.open.place();},true);
 let qsPending=false;
 function scanSelects(){qsPending=false;document.querySelectorAll('select:not(.qs-native)').forEach(enhance);}
@@ -16951,7 +17090,7 @@ function gxDraw(){
   const bl=Object.keys(brands).sort();if(GX.brand&&!brands[GX.brand])GX.brand=null;
   $('#gxBrands',gx).innerHTML='<button type="button" class="gx-chip'+(GX.brand?'':' on')+'" data-b="">All makes</button>'+bl.map(b=>'<button type="button" class="gx-chip'+(b===GX.brand?' on':'')+'" data-b="'+esc(b)+'">'+esc(b)+' <b>'+brands[b]+'</b></button>').join('');
   {const bx=$('#gxBrands',gx);bx.classList.remove('clip');
-    if(bx.scrollHeight>74){const chips=[...bx.children];
+    if(!window.QX_PHONE&&bx.scrollHeight>74){const chips=[...bx.children];
       if(!GX.allMakes){
         // show two rows of makes and a "+N more" chip at the end of the second row
         const row2=[...new Set(chips.map(c=>c.offsetTop))].sort((a,b)=>a-b)[1];
@@ -17035,6 +17174,39 @@ scanSelects();drawSlots();
 document.querySelectorAll('.qx-lineup,.qx-sec-h,.setup,.strip,.clusters,.cars,details.mp').forEach((n,i)=>{n.classList.add('qx-in');n.style.animationDelay=(i*60)+'ms';});
 window.qxOpenGarage=gxOpen;
 }
+</script>
+<nav class="qx-dock" id="qxDock" aria-label="Race controls">
+  <button type="button" data-open-garage="" aria-label="Open garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg>Garage</button>
+  <button type="button" class="go" id="dkRun"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><span>Run the race</span></button>
+  <button type="button" id="dkReset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset</button>
+  <button type="button" id="dkFs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
+</nav>
+<script>
+/* phone behaviour: the dock mirrors the race buttons, the full-screen HUD gets run/reset, the notes fold away */
+(function(){
+  const $=id=>document.getElementById(id),run=$('runBtn'),reset=$('resetBtn');
+  const lay=$('qxLay');
+  if(lay&&(window.QX_PHONE||window.QX_PHONE_AUTO)){lay.hidden=false;lay.textContent=window.QX_PHONE?'Desktop view':'Phone view';
+    lay.addEventListener('click',()=>{try{localStorage.setItem('qmLayout',window.QX_PHONE?'desktop':'phone');}catch(_){}
+      const u=new URL(location.href);u.searchParams.delete('layout');if(window.QX_PHONE)u.searchParams.set('layout','desktop');else u.searchParams.set('layout','phone');location.href=u.toString();});}
+  const tpRun=$('tpRun'),tpReset=$('tpReset');
+  if(tpRun)tpRun.addEventListener('click',e=>{e.stopPropagation();run.click();});
+  if(tpReset)tpReset.addEventListener('click',e=>{e.stopPropagation();reset.click();});
+  const sync=()=>{const dk=$('dkRun');if(dk){dk.disabled=run.disabled;const t=run.textContent;dk.lastElementChild.textContent=window.innerWidth<360&&t==='Run the race'?'Race':t;}
+    if(tpRun)tpRun.disabled=run.disabled;const dr=$('dkReset');if(dr)dr.disabled=reset.disabled;if(tpReset)tpReset.disabled=reset.disabled;};
+  [run,reset].forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['disabled'],childList:true,characterData:true,subtree:true}));sync();
+  if(!window.QX_PHONE)return;
+  const stage=$('stage3d');
+  $('dkRun').addEventListener('click',()=>{run.click();
+    const r=stage.getBoundingClientRect();if(r.top<60||r.bottom>window.innerHeight-80)stage.scrollIntoView({behavior:'smooth',block:'center'});});
+  $('dkReset').addEventListener('click',()=>reset.click());
+  $('dkFs').addEventListener('click',()=>{if(typeof tpFullscreen==='function')tpFullscreen();});
+  const mp=$('mpPanel');if(mp)mp.open=false;
+  const ft=document.querySelector('.wrap>footer');
+  if(ft&&!ft.querySelector('.qx-how')){const d=document.createElement('details');d.className='qx-how';d.innerHTML='<summary>How the simulation works</summary>';
+    while(ft.firstChild)d.appendChild(ft.firstChild);ft.appendChild(d);}
+  const f=$('gxFind');if(f)f.placeholder='Search make, model or year';
+})();
 </script>
 </body>
 </html>
