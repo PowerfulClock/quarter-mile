@@ -2154,26 +2154,27 @@ Object.assign(PRESETS,{
 Object.assign(PRESETS,{
  /* 5th-generation launch years, sold as the SRT Viper: 640 hp / 600 lb-ft 8.4 V10, Tremec TR6060.
     The GTS adds two-mode Bilstein dampers and a leather cabin (heavier); the 2014 TA (Time Attack)
-    has the track suspension, two-piece brakes and Corsa tyres. */
+    has the track suspension, two-piece brakes and Corsa tyres.
+    Drag set from the top speeds: 206 mph (Cd 0.364) for the street cars, 177 mph for the ACR's big-wing aero kit. */
  viper13:Object.assign({},P1,{body:'viper',name:"2013 SRT Viper",mfr:"Dodge",hp:640,hpRpm:6150,tq:600,tqRpm:4950,redline:6400,
   ind:"na",disp:8.4,engSound:"v10",gears:[2.26,1.58,1.19,1.00,0.77,0.63],fd:3.55,drive:"rwd",trans:"manual",
-  layout:"front",tire:"summer",weight:3297,dist:50,tireD:27.4,cda:9.0,wb:98.8,cg:18.5,
+  layout:"front",tire:"summer",weight:3297,dist:50,tireD:27.4,cda:7.8,wb:98.8,cg:18.5,
   launch:'lc',launchRpm:4200,gripAdj:1.0,shift:0.4,modes:['normal','track'],mode:'normal'}),
  viper13gts:Object.assign({},P1,{body:'viper',name:"2013 SRT Viper GTS",mfr:"Dodge",hp:640,hpRpm:6150,tq:600,tqRpm:4950,redline:6400,
   ind:"na",disp:8.4,engSound:"v10",gears:[2.26,1.58,1.19,1.00,0.77,0.63],fd:3.55,drive:"rwd",trans:"manual",
-  layout:"front",tire:"summer",weight:3374,dist:50,tireD:27.4,cda:9.0,wb:98.8,cg:18.5,
+  layout:"front",tire:"summer",weight:3374,dist:50,tireD:27.4,cda:7.8,wb:98.8,cg:18.5,
   launch:'lc',launchRpm:4200,gripAdj:1.05,shift:0.4,modes:['normal','sport','track'],mode:'normal'}),
  viper14ta:Object.assign({},P1,{body:'viper',name:"2014 SRT Viper TA",mfr:"Dodge",hp:640,hpRpm:6150,tq:600,tqRpm:4950,redline:6400,
   ind:"na",disp:8.4,engSound:"v10",gears:[2.26,1.58,1.19,1.00,0.77,0.63],fd:3.55,drive:"rwd",trans:"manual",
-  layout:"front",tire:"summer",weight:3297,dist:50,tireD:27.4,cda:9.0,wb:98.8,cg:18.5,
+  layout:"front",tire:"summer",weight:3297,dist:50,tireD:27.4,cda:7.8,wb:98.8,cg:18.5,
   launch:'lc',launchRpm:4200,gripAdj:1.06,shift:0.4,modes:['normal','track'],mode:'normal'}),
  viper_acr:Object.assign({},P1,{body:'viperacr',name:"2017 Dodge Viper ACR",mfr:"Dodge",hp:645,hpRpm:6200,tq:600,tqRpm:5000,redline:6400,
   ind:"na",disp:8.4,engSound:"v10",gears:[2.26,1.58,1.19,1.00,0.77,0.63],fd:3.55,drive:"rwd",trans:"manual",
-  layout:"front",tire:"track",weight:3392,dist:50,tireD:27.8,cda:13,wb:98.8,cg:18.5,
+  layout:"front",tire:"track",weight:3392,dist:50,tireD:27.8,cda:12.4,wb:98.8,cg:18.5,
   launchRpm:4200,gripAdj:0.68,shift:0.4,modes:['normal','sport','track'],mode:'normal'}),
  viper_gts:Object.assign({},P1,{body:'viper',name:"2017 Dodge Viper GTS",mfr:"Dodge",hp:645,hpRpm:6200,tq:600,tqRpm:5000,redline:6400,
   ind:"na",disp:8.4,engSound:"v10",gears:[2.26,1.58,1.19,1.00,0.77,0.63],fd:3.55,drive:"rwd",trans:"manual",
-  layout:"front",tire:"summer",weight:3374,dist:50,tireD:27.8,cda:9.0,wb:98.8,cg:18.5,
+  layout:"front",tire:"summer",weight:3374,dist:50,tireD:27.8,cda:7.8,wb:98.8,cg:18.5,
   launchRpm:4200,gripAdj:1.05,shift:0.4,modes:['normal','sport','track'],mode:'normal'}),
 });
 
@@ -16753,7 +16754,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='63269d1f81';let dismissed=null;
+(function(){const V='ad5fe6ffc2';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
