@@ -1357,7 +1357,7 @@ function burbxShift(vo,c,up,str,rpm,red){const k=burbxKind(c);if(!k||!vo||vo.dea
 function sndLoad(name){
   if(!name)return null;if(SND.packs[name])return SND.packs[name];
   const rec={ready:false,layers:null};SND.packs[name]=rec;
-  (async()=>{try{
+  const attempt=async()=>{try{
     if(!SND.idx)SND.idx=await fetch('sounds/index.json'+(window.QM_VER?'?v='+window.QM_VER:'')).then(r=>{if(!r.ok)throw new Error('idx');return r.json();});
     const meta=SND.idx[name];if(!meta)throw new Error('pack');
     const file=meta.file||name,base=SND.idx[file];if(!base)throw new Error('file');
@@ -1369,7 +1369,11 @@ function sndLoad(name){
       const b=new AudioBuffer({length:len,sampleRate:dec.sampleRate,numberOfChannels:1});
       b.copyToChannel(data.subarray(st,st+len),0);return{rpm,buf:b};});
     rec.layers=layers;rec.gain=meta.gain||1;rec.tone=meta.tone||1;rec.bright=meta.bright!=null?meta.bright:(base.bright||0);rec.grain=!!base.grain;rec.ready=true;
-  }catch(e){rec.failed=true;}})();
+  }catch(e){
+    // a failed download or decode (network blip, memory pressure on phones) is retried twice before the
+    // car falls back to its synthesized engine; voices already running pick the recording up when it lands
+    rec.tries=(rec.tries||0)+1;if(rec.tries<3){if(/idx/.test(e&&e.message))SND.idx=null;setTimeout(attempt,1500*rec.tries);}else rec.failed=true;}};
+  attempt();
   return rec;}
 class SampleEngine{
   constructor(ctx,pack,dest){
@@ -6994,7 +6998,13 @@ function mbTarget(w,h){
   const gl2=rend.capabilities.isWebGL2,opt={type:gl2?TH.HalfFloatType:TH.UnsignedByteType,depthBuffer:true};
   MB.rt=gl2&&TH.WebGLMultisampleRenderTarget?new TH.WebGLMultisampleRenderTarget(w,h,opt):new TH.WebGLRenderTarget(w,h,opt);
   if(gl2&&MB.rt.samples!==undefined)MB.rt.samples=4;return MB.rt;}
+/* keep the drawing buffer and the camera's aspect equal to the size the canvas is actually shown at; if the
+   stage box changes height (layout, fonts, side panels, rotation) the picture is never squeezed or stretched */
+function fitStage(c){const el=rend&&rend.domElement;if(!el||!c)return;const cw=el.clientWidth,ch=el.clientHeight;if(!cw||!ch)return;
+  if(rend._fw!==cw||rend._fh!==ch){rend.setSize(cw,ch,false);rend._fw=cw;rend._fh=ch;}
+  const a=cw/ch;if(Math.abs(c.aspect-a)>0.002){c.aspect=a;c.updateProjectionMatrix();}}
 function renderMain(){
+  fitStage(cam);
   MB.amt+=(MB.want-MB.amt)*0.15;if(MB.amt<0.004)MB.amt=0;
   if(!MB.amt||!MB.ok){rend.render(scene,cam);return;}
   try{if(!MB.mat)mbInit();rend.getDrawingBufferSize(MB.sz);const rt=mbTarget(MB.sz.x|0,MB.sz.y|0);
@@ -13733,6 +13743,10 @@ function initStage(){
   if(failed)return;
   stageWrap=document.getElementById('stage3d');
   if(!stageWrap)return;
+  /* the stage box can change size without the window resizing (layout, fonts, the side panel): redraw at the new size */
+  if(!stageWrap._ro&&window.ResizeObserver){let rzT=0;stageWrap._ro=new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{
+    if(!ready||!rend)return;const w=stageWrap.clientWidth,h=stageWrap.clientHeight;if(!w||!h||(w===rend._fw&&h===rend._fh))return;
+    ready=false;initStage();if(!(typeof running!=='undefined'&&running))blankStage();},60);});stageWrap._ro.observe(stageWrap);}
   if(!window.THREE){failed=true;
     stageWrap.innerHTML='<div class="glfail">3D view needs three.js, which loads from a CDN — '+
       'check your connection and reload.</div>';return;}
@@ -13835,7 +13849,7 @@ function initStage(){
       new TH.MeshStandardMaterial({color:0xb4432c,roughness:0.6}));
     gantry.position.y=6;scene.add(gantry);scene._gantry=gantry;
   }
-  rend.setSize(W,H,false);
+  rend.setSize(W,H,false);rend._fw=W;rend._fh=H;
   cam.aspect=W/H;cam.updateProjectionMatrix();
   ready=true;
 }
@@ -15073,7 +15087,7 @@ function dynoRender(t){
   if(!rend){initStage();if(!rend)return;}
   if(!DYNO.scene)dynoBuildScene();
   if(!laneEmpty('A'))dynoPlaceCar();else if(DYNO.car){DYNO.scene.remove(DYNO.car.grp);DYNO.car=null;DYNO.carKey='';}
-  dynoView(t||0);rend.render(DYNO.scene,DYNO.cam);
+  dynoView(t||0);fitStage(DYNO.cam);rend.render(DYNO.scene,DYNO.cam);
 }
 /* ---- the live dyno sheet ---- */
 function dynoSheet(run,idx,s){
@@ -15185,7 +15199,7 @@ function runDyno(){
     const sw=document.getElementById('cl-slip-A');if(sw){sw.textContent='DYNO · '+({idle:'WARM-UP',rollup:'ROLLING',hold:'STEADY',pull:'PULL',limiter:'LIMITER',brake:'BRAKING',done:'DONE'}[s.phase]);sw.className='slipwarn';}
     const vo=voices.A;if(vo){const sh=s.gear!==prevGear;prevGear=s.gear;vo.update(s.rpm,s.thr,s.boost,0,sh||s.shift,mph);}
     if(now-DYNO.lastDraw>50||s.phase==='done'){DYNO.lastDraw=now;dynoSheet(run,i,s);}
-    dynoView(t);rend.render(DYNO.scene,DYNO.cam);audio3D();
+    dynoView(t);fitStage(DYNO.cam);rend.render(DYNO.scene,DYNO.cam);audio3D();
     if(t<run.end+0.1)DYNO.anim=requestAnimationFrame(frame);
     else{window.__racing=false;stopVoices();dynoSheet(run,run.S.length,run.S[run.S.length-1]);
       if(typeof RC!=='undefined'&&RC.dynoPending){RC.dynoCar=RC.dynoPending.car;RC.dynoSig=RC.dynoPending.sig;RC.dynoWhp=run.pk.hp;RC.dynoPending=null;RC.perf=null;if(RC.on)rcRender();}
@@ -16737,7 +16751,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='575f45035b';let dismissed=null;
+(function(){const V='567a365204';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -16866,7 +16880,7 @@ function mine(){try{return garageList().map(e=>({k:'my:'+e.id,v:e.car,ready:true
 /* ---------- thumbnails: each car's own 3D model rendered off-screen, lazily, one at a time ---------- */
 const THUMB=new Map(),TQ=[],TW=new Map();let TR=null,tBusy=false;
 function thumbScene(){
-  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(480,270);
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(400,225);
   if('outputEncoding' in r)r.outputEncoding=THREE.sRGBEncoding;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x3a3f4a,1.15));
   const k=new THREE.DirectionalLight(0xffffff,1.35);k.position.set(6,9,7);sc.add(k);
