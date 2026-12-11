@@ -1884,7 +1884,7 @@ const PRESETS={
   layout:"front",tire:"summer",weight:3827,dist:53,tireD:27.8,cda:8.0,wb:107,cg:20.5,launchRpm:3500}),
  mustang09v6:Object.assign({},P0,{engSound:"v6",modes:['normal'],mode:'normal',body:'mustang',name:"2009 Mustang V6",hp:210,hpRpm:5300,tq:240,tqRpm:3500,redline:6250,
   ind:"na",disp:4.0,gears:[3.22,2.29,1.54,1.00,0.71],fd:3.31,drive:"rwd",trans:"auto",
-  layout:"front",tire:"allseason",weight:3336,dist:52,tireD:26.5,cda:8.0,wb:107.1,cg:21,stall:1.9,stallRpm:2500,launch:'bb'}),
+  layout:"front",tire:"allseason",weight:3440,dist:52,tireD:26.5,cda:8.0,wb:107.1,cg:21,stall:1.9,stallRpm:2500,launch:'bb'}),
  bmw230i:Object.assign({},P0,{engSound:"i4",modes:['normal','sport'],mode:'normal',name:"2024 BMW 230i xDrive",hp:268,hpRpm:5000,tq:310,tqRpm:1550,redline:6500,redFrac:0.98,
   ind:"single",disp:2.0,gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:2.81,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:3594,dist:52,tireD:26.3,cda:6.9,wb:108,cg:20,rated:[255,295]}),
@@ -1893,7 +1893,8 @@ const PRESETS={
   layout:"front",tire:"summer",weight:3803,dist:52,tireD:26.6,cda:7.1,gripAdj:1.08,wb:108,cg:20,launchRpm:3200,rated:[453,406]}),
  challSXT11:Object.assign({},P0,{engSound:"v6",modes:['normal'],mode:'normal',body:'challenger',name:"2011 Challenger SE",hp:305,hpRpm:6350,tq:268,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,gears:[3.59,2.19,1.41,1.00,0.83],fd:2.65,drive:"rwd",trans:"auto",
-  layout:"front",tire:"allseason",weight:3865,dist:55,tireD:27.6,cda:8.6,wb:116,cg:21.5,stall:2.1,stallRpm:3000,launch:'bb'}),
+  layout:"front",tire:"allseason",weight:3865,dist:55,tireD:27.6,cda:8.6,wb:116,cg:21.5,stall:2.1,stallRpm:3000,launch:'bb',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,198.2],[1500,215.5],[2000,231.8],[2500,242],[3000,249.1],[3500,254.2],[4000,260.3],[4800,268.4],[5500,264.3],[6350,252.1],[6600,239.9]]}),
  challRT23:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track'],mode:'normal',body:'challenger',name:"2023 Challenger R/T",hp:375,hpRpm:5150,tq:410,tqRpm:4300,redline:6000,
   ind:"na",disp:5.7,gears:[4.70,3.13,2.10,1.67,1.28,1.00,0.84,0.67],fd:3.09,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:4157,dist:55,tireD:27.8,cda:8.6,wb:116,cg:21.5}),
@@ -1903,9 +1904,9 @@ const PRESETS={
  hellcat23:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track'],mode:'normal',body:'challenger',name:"2023 Challenger Hellcat",hp:717,hpRpm:6000,tq:656,tqRpm:4800,redline:6800,
   ind:"roots",disp:6.2,gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:4446,dist:56,tireD:28.5,cda:8.9,wb:116,cg:21.5}),
- demon170:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track','drag'],mode:'normal',body:'challenger',name:"2023 Challenger Demon 170",hp:1025,hpRpm:6500,tq:945,tqRpm:4200,redline:6800,
+ demon170:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track','drag'],mode:'normal',body:'challenger',name:"2023 Challenger Demon 170",hp:1120,hpRpm:6500,tq:1030,tqRpm:4200,redline:6800,
   ind:"roots",disp:6.2,gears:[4.71,3.14,2.10,1.67,1.28,1.00,0.84,0.67],fd:3.09,drive:"rwd",trans:"auto",
-  layout:"front",tire:"drag",weight:4268,dist:56,tireD:29.5,cda:8.9,wb:116,cg:21.5,stall:2.4,launchRpm:3400}),
+  layout:"front",tire:"drag",weight:4268,dist:56,tireD:29.5,cda:8.9,wb:116,cg:21.5,stall:2.4,launchRpm:3400,rated:[1025,945]}),
  z06:Object.assign({},P0,{engSound:"v8f",modes:['normal','sport','track','corsa'],mode:'normal',name:"2023 Corvette Z06 (C8)",hp:670,hpRpm:8400,tq:460,tqRpm:6300,redline:8600,
   ind:"na",disp:5.5,gears:[4.10,2.60,1.85,1.44,1.16,0.95,0.75,0.62],fd:5.56,drive:"rwd",trans:"dct",
   layout:"mid",tire:"summer",weight:3434,dist:40,tireD:27.0,cda:7.3,gripAdj:1.25,wb:107.2,cg:17,launchRpm:3800}),
@@ -2023,13 +2024,13 @@ Object.assign(PRESETS,{
   layout:"front",tire:"track",weight:4225,dist:54,tireD:27.6,cda:8.6,wb:107.1,cg:20,launchRpm:2800,gripAdj:0.75}),
  challRedeye:Object.assign({},P1,{modes:['normal','sport','track'],mode:'normal',body:'challenger',name:"2023 Challenger Hellcat Redeye",mfr:"Dodge",hp:797,hpRpm:6300,tq:707,tqRpm:4500,redline:6700,
   ind:"roots",disp:6.2,engSound:"v8h",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
-  layout:"front",tire:"summer",weight:4590,dist:56,tireD:28.5,cda:9.0,wb:116,cg:21.5,launchRpm:2600,stall:2.2}),
+  layout:"front",tire:"summer",weight:4590,dist:56,tireD:28.5,cda:9.0,wb:116,cg:21.5,launchRpm:2600,stall:2.2,gripAdj:1.05}),
 });
 
 Object.assign(PRESETS,{
- mustang18gt:Object.assign({},P1,{modes:['normal','sport','track','drag'],mode:'normal',body:'mustang',name:"2018 Mustang GT (10-speed auto)",mfr:"Ford",hp:460,hpRpm:7000,tq:420,tqRpm:4600,redline:7500,
+ mustang18gt:Object.assign({},P1,{modes:['normal','sport','track','drag'],mode:'normal',body:'mustang',name:"2018 Mustang GT (10-speed auto)",mfr:"Ford",hp:490,hpRpm:7000,tq:445,tqRpm:4600,redline:7500,
   ind:"na",disp:5.0,engSound:"v8x",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.00,0.85,0.69,0.64],fd:3.55,drive:"rwd",trans:"auto",
-  layout:"front",tire:"summer",weight:3860,dist:53,tireD:27.8,cda:8.0,wb:107.1,cg:20.5,launchRpm:2600,gripAdj:1.12}),
+  layout:"front",tire:"summer",weight:3860,dist:53,tireD:27.8,cda:8.0,wb:107.1,cg:20.5,launchRpm:2600,gripAdj:1.12,rated:[460,420]}),
 });
 
 Object.assign(PRESETS,{
@@ -2037,7 +2038,8 @@ Object.assign(PRESETS,{
   ind:"na",disp:3.6,engSound:"v6p",body:"challenger",
   gears:[4.71,3.14,2.11,1.67,1.28,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
   layout:"front",tire:"allseason",weight:3940,dist:55,tireD:27.8,cda:8.5,wb:116,cg:21.5,
-  launchRpm:2400,modes:['normal','sport'],mode:'normal'}),
+  launchRpm:2400,modes:['normal','sport'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,198.2],[1500,215.5],[2000,231.8],[2500,242],[3000,249.1],[3500,254.2],[4000,260.3],[4800,268.4],[5500,264.3],[6350,252.1],[6600,239.9]]}),
 });
 
 Object.assign(PRESETS,{
@@ -2596,16 +2598,20 @@ Object.assign(PRESETS,{
  /* 2019 Dodge Charger (LD), every trim plus the police Pursuit. Curb weights. */
  charger19sxt:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger SXT",hp:292,hpRpm:6350,tq:260,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
-  layout:"front",tire:"allseason",weight:3934,dist:52,tireD:28.2,cda:7.4,wb:120.2,cg:21,launch:'bb',launchRpm:2200,modes:['normal','sport'],mode:'normal'}),
+  layout:"front",tire:"allseason",weight:3934,dist:52,tireD:28.2,cda:7.4,wb:120.2,cg:21,launch:'bb',launchRpm:2200,modes:['normal','sport'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,189.8],[1500,206.3],[2000,221.9],[2500,231.7],[3000,238.5],[3500,243.3],[4000,249.2],[4800,257],[5500,253.1],[6350,241.4],[6600,229.7]]}),
  charger19sxtawd:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger SXT AWD",hp:300,hpRpm:6350,tq:264,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"awd",trans:"auto",
-  layout:"front",tire:"allseason",weight:4150,dist:54,tireD:28.2,cda:7.5,wb:120.2,cg:21.5,launch:'bb',launchRpm:2200,modes:['normal','sport'],mode:'normal'}),
+  layout:"front",tire:"allseason",weight:4150,dist:54,tireD:28.2,cda:7.5,wb:120.2,cg:21.5,launch:'bb',launchRpm:2200,modes:['normal','sport'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,195],[1500,212],[2000,228],[2500,238],[3000,245],[3500,250],[4000,256],[4800,264],[5500,260],[6350,248],[6600,236]]}),
  charger19gt:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger GT",hp:300,hpRpm:6350,tq:264,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"rwd",trans:"auto",
-  layout:"front",tire:"allseason",weight:3965,dist:52,tireD:28.7,cda:7.4,wb:120.2,cg:21,launch:'bb',launchRpm:2400,modes:['normal','sport'],mode:'normal'}),
+  layout:"front",tire:"allseason",weight:3965,dist:52,tireD:28.7,cda:7.4,wb:120.2,cg:21,launch:'bb',launchRpm:2400,modes:['normal','sport'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,195],[1500,212],[2000,228],[2500,238],[3000,245],[3500,250],[4000,256],[4800,264],[5500,260],[6350,248],[6600,236]]}),
  charger19gtawd:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger GT AWD",hp:300,hpRpm:6350,tq:264,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"awd",trans:"auto",
-  layout:"front",tire:"allseason",weight:4170,dist:54,tireD:28.2,cda:7.5,wb:120.2,cg:21.5,launch:'bb',launchRpm:2400,modes:['normal','sport'],mode:'normal'}),
+  layout:"front",tire:"allseason",weight:4170,dist:54,tireD:28.2,cda:7.5,wb:120.2,cg:21.5,launch:'bb',launchRpm:2400,modes:['normal','sport'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,195],[1500,212],[2000,228],[2500,238],[3000,245],[3500,250],[4000,256],[4800,264],[5500,260],[6350,248],[6600,236]]}),
  charger19rt:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger R/T",hp:370,hpRpm:5250,tq:395,tqRpm:4200,redline:5800,
   ind:"na",disp:5.7,engSound:"v8h",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"rwd",trans:"auto",
   layout:"front",tire:"allseason",weight:4100,dist:54,tireD:28.7,cda:7.5,wb:120.2,cg:21,launch:'bb',launchRpm:2400,modes:['normal','sport'],mode:'normal'}),
@@ -2614,10 +2620,11 @@ Object.assign(PRESETS,{
   layout:"front",tire:"summer",weight:4240,dist:54,tireD:28.7,cda:7.6,wb:120.2,cg:21,launchRpm:2000,modes:['normal','sport','track'],mode:'normal'}),
  charger19hellcat:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger SRT Hellcat",hp:707,hpRpm:6000,tq:650,tqRpm:4800,redline:6200,
   ind:"roots",disp:6.2,engSound:"v8h",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
-  layout:"front",tire:"summer",weight:4575,dist:56,tireD:28.7,cda:7.8,wb:120.2,cg:21,launchRpm:2200,modes:['normal','sport','track'],mode:'normal'}),
+  layout:"front",tire:"summer",weight:4575,dist:56,tireD:28.7,cda:7.8,wb:120.2,cg:21,launchRpm:2200,modes:['normal','sport','track'],mode:'normal',gripAdj:1.06}),
  charger19pursuitv6:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger Pursuit V6 AWD (Police)",hp:292,hpRpm:6350,tq:260,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"awd",trans:"auto",
-  layout:"front",tire:"allseason",weight:4450,dist:54,tireD:28.6,cda:8.0,wb:120.2,cg:21.5,launch:'none',launchRpm:1500,vmax:140,modes:['normal'],mode:'normal'}),
+  layout:"front",tire:"allseason",weight:4450,dist:54,tireD:28.6,cda:8.0,wb:120.2,cg:21.5,launch:'none',launchRpm:1500,vmax:140,modes:['normal'],mode:'normal',
+  /* 3.6 Pentastar: ~90 % of peak torque from 2,000 rpm (Chrysler dyno sheet) */curve:[[1000,189.8],[1500,206.3],[2000,221.9],[2500,231.7],[3000,238.5],[3500,243.3],[4000,249.2],[4800,257],[5500,253.1],[6350,241.4],[6600,229.7]]}),
  charger19pursuitv8:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger Pursuit 5.7 V8 AWD (Police)",hp:370,hpRpm:5250,tq:395,tqRpm:4200,redline:5800,
   ind:"na",disp:5.7,engSound:"v8h",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"awd",trans:"auto",
   layout:"front",tire:"allseason",weight:4600,dist:55,tireD:28.6,cda:8.0,wb:120.2,cg:21.5,launch:'none',launchRpm:1500,vmax:140,modes:['normal'],mode:'normal'}),
@@ -2901,10 +2908,10 @@ Object.assign(PRESETS,{
   tqRpm:5693,hpRpm:5693,redline:20000,fd:9.00,drive:"awd",layout:"mid",tire:"allseason",
   weight:5236,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:19,disp:0,gripAdj:0.85}),
  /* Mustang Dark Horse, 10R80 10-speed automatic (the manual is not modelled). */
- mustangDarkHorse:Object.assign({},P1,{name:"2024 Mustang Dark Horse",mfr:"Ford",body:'mustang',hp:500,hpRpm:7250,tq:418,tqRpm:4900,redline:7500,
+ mustangDarkHorse:Object.assign({},P1,{name:"2024 Mustang Dark Horse",mfr:"Ford",body:'mustang',hp:530,hpRpm:7250,tq:443,tqRpm:4900,redline:7500,
   ind:"na",disp:5.0,engSound:"v8x",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.00,0.85,0.69,0.64],fd:3.73,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:3990,dist:53,tireD:26.2,cda:8.0,wb:107.1,cg:20.5,
-  launchRpm:2800,gripAdj:1.05,modes:['normal','sport','track','drag'],mode:'normal'}),
+  launchRpm:2800,gripAdj:1.05,modes:['normal','sport','track','drag'],mode:'normal',rated:[500,418]}),
  /* 2014 Mustang GT (S197, 420 hp Coyote), 6R80 6-speed automatic, 3.15 gear.
     No launch control on the automatic, so it brake-boosts. Real: 0-60 ~4.5-4.8, low 13s. */
  mustang14gt:Object.assign({},P1,{name:"2014 Mustang GT",mfr:"Ford",body:'mustang',hp:420,hpRpm:6500,tq:390,tqRpm:4250,redline:7000,
@@ -2921,7 +2928,7 @@ Object.assign(PRESETS,{
     transaxle. MotorTrend: 0-60 2.7 s, quarter 10.5 s at 134.9 mph. */
  mustangGTD:Object.assign({},P1,{name:"2025 Mustang GTD",mfr:"Ford",body:'mustang',hp:815,hpRpm:7400,tq:664,tqRpm:4800,redline:7650,
   ind:"roots",disp:5.2,engSound:"v8x",gears:[2.91,1.76,1.22,0.97,0.81,0.67,0.56,0.46],fd:5.17,drive:"rwd",trans:"dct",
-  layout:"front",tire:"summer",weight:4411,dist:51,tireD:28.2,cda:8.4,wb:107.1,cg:19,
+  layout:"front",tire:"summer",weight:4411,dist:51,tireD:28.2,cda:10.1,wb:107.1,cg:19,
   launchRpm:3000,gripAdj:1.25,modes:['normal','sport','track'],mode:'normal'}),
  /* --- C8 Corvette family and the Lucid Air Sapphire --- */
  /* Corvette E-Ray: 495 hp LT2 driving the rear through the 8-speed DCT, plus a
@@ -6863,7 +6870,7 @@ function refresh(lane){
   }
   /* a car whose maker understates its output: show the factory figure next to what it really makes */
   if(ind){const pr=Object.values(PRESETS).find(q=>q.rated&&q.name===c.name);
-    if(pr&&(pr.rated[0]!==pr.hp))ind.innerHTML+='<br>Factory rating <b>'+pr.rated[0]+' hp / '+pr.rated[1]+' lb-ft</b>. Like most of BMW\'s turbo engines it makes more than that: dyno and test-track results put it at about <b>'+pr.hp+' hp / '+pr.tq+' lb-ft</b> at the crank, which is what it races with here.';}
+    if(pr&&(pr.rated[0]!==pr.hp))ind.innerHTML+='<br>Factory rating <b>'+pr.rated[0]+' hp / '+pr.rated[1]+' lb-ft</b>. '+(/bmw/i.test(pr.mfr||pr.name)?'Like most of BMW\'s turbo engines it':'The engine')+' makes more than that: dyno and drag-strip results put it at about <b>'+pr.hp+' hp / '+pr.tq+' lb-ft</b> at the crank, which is what it races with here.';}
   const drv=document.getElementById('drvNote'+lane);
   if(drv&&!isNaN(c.hp)&&!isNaN(c.tq)){
     const w=(typeof dynoWheel==='function'&&dynoWheel(c))||{hp:c.hp*c.eff,tq:c.tq*c.eff};
@@ -16893,7 +16900,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='c9edad7c14';let dismissed=null;
+(function(){const V='57f1d22257';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -17009,7 +17016,7 @@ function catOf(v){const n=(v.name||'').toLowerCase(),yr=parseInt(v.name,10)||202
   return 'Sports cars';}
 function shortName(v){let s=(v.name||'').replace(/^\d{4}(?:\s*[-–]\s*\d{2,4})?\s+/,'');const m=v.mfr||'';if(m&&s.toLowerCase().startsWith(m.toLowerCase()+' '))s=s.slice(m.length+1);return s;}
 function yearOf(v){const m=(v.name||'').match(/^\d{4}/);return m?m[0]:'';}
-function statsOf(v){const hp=Math.max(+v.hp||0,+v.sysHp||0),bike=typeof bikeKind==='function'&&bikeKind(v.name);
+function statsOf(v){const hp=v.rated&&!v.sysHp?+v.rated[0]:Math.max(+v.hp||0,+v.sysHp||0),bike=typeof bikeKind==='function'&&bikeKind(v.name);
   const tr={manual:'Manual',auto:'Auto',dct:'DCT',amt:'AMT',ecvt:'e-CVT',cvt:'CVT'}[v.trans]||'';
   return [hp?hp+' hp':'',bike?'':(v.drive||'').toUpperCase(),tr,v.weight?Number(v.weight).toLocaleString()+' lb':''].filter(Boolean);}
 const PAINTS=['#c8202a','#1f5fbf','#e9e9ea','#1a1c20','#b9bdc3','#f2c21a','#f06a1a','#1e7a4c','#5a5f66','#7a1f2b','#2a8fd6','#ffffff'];
