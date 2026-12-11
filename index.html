@@ -1887,7 +1887,7 @@ const PRESETS={
   layout:"front",tire:"allseason",weight:3440,dist:52,tireD:26.5,cda:8.0,wb:107.1,cg:21,stall:1.9,stallRpm:2500,launch:'bb'}),
  bmw230i:Object.assign({},P0,{engSound:"i4",modes:['normal','sport'],mode:'normal',name:"2024 BMW 230i xDrive",hp:268,hpRpm:5000,tq:310,tqRpm:1550,redline:6500,redFrac:0.98,
   ind:"single",disp:2.0,gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:2.81,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:3594,dist:52,tireD:26.3,cda:6.9,wb:108,cg:20,rated:[255,295]}),
+  layout:"front",tire:"summer",weight:3594,dist:52,tireD:26.3,cda:6.9,wb:108,cg:20,rated:[255,295],awdLoss:0.015}),
  bmwM2:Object.assign({},P0,{burble:0.7,engSound:"i6",modes:['normal','sport','track'],mode:'normal',name:"2023 BMW M2 (G87)",hp:503,hpRpm:6250,tq:451,tqRpm:2650,redline:7200,redFrac:0.95,
   ind:"twin",disp:3.0,gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:3803,dist:52,tireD:26.6,cda:7.1,gripAdj:1.08,wb:108,cg:20,launchRpm:3200,rated:[453,406]}),
@@ -2046,31 +2046,31 @@ Object.assign(PRESETS,{
  m3comp:Object.assign({},P1,{burble:0.7,name:"2023 BMW M3 Competition xDrive",mfr:"BMW",hp:589,hpRpm:6250,tq:560,tqRpm:2750,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4050,dist:51,tireD:26.8,cda:7.3,wb:112.5,cg:20,
-  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479]}),
+  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479],awdLoss:0.015}),
  m4comp:Object.assign({},P1,{burble:0.7,name:"2023 BMW M4 Competition xDrive",mfr:"BMW",hp:589,hpRpm:6250,tq:560,tqRpm:2750,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:3970,dist:51,tireD:26.8,cda:7.1,wb:112.5,cg:20,
-  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479]}),
+  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479],awdLoss:0.015}),
  m5comp:Object.assign({},P1,{burble:0.45,name:"2021 BMW M5 Competition",mfr:"BMW",hp:666,hpRpm:6000,tq:597,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4345,dist:53,tireD:27.6,cda:7.9,wb:117.4,cg:20.5,
-  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553]}),
+  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553],awdLoss:0.015}),
  m8comp:Object.assign({},P1,{burble:0.5,name:"2021 BMW M8 Competition Coupe",mfr:"BMW",hp:666,hpRpm:6000,tq:597,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4295,dist:53,tireD:27.6,cda:7.7,wb:111.0,cg:19.5,
-  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553]}),
+  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553],awdLoss:0.015}),
  x3m:Object.assign({},P1,{burble:0.5,name:"2022 BMW X3 M Competition",mfr:"BMW",hp:589,hpRpm:6250,tq:560,tqRpm:2600,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4590,dist:54,tireD:28.5,cda:8.6,wb:112.8,cg:24,
-  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479]}),
+  launchRpm:3200,modes:['normal','sport','track'],mode:'normal',rated:[503,479],awdLoss:0.015}),
  x5m:Object.assign({},P1,{burble:0.4,name:"2021 BMW X5 M Competition",mfr:"BMW",hp:666,hpRpm:6000,tq:597,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:5275,dist:54,tireD:29.5,cda:9.8,wb:117.1,cg:26,
-  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553]}),
+  layout:"front",tire:"summer",weight:5440,dist:54,tireD:29.5,cda:9.8,wb:117.1,cg:26,
+  launchRpm:3000,modes:['normal','sport','track'],mode:'normal',rated:[617,553],awdLoss:0.015}),
  x7m60i:Object.assign({},P1,{burble:0.6,name:"2023 BMW X7 M60i",mfr:"BMW",hp:617,hpRpm:5500,tq:653,tqRpm:1800,redline:6500,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.31,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:5890,dist:55,tireD:30.5,cda:11.2,wb:126.4,cg:28,
-  launchRpm:2800,modes:['normal','sport'],mode:'normal',rated:[523,553]}),
+  launchRpm:2800,modes:['normal','sport'],mode:'normal',rated:[523,553],awdLoss:0.015}),
 });
 
 const PEV={gripAdj:1.0,stall:2.0,stallRpm:0,launch:'none',launchRpm:2000,shiftMode:'redline',
@@ -2657,27 +2657,27 @@ Object.assign(PRESETS,{
  m340i:Object.assign({},P1,{burble:1.0,name:"2023 BMW M340i xDrive",mfr:"BMW",hp:447,hpRpm:5800,tq:432,tqRpm:2000,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:3980,dist:52,tireD:26.6,cda:7.1,wb:112.2,cg:20.5,
-  launchRpm:2800,modes:['normal','sport'],rated:[382,369]}),
+  launchRpm:2800,modes:['normal','sport'],rated:[382,369],awdLoss:0.015}),
  m440i:Object.assign({},P1,{burble:1.0,name:"2023 BMW M440i xDrive",mfr:"BMW",hp:447,hpRpm:5800,tq:432,tqRpm:2000,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4010,dist:52,tireD:26.6,cda:7.0,wb:112.2,cg:20,
-  launchRpm:2800,modes:['normal','sport'],rated:[382,369]}),
+  launchRpm:2800,modes:['normal','sport'],rated:[382,369],awdLoss:0.015}),
  m550i:Object.assign({},P1,{burble:0.65,name:"2022 BMW M550i xDrive",mfr:"BMW",hp:565,hpRpm:5500,tq:597,tqRpm:1800,redline:6500,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4390,dist:52,tireD:27.4,cda:7.6,wb:117.1,cg:20.5,
-  launchRpm:3000,modes:['normal','sport'],rated:[523,553]}),
+  launchRpm:3000,modes:['normal','sport'],rated:[523,553],awdLoss:0.015}),
  m850i:Object.assign({},P1,{burble:0.75,name:"2022 BMW M850i xDrive",mfr:"BMW",hp:565,hpRpm:5500,tq:597,tqRpm:1800,redline:6500,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4478,dist:52,tireD:27.4,cda:7.5,wb:111.1,cg:19.5,
-  launchRpm:3000,modes:['normal','sport'],rated:[523,553]}),
+  launchRpm:3000,modes:['normal','sport'],rated:[523,553],awdLoss:0.015}),
  x3m40i:Object.assign({},P1,{burble:1.0,name:"2022 BMW X3 M40i",mfr:"BMW",hp:447,hpRpm:5800,tq:427,tqRpm:2000,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:4370,dist:54,tireD:28.0,cda:8.5,wb:112.8,cg:24,
-  launchRpm:2800,modes:['normal','sport'],rated:[382,365]}),
+  launchRpm:2800,modes:['normal','sport'],rated:[382,365],awdLoss:0.015}),
  x5m50i:Object.assign({},P1,{burble:0.6,name:"2022 BMW X5 M50i",mfr:"BMW",hp:565,hpRpm:5500,tq:597,tqRpm:1800,redline:6500,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
   layout:"front",tire:"summer",weight:5170,dist:53,tireD:29.5,cda:9.8,wb:117.1,cg:26,
-  launchRpm:2800,modes:['normal','sport'],rated:[523,553]}),
+  launchRpm:2800,modes:['normal','sport'],rated:[523,553],awdLoss:0.015}),
  /* --- Audi RS7 --- */
  rs7_2026:Object.assign({},P1,{burble:0.55,name:"2026 Audi RS7 Performance",mfr:"Audi",hp:621,hpRpm:6000,tq:627,tqRpm:2300,redline:6800,
   ind:"twin",disp:4.0,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.20,drive:"awd",trans:"auto",
@@ -3129,7 +3129,7 @@ Object.assign(PRESETS,{
   layout:"front",tire:"summer",weight:3450,dist:51,tireD:26.3,cda:6.9,wb:108,cg:20,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[255,295]}),
  bmwm240i:Object.assign({},P1,{burble:1.0,name:"2024 BMW M240i xDrive",mfr:"BMW",hp:447,hpRpm:5800,tq:432,tqRpm:1900,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:3871,dist:52,tireD:26.3,cda:7.0,wb:108,cg:20,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[382,369]}),
+  layout:"front",tire:"summer",weight:3871,dist:52,tireD:26.3,cda:7.0,wb:108,cg:20,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[382,369],awdLoss:0.015}),
  bmwM2m:Object.assign({},P1,{burble:0.7,name:"2023 BMW M2 (G87) 6-Speed Manual",mfr:"BMW",hp:503,hpRpm:6250,tq:451,tqRpm:2650,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[4.11,2.32,1.54,1.18,1.00,0.85],fd:3.46,drive:"rwd",trans:"manual",
   layout:"front",tire:"summer",weight:3867,dist:52,tireD:26.6,cda:7.1,wb:108,cg:20,launch:"lc",launchRpm:3500,modes:['normal','sport','track'],mode:"normal",rated:[453,406]}),
@@ -3150,7 +3150,7 @@ Object.assign(PRESETS,{
   layout:"front",tire:"summer",weight:3890,dist:51,tireD:26.8,cda:7.3,wb:112.5,cg:20,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[503,479]}),
  m3cs:Object.assign({},P1,{burble:0.8,name:"2024 BMW M3 CS",mfr:"BMW",hp:624,hpRpm:6250,tq:551,tqRpm:2750,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:3915,dist:51,tireD:26.8,cda:7.3,wb:112.5,cg:20,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479]}),
+  layout:"front",tire:"summer",weight:3915,dist:51,tireD:26.8,cda:7.3,wb:112.5,cg:20,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479],awdLoss:0.015}),
  bmw430i:Object.assign({},P1,{burble:0.3,name:"2023 BMW 430i",mfr:"BMW",hp:268,hpRpm:5000,tq:310,tqRpm:1550,redline:6500,
   ind:"single",disp:2.0,engSound:"i4",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:2.81,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:3659,dist:51,tireD:26.6,cda:6.9,wb:112.2,cg:20,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[255,295]}),
@@ -3162,40 +3162,40 @@ Object.assign(PRESETS,{
   layout:"front",tire:"summer",weight:3880,dist:51,tireD:26.8,cda:7.1,wb:112.5,cg:20,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[503,479]}),
  m4csl:Object.assign({},P1,{burble:0.9,name:"2023 BMW M4 CSL",mfr:"BMW",hp:624,hpRpm:6250,tq:551,tqRpm:2750,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"rwd",trans:"auto",
-  layout:"front",tire:"summer",weight:3640,dist:51,tireD:26.8,cda:7.0,wb:112.5,cg:19.5,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479]}),
+  layout:"front",tire:"track",weight:3640,dist:51,tireD:26.8,cda:7.0,wb:112.5,cg:19.5,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479],gripAdj:0.8}),
  m4cs:Object.assign({},P1,{burble:0.8,name:"2025 BMW M4 CS",mfr:"BMW",hp:624,hpRpm:6250,tq:551,tqRpm:2750,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:3850,dist:51,tireD:26.8,cda:7.1,wb:112.5,cg:19.5,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479]}),
+  layout:"front",tire:"summer",weight:3850,dist:51,tireD:26.8,cda:7.1,wb:112.5,cg:19.5,launch:"lc",launchRpm:3200,modes:['normal','sport','track'],mode:"normal",rated:[543,479],awdLoss:0.015}),
  bmw540i:Object.assign({},P1,{burble:0.6,name:"2021 BMW 540i xDrive",mfr:"BMW",hp:392,hpRpm:5500,tq:388,tqRpm:1650,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:2.81,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4095,dist:52,tireD:26.9,cda:7.4,wb:117.1,cg:20.5,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[335,332]}),
+  layout:"front",tire:"summer",weight:4095,dist:52,tireD:26.9,cda:7.4,wb:117.1,cg:20.5,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[335,332],awdLoss:0.015}),
  m5base:Object.assign({},P1,{burble:0.45,name:"2021 BMW M5",mfr:"BMW",hp:648,hpRpm:6000,tq:597,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4370,dist:53,tireD:27.6,cda:7.9,wb:117.4,cg:20.5,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[600,553]}),
+  layout:"front",tire:"summer",weight:4370,dist:53,tireD:27.6,cda:7.9,wb:117.4,cg:20.5,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[600,553],awdLoss:0.015}),
  m5cs:Object.assign({},P1,{burble:0.6,name:"2022 BMW M5 CS",mfr:"BMW",hp:680,hpRpm:6000,tq:600,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4110,dist:53,tireD:27.6,cda:7.8,wb:117.4,cg:20.3,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[627,553]}),
+  layout:"front",tire:"summer",weight:4110,dist:53,tireD:27.6,cda:7.8,wb:117.4,cg:20.3,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[627,553],awdLoss:0.015}),
  bmw840i:Object.assign({},P1,{burble:0.7,name:"2022 BMW 840i",mfr:"BMW",hp:392,hpRpm:5000,tq:431,tqRpm:1600,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:2.81,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:3915,dist:51,tireD:27.4,cda:7.4,wb:111.1,cg:19.5,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[335,368]}),
  bmw840ix:Object.assign({},P1,{burble:0.7,name:"2022 BMW 840i xDrive",mfr:"BMW",hp:392,hpRpm:5000,tq:431,tqRpm:1600,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:2.81,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4090,dist:52,tireD:27.4,cda:7.4,wb:111.1,cg:19.5,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[335,368]}),
- x3_30i:Object.assign({},P1,{burble:0.2,name:"2022 BMW X3 xDrive30i",mfr:"BMW",hp:258,hpRpm:5200,tq:268,tqRpm:1450,redline:6500,
+  layout:"front",tire:"summer",weight:4090,dist:52,tireD:27.4,cda:7.4,wb:111.1,cg:19.5,launch:"lc",launchRpm:2800,modes:['normal','sport'],mode:"normal",rated:[335,368],awdLoss:0.015}),
+ x3_30i:Object.assign({},P1,{burble:0.2,name:"2022 BMW X3 xDrive30i",mfr:"BMW",hp:280,hpRpm:5200,tq:295,tqRpm:1450,redline:6500,
   ind:"single",disp:2.0,engSound:"i4",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.08,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4175,dist:52,tireD:28.0,cda:8.4,wb:112.8,cg:24,launch:"lc",launchRpm:2400,modes:['normal','sport'],mode:"normal",rated:[248,258]}),
+  layout:"front",tire:"summer",weight:4175,dist:52,tireD:28.0,cda:8.4,wb:112.8,cg:24,launch:"lc",launchRpm:2400,modes:['normal','sport'],mode:"normal",rated:[248,258],awdLoss:0.015}),
  x3mbase:Object.assign({},P1,{burble:0.5,name:"2022 BMW X3 M",mfr:"BMW",hp:520,hpRpm:6250,tq:486,tqRpm:2600,redline:7200,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.00,3.20,2.14,1.72,1.31,1.00,0.82,0.64],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4560,dist:54,tireD:28.5,cda:8.6,wb:112.8,cg:24,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[473,442]}),
+  layout:"front",tire:"summer",weight:4560,dist:54,tireD:28.5,cda:8.6,wb:112.8,cg:24,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[473,442],awdLoss:0.015}),
  x5_40i:Object.assign({},P1,{burble:0.4,name:"2022 BMW X5 xDrive40i",mfr:"BMW",hp:392,hpRpm:5500,tq:387,tqRpm:1500,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:4900,dist:53,tireD:29.5,cda:9.6,wb:117.1,cg:26,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[335,331]}),
+  layout:"front",tire:"summer",weight:4900,dist:53,tireD:29.5,cda:9.6,wb:117.1,cg:26,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[335,331],awdLoss:0.015}),
  x5mbase:Object.assign({},P1,{burble:0.4,name:"2021 BMW X5 M",mfr:"BMW",hp:648,hpRpm:6000,tq:597,tqRpm:1800,redline:7200,
   ind:"twin",disp:4.4,engSound:"v8x",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:5260,dist:54,tireD:29.5,cda:9.8,wb:117.1,cg:26,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[600,553]}),
+  layout:"front",tire:"summer",weight:5430,dist:54,tireD:29.5,cda:9.8,wb:117.1,cg:26,launch:"lc",launchRpm:3000,modes:['normal','sport','track'],mode:"normal",rated:[600,553],awdLoss:0.015}),
  x7_40i:Object.assign({},P1,{burble:0.4,name:"2023 BMW X7 xDrive40i",mfr:"BMW",hp:435,hpRpm:5200,tq:462,tqRpm:1850,redline:6500,
   ind:"single",disp:3.0,engSound:"i6",gears:[4.71,3.14,2.11,1.67,1.29,1.00,0.84,0.67],fd:3.15,drive:"awd",trans:"auto",
-  layout:"front",tire:"summer",weight:5480,dist:55,tireD:30.5,cda:11.0,wb:126.4,cg:28,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[375,398]}),
+  layout:"front",tire:"summer",weight:5480,dist:55,tireD:30.5,cda:11.0,wb:126.4,cg:28,launch:"lc",launchRpm:2600,modes:['normal','sport'],mode:"normal",rated:[375,398],awdLoss:0.015}),
 });
 // Tag manufacturer on existing presets for search/grouping
 const MFR_MAP={mustang25eco:"Ford",mustang18eco:"Ford",mustang25gt:"Ford",mustang09v6:"Ford",
@@ -3482,7 +3482,7 @@ function readCarRaw(lane){
     shiftMode:s('shiftMode'),shiftRpm:n('shiftRpm')||0,mode:s('mode'),
     drive:s('drive'),trans:s('trans'),layout:s('layout'),tire:s('tire'),engSound:s('engSound'),body:carBody(lane),
     modes:carModes(lane),cluster:carCluster(lane),
-    sysHp:(EXTRAOF[lane]||{}).sysHp||0,sysTq:(EXTRAOF[lane]||{}).sysTq||0,vmax:(EXTRAOF[lane]||{}).vmax||0,
+    sysHp:(EXTRAOF[lane]||{}).sysHp||0,sysTq:(EXTRAOF[lane]||{}).sysTq||0,vmax:(EXTRAOF[lane]||{}).vmax||0,awdLoss:(EXTRAOF[lane]||{}).awdLoss||0,
     burble:(EXTRAOF[lane]||{}).burble||0,bike:(EXTRAOF[lane]||{}).bike||0,bikeLC:(EXTRAOF[lane]||{}).bikeLC||0,qs:(EXTRAOF[lane]||{}).qs||0,wc:(EXTRAOF[lane]||{}).wc||0,
     ...((EXTRAOF[lane]||{}).bike&&(EXTRAOF[lane]||{}).ie?{ie:EXTRAOF[lane].ie}:{}),
     ...buildExtras(lane,n('hp'),n('tq')),
@@ -6934,7 +6934,7 @@ function setLane(lane,d){
   MODESOF[lane]=d.modes||['normal'];
   CLUSTEROF[lane]=d.cluster||'auto';
   BURNOUTOF[lane]=!!d.burnout;
-  EXTRAOF[lane]={sysHp:d.sysHp||0,sysTq:d.sysTq||0,vmax:d.vmax||0,burble:d.burble||0,bike:d.bike||0,bikeLC:d.bikeLC||0,qs:d.qs||0,wc:d.wc||0};
+  EXTRAOF[lane]={sysHp:d.sysHp||0,sysTq:d.sysTq||0,vmax:d.vmax||0,burble:d.burble||0,bike:d.bike||0,bikeLC:d.bikeLC||0,qs:d.qs||0,wc:d.wc||0,awdLoss:d.awdLoss||0};
   setLaunchOpts(lane,d);
   BUILD_KEYS.forEach(k=>{if(d[k]!=null)EXTRAOF[lane][k]=JSON.parse(JSON.stringify(d[k]));});
   const ms=d.modes||['normal'];
@@ -15052,7 +15052,9 @@ function dynoTestGear(c,Mtot){
    typical sheets read ~10% under crank for a manual, ~12-15% for an automatic, 18-20% for AWD */
 function dynoEff(c){if((IND[c.ind]||{}).electric)return c.drive==='awd'?0.89:0.93;
   let e=({manual:0.925,dct:0.915,amt:0.91,auto:0.905,cvt:0.88,ecvt:0.88})[c.trans]||0.905;
-  if(c.drive==='fwd')e+=0.005;if(c.drive==='awd')e-=0.04;return e;}
+  if(c.drive==='fwd')e+=0.005;if(c.drive==='awd')e-=(c.awdLoss>0?c.awdLoss:0.04);return e;}
+/* awdLoss: what the front driveline costs over rear drive. 4 % suits a full-time system; a rear-biased
+   clutch-pack setup that only feeds the front axle what it needs (BMW xDrive) loses closer to 1.5 %. */
 function dynoSim(c){
   const I=IND[c.ind]||IND.na,bi=boostInfo(c),MD=MODES[c.mode]||MODES.normal,isEV=!!I.electric;
   const r=(c.tireD*0.0254)/2,m=c.weight/LB_PER_KG,eff=dynoEff(c);
@@ -16506,7 +16508,7 @@ function mpLegal(c,cls){
 /* ---- compact car encoding (fits several cars in one 4 KB presence) ---- */
 const MP_KEYS=['name','hp','hpRpm','tq','tqRpm','redline','disp','ind','shift','fd','weight','tireD','dist','cda','cla','aeroBal','eff','wb','cg',
  'gripAdj','stall','hpPerL','redFrac','stallRpm','hybHp','hybTq','launch','launchRpm','shiftMode','shiftRpm','mode','drive',
- 'trans','layout','tire','engSound','body','modes','cluster','sysHp','sysTq','vmax','burble','burnout','gears','curve','naCurve','psiCurve','tau','bPsi','bNaFrac','gearBoost','gearTq','ie'];
+ 'trans','layout','tire','engSound','body','modes','cluster','sysHp','sysTq','vmax','burble','burnout','gears','curve','naCurve','psiCurve','tau','bPsi','bNaFrac','gearBoost','gearTq','ie','awdLoss'];
 function mpEnc(c){if(c&&c.empty)return['-'];return MP_KEYS.map(k=>{let v=c[k];if(typeof v==='number'&&!isFinite(v))v=null;
   if(k==='name')v=String(v||'').slice(0,48);return v===undefined?null:v;});}
 function mpDec(a){if(!Array.isArray(a)||a[0]==='-')return null;const c={};MP_KEYS.forEach((k,i)=>{c[k]=a[i];});
@@ -16900,7 +16902,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='57f1d22257';let dismissed=null;
+(function(){const V='7f0fdd9796';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
