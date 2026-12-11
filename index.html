@@ -3248,7 +3248,7 @@ function buildForm(lane,color,idx){
   '<input type="number" id="launchRpm'+L+'" min="900" max="9000" step="50"></div>'+
   '</div><div class="readback" id="lcNote'+L+'"></div></fieldset>'+
   '<fieldset><legend>CHASSIS &amp; TYRES</legend><div class="grid">'+
-  '<div><label for="weight'+L+'">Weight (lb, with a 180 lb driver)</label><input type="number" id="weight'+L+'" min="200" max="12000" step="1"></div>'+
+  '<div><label for="weight'+L+'">Curb weight (lb, no driver)</label><input type="number" id="weight'+L+'" min="100" max="12000" step="1"></div>'+
   '<div><label for="driver'+L+'">Driver / rider weight (lb)</label><input type="number" id="driver'+L+'" min="0" step="any" value="180"></div>'+
   '<div><label for="tireD'+L+'">Tyre diameter (in)</label><input type="number" id="tireD'+L+'" min="15" max="45" step="0.1"></div>'+
   '<div class="full"><label for="tire'+L+'">Tyre compound</label><select id="tire'+L+'">'+opts(TIRES)+'</select>'+
@@ -3422,6 +3422,9 @@ function dynoWheel(c){
   if(v){if(WHP_CACHE.size>400)WHP_CACHE.clear();WHP_CACHE.set(key,v);}
   return v;}
 function readCar(lane){return applyDriver(bikeTune(applyDynoEff(readCarRaw(lane))),lane);}
+/* Every preset's weight includes a 180 lb driver or rider. The weight box shows the car alone (curb weight) and
+   the driver box holds the person, so the box minus/plus DRIVER_STD converts between the two. */
+const DRIVER_STD=180;
 /* Every preset's weight includes a 180 lb driver or rider. A different person changes the total; on a bike the
    rider is a third of the load, so he also changes the frontal area (a bigger rider fills more air) and lifts
    the centre of gravity a little, which brings the wheelie limit in. */
@@ -3474,7 +3477,7 @@ function readCarRaw(lane){
   return{name:document.getElementById('name'+lane+'f').value||('Lane '+lane),
     hp:n('hp'),hpRpm:n('hpRpm'),tq:n('tq'),tqRpm:n('tqRpm'),redline:n('redline'),
     disp:n('disp')||2.0,ind:s('ind'),shift:n('shift'),fd:n('fd'),
-    weight:n('weight'),tireD:n('tireD'),dist:n('dist'),cda:n('cda'),cla:n('cla'),aeroBal:n('aeroBal'),eff:n('eff'),
+    weight:n('weight')+DRIVER_STD,tireD:n('tireD'),dist:n('dist'),cda:n('cda'),cla:n('cla'),aeroBal:n('aeroBal'),eff:n('eff'),
     wb:n('wb')||110,cg:n('cg')||20,gripAdj:n('gripAdj')||1,stall:n('stall')||2,
     hpPerL:n('hpPerL')||0,redFrac:n('redFrac')||0,stallRpm:n('stallRpm')||0,
     hybHp:n('hybHp')||0,hybTq:n('hybTq')||0,
@@ -6928,7 +6931,7 @@ function setLane(lane,d){
   EMPTY[lane]=false;if(typeof emptyUI==='function')setTimeout(emptyUI,0);
   document.getElementById('name'+lane+'f').value=d.name;
   ['hp','hpRpm','tq','tqRpm','redline','disp','fd','weight','tireD','gripAdj','dist','cda','wb','cg','launchRpm']
-    .forEach(k=>{const el=document.getElementById(k+lane);if(el)el.value=d[k];});
+    .forEach(k=>{const el=document.getElementById(k+lane);if(el)el.value=k==='weight'?Math.round(d[k]-DRIVER_STD):d[k];});
   {const ad=aeroDefault(d);const a1=document.getElementById('cla'+lane),a2=document.getElementById('aeroBal'+lane);if(a1)a1.value=ad.cla;if(a2)a2.value=ad.bal;}
   BODYOF[lane]=d.body||'sedan';
   MODESOF[lane]=d.modes||['normal'];
@@ -16902,7 +16905,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='de5f0933ac';let dismissed=null;
+(function(){const V='34167a5244';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
