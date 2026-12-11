@@ -1936,9 +1936,9 @@ Object.assign(PRESETS,{
  huracanEvo:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2020 Lamborghini Huracán EVO",mfr:"Lamborghini",hp:630,hpRpm:8000,tq:443,tqRpm:6500,redline:8500,
   ind:"na",disp:5.2,engSound:"v10",gears:[3.91,2.29,1.59,1.19,0.97,0.82,0.71],fd:3.7,drive:"awd",trans:"dct",
   layout:"mid",tire:"summer",weight:3500,dist:42,tireD:26.9,cda:7.6,wb:103.1,cg:18,launchRpm:6500}),
- aventadorSVJ:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2019 Lamborghini Aventador SVJ",mfr:"Lamborghini",hp:759,hpRpm:8500,tq:531,tqRpm:6750,redline:8700,
+ aventadorSVJ:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2019 Lamborghini Aventador SVJ",mfr:"Lamborghini",hp:780,hpRpm:8500,tq:545,tqRpm:6750,redline:8700,
   ind:"na",disp:6.5,engSound:"v12",gears:[3.41,2.61,1.88,1.43,1.10,0.87,0.71],fd:3.7,drive:"awd",trans:"amt",
-  layout:"mid",tire:"summer",weight:3800,dist:43,tireD:27.9,cda:8.0,wb:106.3,cg:18,shift:0.16,launchRpm:6500,gripAdj:1.05}),
+  layout:"mid",tire:"summer",weight:3800,dist:43,tireD:27.9,cda:8.4,wb:106.3,cg:18,shift:0.16,launchRpm:6500,gripAdj:1.05,awdLoss:0.005,rated:[759,531]}),
  mclaren720s:Object.assign({},P1,{modes:['normal','sport','track'],mode:'normal',name:"2018 McLaren 720S",mfr:"McLaren",hp:710,hpRpm:7500,tq:568,tqRpm:5500,redline:8200,
   ind:"twin",disp:4.0,engSound:"v8f",gears:[3.53,2.24,1.68,1.32,1.09,0.92,0.79],fd:3.42,drive:"rwd",trans:"dct",
   layout:"mid",tire:"summer",weight:3350,dist:42,tireD:27.1,cda:7.3,wb:105.1,cg:17,launchRpm:4500,gripAdj:1.1}),
@@ -3023,9 +3023,9 @@ Object.assign(PRESETS,{
     2.7-3.0 s, quarter 10.4-11.0 s at 132-136 mph. The V12 traps faster than its
     rating suggests, so power is set a little above the badge (691 -> 720 hp, and
     740 -> 770 hp for the S); shifts use the ISR's quicker Corsa-mode timing. */
- aventador700:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2012 Lamborghini Aventador LP 700-4",mfr:"Lamborghini",hp:691,hpRpm:8250,tq:509,tqRpm:5500,redline:8500,
+ aventador700:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2012 Lamborghini Aventador LP 700-4",mfr:"Lamborghini",hp:720,hpRpm:8250,tq:530,tqRpm:5500,redline:8500,
   ind:"na",disp:6.5,engSound:"v12",gears:[3.41,2.61,1.88,1.43,1.10,0.87,0.71],fd:3.7,drive:"awd",trans:"amt",
-  layout:"mid",tire:"summer",weight:3880,dist:43,tireD:27.9,cda:7.6,wb:106.3,cg:18,shift:0.10,launchRpm:6000,gripAdj:1.0,vmax:217}),
+  layout:"mid",tire:"summer",weight:3880,dist:43,tireD:27.9,cda:7.0,wb:106.3,cg:18,shift:0.10,launchRpm:6000,gripAdj:1.0,awdLoss:0.005,rated:[691,509]}),
  /* Lamborghini Revuelto (LB744, 2024-): 6.5 L L545 V12, 814 hp @ 9,250 / 535 lb-ft @ 6,750, 9,500 rpm,
     plus three motors (two on the front axle, one on the transverse 8-speed DCT); system 1,001 hp, 3.8 kWh pack.
     Real runs: DragTimes, stock car on street tyres, 9.44 s @ 146 mph; 0-60 ~2.2 s. Curb ~4,250 lb.
@@ -3042,9 +3042,9 @@ Object.assign(PRESETS,{
   layout:"mid",tire:"track",weight:4230,dist:44,tireD:29.15,cda:9.4,wb:109.4,cg:17.3,shift:0.04,launch:'lc',launchRpm:4500,gripAdj:1.2}),
  /* Aventador S: 740 hp, rear-wheel steering, same ISR gearbox. Lamborghini: 0-62 2.9 s;
     magazine runs ~2.7 s and ~10.5 s at ~136 mph. */
- aventadorS:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2018 Lamborghini Aventador S",mfr:"Lamborghini",hp:730,hpRpm:8400,tq:509,tqRpm:5500,redline:8700,
+ aventadorS:Object.assign({},P1,{modes:['normal','sport','corsa'],mode:'normal',name:"2018 Lamborghini Aventador S",mfr:"Lamborghini",hp:765,hpRpm:8400,tq:530,tqRpm:5500,redline:8700,
   ind:"na",disp:6.5,engSound:"v12",gears:[3.41,2.61,1.88,1.43,1.10,0.87,0.71],fd:3.7,drive:"awd",trans:"amt",
-  layout:"mid",tire:"summer",weight:3900,dist:43,tireD:27.9,cda:7.6,wb:106.3,cg:18,shift:0.10,launchRpm:6300,gripAdj:1.0,vmax:217}),
+  layout:"mid",tire:"summer",weight:3900,dist:43,tireD:27.9,cda:7.1,wb:106.3,cg:18,shift:0.10,launchRpm:6300,gripAdj:1.0,awdLoss:0.005,rated:[730,509]}),
 });
 Object.assign(PRESETS,{
  g37c15journey:Object.assign({},P1,{name:"2015 Infiniti G37 Coupe Journey",mfr:"Infiniti",hp:330,hpRpm:7000,tq:270,tqRpm:5200,redline:7500,
@@ -16902,7 +16902,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7f0fdd9796';let dismissed=null;
+(function(){const V='939943ad95';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
