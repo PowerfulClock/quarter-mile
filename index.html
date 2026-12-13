@@ -14060,15 +14060,22 @@ function initStage(){
   cam.aspect=W/H;cam.updateProjectionMatrix();
   ready=true;
 }
+/* A car taken off the stage has to give its meshes back to the GPU: removing it from the scene alone leaves
+   every geometry, material and texture uploaded, and on a phone a few car changes use up the graphics
+   memory until the browser kills the page. Anything shared and still in use simply uploads again. */
+function disposeTree(o){if(!o)return;o.traverse(n=>{
+  if(n.geometry&&n.geometry.dispose)n.geometry.dispose();
+  const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];
+  ms.forEach(m=>{if(!m||!m.dispose)return;for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture&&!v._keep)v.dispose();}m.dispose();});});}
 function ensureCars(st){
   const want=Object.keys(st).filter(k=>k!=='total'&&!laneEmpty(k));
-  Object.keys(carObj).forEach(l=>{if(want.indexOf(l)<0&&carObj[l]){scene.remove(carObj[l].grp);delete carObj[l];}});
+  Object.keys(carObj).forEach(l=>{if(want.indexOf(l)<0&&carObj[l]){scene.remove(carObj[l].grp);disposeTree(carObj[l].grp);delete carObj[l];}});
   want.forEach((l,i)=>{
     // trim-specific bodies (e.g. Challenger hoods) key off the car's name too
     const nmEl=document.getElementById('name'+l+'f'),nm=nmEl?nmEl.value:'';
     const key=(st[l].body||'sedan')+'|'+st[l].color+'|'+nm;
     if(carObj[l]&&carObj[l].key===key)return;
-    if(carObj[l])scene.remove(carObj[l].grp);
+    if(carObj[l]){scene.remove(carObj[l].grp);disposeTree(carObj[l].grp);}
     const c=buildCar(st[l].body||'sedan',st[l].color,nm);
     c.key=key;scene.add(c.grp);carObj[l]=c;
   });
@@ -15253,7 +15260,7 @@ function dynoPlaceCar(){
   const c=readCar('A'),key=body+'|'+nm+'|'+c.drive;
   if(DYNO.car&&DYNO.carKey===key)return;
   const P=DYNO.parts,sc=DYNO.scene;
-  if(DYNO.car)sc.remove(DYNO.car.grp);(P.extra||[]).forEach(o=>sc.remove(o));P.extra=[];
+  if(DYNO.car){sc.remove(DYNO.car.grp);disposeTree(DYNO.car.grp);}(P.extra||[]).forEach(o=>sc.remove(o));P.extra=[];
   const car=buildCar(body,LANE_COLORS.A,nm);sc.add(car.grp);DYNO.car=car;DYNO.carKey=key;
   if(car.taillight)car.taillight.intensity=0.08;if(car.headlight)car.headlight.visible=false;
   car.grp.traverse(o=>{if(o.isMesh)o.castShadow=true;});
@@ -15300,7 +15307,7 @@ function dynoView(t){
 function dynoRender(t){
   if(!rend){initStage();if(!rend)return;}
   if(!DYNO.scene)dynoBuildScene();
-  if(!laneEmpty('A'))dynoPlaceCar();else if(DYNO.car){DYNO.scene.remove(DYNO.car.grp);DYNO.car=null;DYNO.carKey='';}
+  if(!laneEmpty('A'))dynoPlaceCar();else if(DYNO.car){DYNO.scene.remove(DYNO.car.grp);disposeTree(DYNO.car.grp);DYNO.car=null;DYNO.carKey='';}
   dynoView(t||0);fitStage(DYNO.cam);rend.render(DYNO.scene,DYNO.cam);
 }
 /* ---- the live dyno sheet ---- */
@@ -16971,7 +16978,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='a43dcfab01';let dismissed=null;
+(function(){const V='b134d6d331';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -17122,7 +17129,7 @@ function renderThumb(job){
   const dist=rad/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*1.02;
   cam.position.copy(c).addScaledVector(d,dist);cam.lookAt(c.x,c.y-s.y*0.08,c.z);
   r.render(sc,cam);sc.remove(car.grp);
-  const url=r.domElement.toDataURL('image/webp',0.86);
+  const url=r.domElement.toDataURL('image/webp',0.86);disposeTree(car.grp);
   if(++TR.n>=22){try{r.forceContextLoss();r.dispose();}catch(e){}TR=null;}
   return url;}
 function pump(){if(tBusy)return;const job=TQ.shift();if(!job)return;tBusy=true;
