@@ -916,7 +916,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
   <p><b>Two 0-60 figures</b> are reported. The first is a true standing start; the second applies the one-foot rollout that drag strips and virtually every published road test use, because the timer only starts once the car has already moved a foot. That is worth roughly three tenths, so it matters which one you are comparing against — most phone timers and magazine figures are rollout numbers.</p>
   <p><b>The 3D view</b> extrudes each car's side profile into a solid body, so the silhouettes stay true to the real dimensions — the Challenger is still the longest with a flat roof, the Camaro still the lowest. Wheels spin at road speed, the body pitches on its springs, brake lights fire under deceleration and the driven wheels lay skid marks when they break traction.</p>
   <p><b>The camera</b> has three modes. Chase rides just behind and above the car you pick, Trackside watches from the side of the strip as they come past, and Wide pulls right back to take in the whole run. If you are following the leader and it crosses first, the camera holds at the stripe for the trailing car.</p>
-  <p><b>Sound</b> is synthesised, not sampled. Firing frequency is rpm divided by sixty, times half the cylinder count, and each engine gets its own harmonic recipe: a cross-plane V8 carries a strong half-order component, which is exactly where its lopsided burble comes from, while a flat-plane V8 drops that and gains upper harmonics, so it howls instead. Superchargers get their own whine on top, locked to crank speed rather than to boost, because a blower is belt-driven: a roots pack sings a four-lobe rotor tone through a 2.4:1 pulley, and a centrifugal spins its impeller far faster for a much higher note that climbs with revs. Shifts cut the throttle and fire a short overrun crackle, boosted cars get a blow-off on the cut, and losing traction opens a resonant screech.</p>
+  <p><b>Sound</b> is synthesised, not sampled. Firing frequency is rpm divided by sixty, times half the cylinder count, and each engine gets its own harmonic recipe: a cross-plane V8 carries a strong half-order component, which is exactly where its lopsided burble comes from, while a flat-plane V8 drops that and gains upper harmonics, so it howls instead. Superchargers get their own whine on top, locked to crank speed rather than to boost, because a blower is belt-driven: a roots pack sings a four-lobe rotor tone through a 2.4:1 pulley, and a centrifugal spins its impeller far faster for a much higher note that climbs with revs. Every gear change is played out over its real length, shaped by the gearbox: with a manual the throttle shuts, the revs fall away quickly and then ease off while you hear that engine's own off-throttle note, and the power comes back in as the clutch bites; a torque-converter automatic only sags and slurs the revs down; a dual-clutch cuts the ignition for a few hundredths with a deep blat in the exhaust and drops the revs almost at once; a single-clutch box like Lamborghini's cuts harder and cracks. Turbo cars get a blow-off on the cut, and losing traction opens a resonant screech.</p>
   <p><b>Rolling starts</b> begin at the chosen speed in whichever gear makes the most wheel torque there, which is how a roll race actually works.</p>
 </footer>
 </div>
@@ -1533,16 +1533,20 @@ class SampleEngine{
       Ly.act.delete(s);const src=v.src;setTimeout(()=>{try{src.stop();}catch(e){}},250);}});
   }
   update(rpm,load,shifting){
-    const r=Math.max(500,rpm),hasOff=!!this.L.off;
-    for(const k in this.L)this.L[k].tcShift=(shifting||this.wasShift)?0.07:0.035;this.wasShift=shifting;
-    const on=shifting?0.22:(hasOff?0.30+0.70*load:0.55+0.45*load);
-    if(this.lp)this.lp.frequency.setTargetAtTime((2200+load*8000)*this.tone,this.ctx.currentTime,0.05);
+    // shifting = how far the throttle / ignition is cut right now (0..1). The cut lands at once
+    // and the power comes back in over a few hundredths, the way a real gear change does.
+    const r=Math.max(500,rpm),hasOff=!!this.L.off,c=Math.max(0,Math.min(1,+shifting||0)),lc=this.lastCut||0;this.lastCut=c;
+    const tc=c>lc+0.02?0.012:(c<lc-0.02?0.05:0.035);
+    for(const k in this.L)this.L[k].tcShift=tc;
+    const onBase=hasOff?0.30+0.70*load:0.55+0.45*load,on=onBase+((hasOff?0.08:0.26)-onBase)*c;
+    const offBase=Math.max(0,0.85*(1-load*1.4)),ld=load*(1-0.75*c);
+    if(this.lp)this.lp.frequency.setTargetAtTime((2200+ld*8000)*this.tone,this.ctx.currentTime,tc);
     this.layer('on',r,on);
-    if(hasOff)this.layer('off',r,shifting?0.55:Math.max(0,0.85*(1-load*1.4)));
-    this.layer('eng',r,0.38*(0.45+0.55*load));
-    if(this.L.intake)this.layer('intake',r,(shifting?0.08:0.32)*(0.2+0.8*load));
+    if(hasOff)this.layer('off',r,offBase+(0.62-offBase)*c);   // the engine's own overrun note carries the lift
+    this.layer('eng',r,0.38*(0.45+0.55*ld));
+    if(this.L.intake)this.layer('intake',r,(0.32-0.24*c)*(0.2+0.8*load));
     // supercharger recordings: rotor whine rides crank speed and climbs with boost
-    if(this.L.sc)this.layer('sc',r,(shifting?0.25:0.85)*(0.25+0.75*load)*Math.min(1,0.35+r/5000));
+    if(this.L.sc)this.layer('sc',r,(0.85-0.6*c)*(0.25+0.75*load)*Math.min(1,0.35+r/5000));
   }
   stop(){const t=this.ctx.currentTime;this.out.gain.setTargetAtTime(0,t,0.1);
     setTimeout(()=>{for(const k in this.L)this.L[k].act.forEach(v=>{try{v.src.stop();}catch(e){}});},500);}
@@ -1593,12 +1597,14 @@ class GrainEngine{
   update(rpm,load,shifting){
     const t=this.ctx.currentTime,low=this.g[0].rpm;this.rpm=Math.max(500,rpm);
     const wi=Math.max(0,Math.min(1,(low-this.rpm)/(low*0.45)));   // idle loop below the sweep
-    const lv=shifting?0.4:(0.45+0.55*load);
-    this.gg.gain.setTargetAtTime(lv*Math.cos(wi*Math.PI/2),t,0.03);
-    this.ig.gain.setTargetAtTime(lv*Math.sin(wi*Math.PI/2),t,0.03);
+    const c=Math.max(0,Math.min(1,+shifting||0)),lc=this.lastCut||0;this.lastCut=c;
+    const tc=c>lc+0.02?0.012:(c<lc-0.02?0.05:0.03);
+    const lv=(0.45+0.55*load)*(1-c)+0.3*c;
+    this.gg.gain.setTargetAtTime(lv*Math.cos(wi*Math.PI/2),t,tc);
+    this.ig.gain.setTargetAtTime(lv*Math.sin(wi*Math.PI/2),t,tc);
     this.isrc.playbackRate.setTargetAtTime(Math.max(0.5,Math.min(3.2,this.rpm/this.idle.rpm)),t,0.02);
     // off throttle the exhaust note goes duller
-    this.lp.frequency.setTargetAtTime(shifting?2600:2200+load*9800,t,0.05);
+    this.lp.frequency.setTargetAtTime(2200+load*(1-0.8*c)*9800,t,tc);
   }
   stop(){clearInterval(this.timer);const t=this.ctx.currentTime;this.out.gain.setTargetAtTime(0,t,0.1);
     setTimeout(()=>{try{this.isrc.stop();}catch(e){}},500);}
@@ -1731,11 +1737,12 @@ class EngineVoice{
     const cut=Math.min(9000,(420+f*10)*cfg.bright*(0.55+0.45*load)*(0.55+0.45*vOpen));
     this.lp.frequency.setTargetAtTime(cut,t,0.04);
     this.body.frequency.setTargetAtTime(Math.min(400,f*2.1),t,0.05);
-    const lvl=(shifting?0.12:(0.30+0.70*load))*(this.hasValve?(0.42+0.58*vOpen):1);
+    const sc_=Math.max(0,Math.min(1,+shifting||0)),lcut=this.lastCut||0;this.lastCut=sc_;
+    const lvl=((0.30+0.70*load)*(1-sc_)+0.12*sc_)*(this.hasValve?(0.42+0.58*vOpen):1);
     // a recorded engine replaces the synthesized combustion tone
     const syn=this.smp?0:1;
     if(this.smp)this.smp.update(rpm,load,shifting);
-    const tcS=(shifting||this.wasShift)?0.07:0.03;this.wasShift=shifting;
+    const tcS=sc_>lcut+0.02?0.012:(sc_<lcut-0.02?0.05:0.03);
     this.oscG.gain.setTargetAtTime(0.55*lvl*syn,t,tcS);
     this.osc2G.gain.setTargetAtTime(0.30*lvl*syn,t,tcS);
     this.subG.gain.setTargetAtTime(cfg.half*0.6*lvl*syn*(this.hasValve?(0.5+0.5*vOpen):1),t,tcS);
@@ -1743,7 +1750,7 @@ class EngineVoice{
     this.nG.gain.setTargetAtTime(0.035*lvl*syn*(0.4+load*0.8)*(1+cfg.rough),t,0.05);
     if(this.boosted&&!this.blown){
       this.whine.frequency.setTargetAtTime(2600+boost*4200+f*3,t,0.05);
-      this.wG.gain.setTargetAtTime(shifting?0.004:0.016*boost*load,t,0.06);
+      this.wG.gain.setTargetAtTime(0.016*boost*load*(1-sc_)+0.004*sc_,t,0.06);
     }
     if(this.blown){
       // roots: 4 lobes x ~2.4 pulley ratio -> rotor passing tone rides engine speed
@@ -1758,7 +1765,7 @@ class EngineVoice{
       const lvl=this.roots?(0.020+0.052*load)*(0.35+0.65*rev)
                           :(0.008+0.040*load)*rev*rev;
       const scm=this.smp?0.2:1;   // the recordings already carry most of the blower whine
-      this.scG.gain.setTargetAtTime((shifting?lvl*0.25:lvl)*scm,t,0.05);
+      this.scG.gain.setTargetAtTime(lvl*(1-0.75*sc_)*scm,t,0.05);
     }
     this.sG.gain.setTargetAtTime(slipAmt>0?0.42*slipAmt:0,t,0.04);
     if(slipAmt>0){
@@ -1827,13 +1834,33 @@ class EngineVoice{
     s.connect(f);f.connect(f2);f2.connect(g);g.connect(this.panner||audioOut(ctx));
     s.start(t);s.stop(t+0.2);
   }
-  bov(){
-    if(this.dead||this.electric||!this.boosted)return;
+  /* The ignition cut of a dual-clutch or single-clutch automated gearbox: for a few hundredths the
+     spark is killed, and the unburnt charge goes off in the exhaust as one deep "blat", pitched by
+     the engine's own firing note. */
+  cutBlat(strength,rpm){
+    if(this.dead||this.electric||!(strength>0))return;
+    const ctx=this.ctx,t0=ctx.currentTime+0.004,cyl=(this.cfg&&this.cfg.cyl)||6;
+    const fire=Math.max(60,Math.min(700,(Math.max(1500,rpm||5000)/60)*(cyl/2)));
+    for(let i=0;i<2;i++){
+      const t=t0+i*(0.028+Math.random()*0.012),amp=(i?0.45:1)*0.34*strength;
+      const s=ctx.createBufferSource();s.buffer=this.nb;
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(1400,fire*1.6);lp.Q.value=1.4;
+      const pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=Math.max(55,fire*0.5);pk.gain.value=12;pk.Q.value=1.8;
+      const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.002,amp),t+0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.055+Math.random()*0.02);
+      s.connect(lp);lp.connect(pk);pk.connect(g);g.connect(this.panner||audioOut(ctx));
+      s.start(t);s.stop(t+0.1);
+    }
+  }
+  bov(strength){
+    if(this.dead||this.electric||!this.boosted||this.blown)return;   // a turbo's blow-off: superchargers have a bypass valve and stay quiet
+    const k=strength==null?1:strength;if(!(k>0))return;
     const ctx=this.ctx,t=ctx.currentTime;
     const s=ctx.createBufferSource();s.buffer=this.nb;
     const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=1.6;
     const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.06,t+0.07);
+    g.gain.exponentialRampToValueAtTime(0.06*k,t+0.07);
     g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
     f.Q.value=0.9;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(1100,t+0.32);
     s.connect(f);f.connect(g);g.connect(this.panner||audioOut(ctx));
@@ -1849,6 +1876,32 @@ class EngineVoice{
       this.noise.stop();this.scr.stop();}catch(e){}},600);
   }
 }
+/* ---- How a gear change sounds ----
+   The race trace already carries the revs falling through each shift; this shapes what you hear:
+   fall(p) is the share of the rev drop still to come at progress p (0..1) through the shift, and
+   cut(p) how far the throttle / ignition is off.
+   - manual: the driver lifts and dips the clutch, so the throttle is shut almost the whole way, the revs
+     fall off fast and then slower (engine inertia against friction), and the power comes back in as the
+     clutch bites. You hear the engine's own off-throttle note through the gap.
+   - auto (torque converter): the converter slurs it; the power only sags and the revs ease down.
+   - dct: an ignition cut of a few hundredths and a near-instant rev drop, with the "blat" in the exhaust.
+   - amt (single clutch, e.g. Lamborghini ISR): a longer, harder cut and a sharper crack.
+   - motorcycles with a quickshifter shift like a dct; without one, like a manual. */
+function expFall(p,k){return (Math.exp(-k*p)-Math.exp(-k))/(1-Math.exp(-k));}
+const SHIFT_SND={
+  manual:{fall:p=>expFall(p,3.2),cut:p=>p<0.04?p/0.04:p<0.78?1:Math.max(0,1-(p-0.78)/0.22),bov:1,blat:0},
+  auto:{fall:p=>1-p*p*(3-2*p),cut:p=>0.42*Math.sin(Math.PI*p),bov:0.5,blat:0},
+  dct:{fall:p=>expFall(p,6),cut:p=>p<0.03?p/0.03:p<0.3?1:Math.max(0,1-(p-0.3)/0.25),bov:0.8,blat:0.55},
+  amt:{fall:p=>expFall(p,5),cut:p=>p<0.6?1:Math.max(0,1-(p-0.6)/0.3),bov:0.8,blat:1},
+  ecvt:{fall:p=>1-p,cut:()=>0,bov:0,blat:0}};
+function shiftSnd(car){if(car&&car.bike)return (car.qs?SHIFT_SND.dct:SHIFT_SND.manual);
+  return SHIFT_SND[(car&&car.trans)||'auto']||SHIFT_SND.auto;}
+// upshift windows in a race trace: when each shift starts and ends and the revs at both ends
+function shiftWins(r){if(r._sw)return r._sw;const T=r.trace||[],W=[];
+  for(let i=1;i<T.length;i++){if(T[i].shifting&&!T[i-1].shifting){let j=i;while(j<T.length-1&&T[j].shifting)j++;
+    if(T[i].gear>T[i-1].gear&&T[j].t>T[i].t)W.push({t0:T[i].t,t1:T[j].t,r0:Math.max(T[i].rpm,T[i-1].rpm),r1:T[j].rpm});i=j;}}
+  return (r._sw=W);}
+function shiftAt(r,t){const W=shiftWins(r);for(const w of W){if(t<w.t0)return null;if(t<w.t1)return w;}return null;}
 let voices={};
 function soundOn(){return document.getElementById('soundTog').checked;}
 function startVoices(A,B){
@@ -16287,8 +16340,10 @@ document.getElementById('runBtn').addEventListener('click',()=>{
             const bmode=({normal:0.55,sport:0.85})[r.car.mode]||1;
             const bur=(r.car.burble||0)*bmode;
             if(s.gear>prev){                         // upshift
+              const SP=shiftSnd(r.car);
               if(bur>0&&!burbxShift(vo,r.car,true,bur*(0.6+0.4*Math.min(1,mph/80)),s.rpm,r.car.redline))vo.shiftBurble(bur*(0.6+0.4*Math.min(1,mph/80)));
-              vo.bov();
+              else if(!(bur>0)&&SP.blat)vo.cutBlat(SP.blat*(0.6+0.4*Math.min(1,mph/70)),s.rpm);
+              vo.bov(SP.bov);
             }else{                                   // downshift on the brakes
               vo.blip();
               if(bur>0&&!burbxShift(vo,r.car,false,0.5*bur,s.rpm,r.car.redline))vo.burble(0.45*bur);
@@ -16296,8 +16351,12 @@ document.getElementById('runBtn').addEventListener('click',()=>{
             lastGear[l]=s.gear;}
           // overrun crackle while braking, for the cars that do it
           if(t>r.et+0.3&&(r.car.burble||0)>0.5&&mph>12&&Math.random()<0.012*r.car.burble)vo.burble(0.35*r.car.burble);
-          const load=s.tl?1:Math.max(0.25,Math.min(1,Math.abs(s.a)/6+0.35));
-          vo.update(s.rpm,load,s.boost||0,s.tl?Math.min(1,0.5+Math.abs(gF)*0.45):0,shifting,mph);
+          let load=s.tl?1:Math.max(0.25,Math.min(1,Math.abs(s.a)/6+0.35)),rpmA=s.rpm,cut=0;
+          // through an upshift: the revs fall the way this gearbox drops them and the power is cut for as long as it lasts
+          const sw=t<r.et+0.05?shiftAt(r,t):null;
+          if(sw){const SP=shiftSnd(r.car),p=Math.max(0,Math.min(1,(t-sw.t0)/Math.max(0.01,sw.t1-sw.t0)));
+            rpmA=sw.r1+(sw.r0-sw.r1)*SP.fall(p);cut=SP.cut(p);load=Math.max(load,0.95);}
+          vo.update(rpmA,load,s.boost||0,s.tl?Math.min(1,0.5+Math.abs(gF)*0.45):0,cut,mph);
         }
         if(s.tt!=null)setTyreReadout(l,s.tt,r.car.tire);
         const meta=clusterMeta[l]||{tachMax:8000,spdMax:220};
@@ -16905,7 +16964,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='34167a5244';let dismissed=null;
+(function(){const V='ef9dcac2e6';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
