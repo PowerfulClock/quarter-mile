@@ -1505,6 +1505,11 @@ class SampleEngine{
       this.out.connect(this.lp);this.lp.connect(tail);}else this.out.connect(tail);
     for(const k in pack.layers){const g=ctx.createGain();g.gain.value=0;g.connect(this.out);
       const list=pack.layers[k];this.L[k]={list,g,act:new Map(),grain:list.length>40&&list[0].buf.duration<0.25,cur:null};}   // grain mode only for packs of single engine cycles, not for long loops
+    // off-throttle recordings are captured much quieter than on-throttle ones (about 0.3-0.67 of the level).
+    // Measure this engine's gap once so a lift can be filled with its own overrun note at a natural level.
+    this.offK=1;if(this.L.on&&this.L.off){const lvl=list=>{let a=0,n=0;for(const e of list){if(e.rpm<3500||e.rpm>7500)continue;
+        const d=e.buf.getChannelData(0),step=Math.max(1,d.length>>12);let q=0,m=0;for(let i=0;i<d.length;i+=step){q+=d[i]*d[i];m++;}a+=Math.sqrt(q/m);n++;}return n?a/n:0;};
+      const on=lvl(this.L.on.list),off=lvl(this.L.off.list);if(on>0&&off>0)this.offK=Math.max(1,Math.min(2.4,0.5*on/off));}
   }
   voice(Ly,s){let v=Ly.act.get(s);if(v)return v;
     const ctx=this.ctx,src=ctx.createBufferSource(),g=ctx.createGain();
@@ -1536,13 +1541,15 @@ class SampleEngine{
     // shifting = how far the throttle / ignition is cut right now (0..1). The cut lands at once
     // and the power comes back in over a few hundredths, the way a real gear change does.
     const r=Math.max(500,rpm),hasOff=!!this.L.off,c=Math.max(0,Math.min(1,+shifting||0)),lc=this.lastCut||0;this.lastCut=c;
-    const tc=c>lc+0.02?0.012:(c<lc-0.02?0.05:0.035);
+    const tc=c>lc+0.02?0.022:(c<lc-0.02?0.05:0.035);
     for(const k in this.L)this.L[k].tcShift=tc;
-    const onBase=hasOff?0.30+0.70*load:0.55+0.45*load,on=onBase+((hasOff?0.08:0.26)-onBase)*c;
+    // through a lift the exhaust never goes quiet: the on-throttle note backs off to about a quarter and the
+    // engine's own overrun note, brought up to a natural level, carries the gap (about 5 dB under full throttle)
+    const onBase=hasOff?0.30+0.70*load:0.55+0.45*load,on=onBase+((hasOff?0.25:0.4)-onBase)*c;
     const offBase=Math.max(0,0.85*(1-load*1.4)),ld=load*(1-0.75*c);
     if(this.lp)this.lp.frequency.setTargetAtTime((2200+ld*8000)*this.tone,this.ctx.currentTime,tc);
     this.layer('on',r,on);
-    if(hasOff)this.layer('off',r,offBase+(0.62-offBase)*c);   // the engine's own overrun note carries the lift
+    if(hasOff)this.layer('off',r,offBase+(0.9*this.offK-offBase)*c);   // the engine's own overrun note carries the lift
     this.layer('eng',r,0.38*(0.45+0.55*ld));
     if(this.L.intake)this.layer('intake',r,(0.32-0.24*c)*(0.2+0.8*load));
     // supercharger recordings: rotor whine rides crank speed and climbs with boost
@@ -1599,7 +1606,7 @@ class GrainEngine{
     const wi=Math.max(0,Math.min(1,(low-this.rpm)/(low*0.45)));   // idle loop below the sweep
     const c=Math.max(0,Math.min(1,+shifting||0)),lc=this.lastCut||0;this.lastCut=c;
     const tc=c>lc+0.02?0.012:(c<lc-0.02?0.05:0.03);
-    const lv=(0.45+0.55*load)*(1-c)+0.3*c;
+    const lv=(0.45+0.55*load)*(1-c)+0.5*c;
     this.gg.gain.setTargetAtTime(lv*Math.cos(wi*Math.PI/2),t,tc);
     this.ig.gain.setTargetAtTime(lv*Math.sin(wi*Math.PI/2),t,tc);
     this.isrc.playbackRate.setTargetAtTime(Math.max(0.5,Math.min(3.2,this.rpm/this.idle.rpm)),t,0.02);
@@ -1738,7 +1745,7 @@ class EngineVoice{
     this.lp.frequency.setTargetAtTime(cut,t,0.04);
     this.body.frequency.setTargetAtTime(Math.min(400,f*2.1),t,0.05);
     const sc_=Math.max(0,Math.min(1,+shifting||0)),lcut=this.lastCut||0;this.lastCut=sc_;
-    const lvl=((0.30+0.70*load)*(1-sc_)+0.12*sc_)*(this.hasValve?(0.42+0.58*vOpen):1);
+    const lvl=((0.30+0.70*load)*(1-sc_)+0.38*sc_)*(this.hasValve?(0.42+0.58*vOpen):1);
     // a recorded engine replaces the synthesized combustion tone
     const syn=this.smp?0:1;
     if(this.smp)this.smp.update(rpm,load,shifting);
@@ -16978,7 +16985,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='b134d6d331';let dismissed=null;
+(function(){const V='8dea9b844f';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
