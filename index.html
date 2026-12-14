@@ -562,6 +562,8 @@ padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);an
 @keyframes qxToast{0%{opacity:0;transform:translate(-50%,10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,6px)}}
 .qx-in{animation:qxRise .55s var(--ease) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.qx-fps{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:6;font:600 12px 'Inter',sans-serif;color:#fff;background:rgba(10,12,16,.6);padding:4px 8px;border-radius:6px;pointer-events:none}
+.qx-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 /* ---------- phone layout: only html.qx-phone (set in <head> for phones); computers and tablets never match ---------- */
 .qx-dock,.tp-act,.tp-rot{display:none}
 .qx-lay{font-size:12px;padding:6px 11px;border-radius:999px;background:transparent}
@@ -838,6 +840,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
     <span id="treeMsg">Ready to run</span>
   </div>
   <div id="stage3d" class="stage3d"><div class="stage-empty" id="stageEmpty" hidden>Nothing Selected</div><div id="speedfx"></div>
+    <div class="qx-fps" id="qxFps" hidden></div>
     <div class="tp-hud" id="tpHud" hidden><div class="tp-cars" id="tpCars"></div>
       <button type="button" class="tp-fs" id="tpFs">Full screen</button>
       <div class="tp-set"><button type="button" id="tpG" title="G-force camera strength (G)">G-force cam: Normal</button>
@@ -876,6 +879,17 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
     <select id="mbSel" title="Motion blur streaking out from the point you're driving toward">
       <option value="0">Off</option><option value="1" selected>Normal</option><option value="1.6">Strong</option>
     </select>
+    <label for="gfxRefl">REFLECTIONS</label>
+    <select id="gfxRefl" title="Live reflections: the paint, chrome and glass mirror the strip, sky and lights around them">
+      <option value="off">Off</option><option value="low">Low</option><option value="high" selected>High</option>
+    </select>
+    <label for="gfxShadow">SHADOWS</label>
+    <select id="gfxShadow"><option value="off">Off</option><option value="low">Low</option><option value="high" selected>High</option></select>
+    <label for="gfxScale">RESOLUTION</label>
+    <select id="gfxScale" title="Auto drops the resolution when frames run long and climbs back when there is headroom">
+      <option value="auto" selected>Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option>
+    </select>
+    <label class="qx-chk" for="gfxFps"><input type="checkbox" id="gfxFps"> FPS</label>
     <button type="button" id="fsBtn" title="Full-screen third-person view">Full screen</button>
     <label for="followMode" id="followLbl">FOLLOW</label>
     <select id="followMode">
@@ -7190,7 +7204,7 @@ function applyTOD(mode){
     if(scene._sky)scene._sky.material.map=makeSkyTextureDusk(),scene._sky.material.needsUpdate=true;
     if(scene._sun){scene._sun.intensity=0.85;scene._sun.color.setHex(0xff9a55);}
     scene._hemi.intensity=0.30;scene._hemi.color.setHex(0x9a8fb4);scene._hemi.groundColor.setHex(0x3c2e26);
-    setStreetLights(true,0.6);
+    setStreetLights(true,0.6);if(scene._stars)scene._stars.visible=false;
   }else applyNight(mode==='night');
 }
 function makeSkyTextureDusk(){
@@ -7209,12 +7223,16 @@ function applyNight(on){
     if(scene._sun){scene._sun.intensity=0.12;scene._sun.color.setHex(0x33405c);}
     scene._hemi.intensity=0.12;scene._hemi.color.setHex(0x2a3648);scene._hemi.groundColor.setHex(0x0a0c10);
     setStreetLights(true);
+    // a field of stars on the dome, as Back Roads draws them
+    if(!scene._stars){const g=new TH.BufferGeometry(),P=[];for(let i=0;i<1600;i++){const a=Math.random()*Math.PI*2,e=Math.asin(0.08+Math.random()*0.92);P.push(Math.cos(a)*Math.cos(e)*1300,Math.sin(e)*1300,Math.sin(a)*Math.cos(e)*1300);}
+      g.setAttribute('position',new TH.Float32BufferAttribute(P,3));scene._stars=new TH.Points(g,new TH.PointsMaterial({color:0xdfe6ff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:0.85}));scene.add(scene._stars);}
+    scene._stars.visible=true;
   }else{
     scene.fog.color.setHex(0xd2dfe8);scene.fog.near=200;scene.fog.far=1600;
     if(scene._sky)scene._sky.material.map=makeSkyTexture(),scene._sky.material.needsUpdate=true;
     if(scene._sun){scene._sun.intensity=1.25;scene._sun.color.setHex(0xffeacd);}
     scene._hemi.intensity=0.38;scene._hemi.color.setHex(0xa8c4dd);scene._hemi.groundColor.setHex(0x4a4436);
-    setStreetLights(false);
+    setStreetLights(false);if(scene._stars)scene._stars.visible=false;
   }
 }
 function makeSkyTextureNight(){
@@ -7293,7 +7311,58 @@ function mbTarget(w,h){
 function fitStage(c){const el=rend&&rend.domElement;if(!el||!c)return;const cw=el.clientWidth,ch=el.clientHeight;if(!cw||!ch)return;
   if(rend._fw!==cw||rend._fh!==ch){rend.setSize(cw,ch,false);rend._fw=cw;rend._fh=ch;}
   const a=cw/ch;if(Math.abs(c.aspect-a)>0.002){c.aspect=a;c.updateProjectionMatrix();}}
+/* ---- Graphics, from Back Roads ----
+   Live reflections: a cube camera between the racing cars renders the surroundings - strip, sky, stands, lights - into
+   an environment map that the paint, chrome and glass reflect. The cars are hidden for the capture so they don't
+   reflect their own insides, the sky dome is pulled in so it fits inside the capture, and the shadow map isn't
+   redrawn for it. High refreshes it every other frame at 256 px a face, Low every fifth frame at 128 px. */
+const GFX={refl:'high',shadow:'high',scale:'auto',fps:false};
+try{const g=JSON.parse(localStorage.getItem('qmGfx')||'null');if(g)Object.assign(GFX,g);else if(window.QX_PHONE)GFX.refl='low';}catch(e){if(window.QX_PHONE)GFX.refl='low';}
+const ENV={rt:null,cam:null,n:0,size:0,scene:null};
+function envSetup(){
+  if(GFX.refl==='off'||!rend||!scene){if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=null;if(ENV.rt){ENV.rt.dispose();ENV.rt=null;}ENV.size=0;envApply(null);return false;}
+  const size=GFX.refl==='high'?256:128;
+  if(!ENV.rt||ENV.size!==size){if(ENV.rt)ENV.rt.dispose();
+    ENV.rt=new TH.WebGLCubeRenderTarget(size,{format:TH.RGBAFormat,generateMipmaps:true,minFilter:TH.LinearMipmapLinearFilter,encoding:TH.sRGBEncoding});ENV.size=size;
+    if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=null;}
+  if(!ENV.cam||ENV.scene!==scene){if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=new TH.CubeCamera(0.5,420,ENV.rt);scene.add(ENV.cam);ENV.scene=scene;ENV.n=0;}
+  return true;}
+function envApply(tex){const k=1;
+  Object.values(carObj||{}).forEach(o=>{if(!o||!o.grp||o.grp._envTex===tex)return;o.grp._envTex=tex;
+    o.grp.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(!m||!m.isMeshStandardMaterial)return;
+      if(m.envMap!==tex){m.envMap=tex;m.needsUpdate=true;}m.envMapIntensity=k*(m.metalness>0.5?1:0.7);});});});}
+function envUpdate(){
+  if(GFX.refl==='off'){if(ENV.rt)envSetup();return;}
+  if(!ENV.cam||ENV.scene!==scene||ENV.size!==(GFX.refl==='high'?256:128)){if(!envSetup())return;}
+  const cars=Object.values(carObj||{}).filter(o=>o&&o.grp&&o.grp.parent===scene);if(!cars.length)return;
+  if((ENV.n++%(GFX.refl==='high'?2:5))===0){
+    let x=0,y=0,z=0;cars.forEach(o=>{x+=o.grp.position.x;y+=o.grp.position.y;z+=o.grp.position.z;});x/=cars.length;y/=cars.length;z/=cars.length;
+    const vis=cars.map(o=>o.grp.visible);cars.forEach(o=>o.grp.visible=false);
+    const sky=scene._sky,ss=sky?sky.scale.x:1,sp=sky?sky.position.clone():null;
+    if(sky){sky.scale.setScalar(380/1500);sky.position.set(x,0,z);}
+    const au=rend.shadowMap.autoUpdate;rend.shadowMap.autoUpdate=false;
+    ENV.cam.position.set(x,y+1.0,z);
+    try{ENV.cam.update(rend,scene);}catch(e){console.warn('reflections off:',e);GFX.refl='off';}
+    rend.shadowMap.autoUpdate=au;if(sky){sky.scale.setScalar(ss);sky.position.copy(sp);}
+    cars.forEach((o,i)=>o.grp.visible=vis[i]);}
+  envApply(ENV.rt?ENV.rt.texture:null);}
+const FPSM={t:0,n:0,last:0};
+function fpsTick(){const el=document.getElementById('qxFps');if(!el)return;if(!GFX.fps){el.hidden=true;return;}
+  const now=performance.now(),gap=FPSM.last?now-FPSM.last:0;FPSM.last=now;
+  if(gap>0&&gap<250){FPSM.t+=gap;FPSM.n++;}   // the game only redraws while something moves: idle gaps aren't frames
+  if(FPSM.t>500&&FPSM.n>=5){el.hidden=false;el.textContent=Math.round(FPSM.n*1000/FPSM.t)+' fps';FPSM.t=0;FPSM.n=0;}}
+function applyGfx(){
+  if(!rend)return;
+  const on=GFX.shadow!=='off';
+  if(rend.shadowMap.enabled!==on){rend.shadowMap.enabled=on;if(scene)scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});}
+  const sun=scene&&scene._sun,size=GFX.shadow==='low'?1024:2048;
+  if(sun&&sun.shadow.mapSize.x!==size){sun.shadow.mapSize.set(size,size);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
+  const dpr=window.devicePixelRatio||1;
+  if(GFX.scale==='auto')rend.__fixedRatio=null;
+  else{const r={low:0.6,medium:0.85,high:1,max:Math.min(2,dpr)}[GFX.scale]||1;rend.__fixedRatio=r;rend.setPixelRatio(r);rend._fw=-1;}
+  envSetup();}
 function renderMain(){
+  envUpdate();fpsTick();
   fitStage(cam);
   MB.amt+=(MB.want-MB.amt)*perFrame(0.15);if(MB.amt<0.004)MB.amt=0;
   if(!MB.amt||!MB.ok){rend.render(scene,cam);return;}
@@ -14068,12 +14137,13 @@ function initStage(){
      const r0=rend.render.bind(rend);
      rend.render=function(sc,cm){const now=performance.now();
        if(AQ.last){const dt=now-AQ.last;if(dt<250){AQ.acc+=dt;AQ.n++;}}AQ.last=now;
+       if(rend.__fixedRatio){AQ.n=0;AQ.acc=0;}
        if(AQ.n>=45){const avg=AQ.acc/AQ.n;AQ.acc=0;AQ.n=0;let pr=rend.getPixelRatio();
          if(avg>23&&pr>AQ.floor+0.01){rend.setPixelRatio(Math.max(AQ.floor,pr-0.25));AQ.good=0;}
          else if(avg<18.5&&pr<AQ.cap-0.01){if(++AQ.good>=6){rend.setPixelRatio(Math.min(AQ.cap,pr+0.25));AQ.good=0;}}
          else AQ.good=0;}
        return r0(sc,cm);};}
-    rend.shadowMap.enabled=true;rend.shadowMap.type=TH.PCFSoftShadowMap;
+    rend.shadowMap.enabled=true;rend.shadowMap.type=TH.PCFSoftShadowMap;setTimeout(()=>{try{applyGfx();}catch(e){}},0);
     /* Canvas textures hold sRGB data. Left as linear, three treats a mid grey of
        0.5 as if it were linear 0.5 when it is really about 0.21 — which is why
        the road and fields were blowing out. Tag them sRGB and tone-map the
@@ -14162,7 +14232,7 @@ function initStage(){
 function disposeTree(o){if(!o)return;o.traverse(n=>{
   if(n.geometry&&n.geometry.dispose)n.geometry.dispose();
   const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];
-  ms.forEach(m=>{if(!m||!m.dispose)return;for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture&&!v._keep)v.dispose();}m.dispose();});});}
+  ms.forEach(m=>{if(!m||!m.dispose)return;for(const k in m){if(k==='envMap')continue;const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture&&!v._keep)v.dispose();}   /* the shared live-reflection map stays */m.dispose();});});}
 function ensureCars(st){
   const want=Object.keys(st).filter(k=>k!=='total'&&!laneEmpty(k));
   Object.keys(carObj).forEach(l=>{if(want.indexOf(l)<0&&carObj[l]){scene.remove(carObj[l].grp);disposeTree(carObj[l].grp);delete carObj[l];}});
@@ -17084,7 +17154,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='d8169029cc';let dismissed=null;
+(function(){const V='06f737f1e7';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -17373,6 +17443,11 @@ window.qxOpenGarage=gxOpen;
   <button type="button" id="dkFs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full</button>
 </nav>
 <script>
+/* graphics settings (from Back Roads): remembered in this browser */
+(function(){const ids={gfxRefl:'refl',gfxShadow:'shadow',gfxScale:'scale'};
+  Object.entries(ids).forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;el.value=GFX[k];
+    el.addEventListener('change',()=>{GFX[k]=el.value;try{localStorage.setItem('qmGfx',JSON.stringify(GFX));}catch(e){}try{applyGfx();}catch(e){}if(typeof orbitIdleRedraw==='function')orbitIdleRedraw();});});
+  const f=document.getElementById('gfxFps');if(f){f.checked=!!GFX.fps;f.addEventListener('change',()=>{GFX.fps=f.checked;try{localStorage.setItem('qmGfx',JSON.stringify(GFX));}catch(e){}if(!f.checked){const el=document.getElementById('qxFps');if(el)el.hidden=true;}});}})();
 /* phone behaviour: the dock mirrors the race buttons, the full-screen HUD gets run/reset, the notes fold away */
 (function(){
   const $=id=>document.getElementById(id),run=$('runBtn'),reset=$('resetBtn');
