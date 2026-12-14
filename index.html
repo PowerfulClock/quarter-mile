@@ -1542,18 +1542,18 @@ class SampleEngine{
     // and the power comes back in over a few hundredths, the way a real gear change does.
     // a negative amount is an automatic's torque trim: the throttle stays wide open, so the note only dips
     // and darkens - no lift, no overrun tone
-    const sv=+shifting||0,trim=sv<0?Math.min(1,-sv):0;
+    const sv=+shifting||0,trim=sv<0?Math.min(1,-sv):0,lim=sv>1.5;
     const r=Math.max(500,rpm),hasOff=!!this.L.off,c=Math.max(0,Math.min(1,sv)),lc=this.lastCut||0;this.lastCut=c+trim;
-    const ce=c+trim,tc=ce>lc+0.02?0.03:(ce<lc-0.02?0.06:0.035);
+    const ce=c+trim,tc=lim?0.004:(this.limWas?0.012:(ce>lc+0.02?0.03:(ce<lc-0.02?0.06:0.035)));this.limWas=lim;
     for(const k in this.L)this.L[k].tcShift=tc;
     // through a lift the exhaust never goes quiet: the on-throttle note backs off to about a quarter and the
     // engine's own overrun note, brought up to a natural level, carries the gap (about 5 dB under full throttle)
-    const onBase=(hasOff?0.30+0.70*load:0.55+0.45*load)*(1-0.42*trim),on=onBase+((hasOff?0.25:0.4)-onBase)*c;
+    const onBase=(hasOff?0.30+0.70*load:0.55+0.45*load)*(1-0.42*trim),on=lim?0.04:onBase+((hasOff?0.25:0.4)-onBase)*c;
     const offBase=Math.max(0,0.85*(1-load*1.4)),ld=load*(1-0.75*c-0.35*trim);
     if(this.lp)this.lp.frequency.setTargetAtTime((2200+ld*8000)*this.tone,this.ctx.currentTime,tc);
     this.layer('on',r,on);
-    if(hasOff)this.layer('off',r,offBase+(0.9*this.offK-offBase)*c);   // the engine's own overrun note carries the lift
-    this.layer('eng',r,0.38*(0.45+0.55*ld));
+    if(hasOff)this.layer('off',r,lim?0.18*this.offK:offBase+(0.9*this.offK-offBase)*c);   // the engine's own overrun note carries the lift
+    this.layer('eng',r,lim?0.05:0.38*(0.45+0.55*ld));
     if(this.L.intake)this.layer('intake',r,(0.32-0.24*c)*(0.2+0.8*load));
     // supercharger recordings: rotor whine rides crank speed and climbs with boost
     if(this.L.sc)this.layer('sc',r,(0.85-0.6*c)*(0.25+0.75*load)*Math.min(1,0.35+r/5000));
@@ -1608,7 +1608,7 @@ class GrainEngine{
     const t=this.ctx.currentTime,low=this.g[0].rpm;this.rpm=Math.max(500,rpm);
     const wi=Math.max(0,Math.min(1,(low-this.rpm)/(low*0.45)));   // idle loop below the sweep
     const sv=+shifting||0,c=sv<0?Math.min(1,-sv)*0.6:Math.max(0,Math.min(1,sv)),lc=this.lastCut||0;this.lastCut=c;
-    const tc=c>lc+0.02?0.012:(c<lc-0.02?0.05:0.03);
+    const tc=sv>1.5?0.004:c>lc+0.02?0.012:(c<lc-0.02?0.05:0.03);
     const lv=(0.45+0.55*load)*(1-c)+0.5*c;
     this.gg.gain.setTargetAtTime(lv*Math.cos(wi*Math.PI/2),t,tc);
     this.ig.gain.setTargetAtTime(lv*Math.sin(wi*Math.PI/2),t,tc);
@@ -1748,11 +1748,11 @@ class EngineVoice{
     this.lp.frequency.setTargetAtTime(cut,t,0.04);
     this.body.frequency.setTargetAtTime(Math.min(400,f*2.1),t,0.05);
     const sv_=+shifting||0,sc_=sv_<0?Math.min(1,-sv_)*0.6:Math.max(0,Math.min(1,sv_)),lcut=this.lastCut||0;this.lastCut=sc_;
-    const lvl=((0.30+0.70*load)*(1-sc_)+0.38*sc_)*(this.hasValve?(0.42+0.58*vOpen):1);
+    const lvl=(sv_>1.5?0.05:(0.30+0.70*load)*(1-sc_)+0.38*sc_)*(this.hasValve?(0.42+0.58*vOpen):1);
     // a recorded engine replaces the synthesized combustion tone
     const syn=this.smp?0:1;
     if(this.smp)this.smp.update(rpm,load,shifting);
-    const tcS=sc_>lcut+0.02?0.012:(sc_<lcut-0.02?0.05:0.03);
+    const tcS=sv_>1.5?0.004:sc_>lcut+0.02?0.012:(sc_<lcut-0.02?0.05:0.03);
     this.oscG.gain.setTargetAtTime(0.55*lvl*syn,t,tcS);
     this.osc2G.gain.setTargetAtTime(0.30*lvl*syn,t,tcS);
     this.subG.gain.setTargetAtTime(cfg.half*0.6*lvl*syn*(this.hasValve?(0.5+0.5*vOpen):1),t,tcS);
@@ -3814,6 +3814,7 @@ function launchStyle(c){
   if(c.bike)return c.launch==='lc'?'hard':'rider';
   if(c.launch==='bb')return c.trans==='manual'?'rider':(/demon/i.test(c.name||'')?'tbrake':'bb');
   if(c.launch==='lc'){if(/demon/i.test(c.name||''))return 'tbrake';
+    if(/\bm[2-8]\b|m[34]40i|m240i|m550i|m850i|x[3-6] ?m\b/i.test(c.name||''))return 'hard';   // BMW M launch control rides its limiter
     return c.trans==='manual'?'soft':c.trans==='auto'?'loaded':'steady';}
   return 'none';}
 function hash01(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -3859,8 +3860,10 @@ function holdRpm(c,st,d,set,seed){
   if(st==='hard'||st==='soft'||st==='tbrake'){
     const up=ssf(d/(st==='tbrake'?0.8:0.35));   // foot to the floor: the revs flare straight to the limiter
     if(up<1)out.rpm=idle+(set-idle)*up;
-    else if(st==='soft'){bounce(16,0.03,0.3,0.25);out.cut*=0.55;}
-    else bounce(c.bike?11:8,c.bike?0.06:0.075,0.24,0.18);
+    // limiter rhythms kept well under the 60 fps the sound and gauges update at, so each bounce is a distinct "bum"
+    else if(st==='soft')bounce(9,0.045,0.32,0.12);
+    else bounce(c.bike?8:5.5,c.bike?0.07:0.08,0.3,0.1);
+    if(out.cut)out.cut=2;   // 2 = a limiter cut: the sound drops out at once, not a lift
     return out;}
   if(st==='steady'||st==='loaded'){
     const e=ssf(d/0.7);out.rpm=idle+(set-idle)*e+e*(22*Math.sin(d*2*Math.PI*2.1+seed)+9*Math.sin(d*2*Math.PI*5.3));return out;}
@@ -16370,7 +16373,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         // every limiter cut fires the unburnt charge in the exhaust; drive-by-wire holds crackle now and then
         {const vo=voices[l];if(vo){
           if(P.pop!=null&&P.pop>=0&&P.pop!==stage[l]._pop){stage[l]._pop=P.pop;
-            const st=P.style;vo.cutBlat(st==='soft'?0.16:(c.bike?0.32:0.42)*(0.8+0.4*hash01(P.pop)),rpm);}
+            const st=P.style;vo.cutBlat(st==='soft'?0.3:(c.bike?0.32:0.42)*(0.8+0.4*hash01(P.pop)),rpm);}
           if((P.style==='steady'||P.style==='loaded')&&(c.burble||0)>0&&Math.random()<dtF*1.6)vo.burble(0.1*c.burble);}}
         setTyreReadout(l,PRE.tyreAt(l,el),c.tire);
       }
@@ -17080,7 +17083,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='d1f6f37e28';let dismissed=null;
+(function(){const V='65cdea71dd';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
