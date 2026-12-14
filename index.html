@@ -687,74 +687,11 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
   <dialog id="garageDlg" aria-labelledby="gdTitle">
     <div class="gd">
       <h2 id="gdTitle">Save to my garage</h2>
-      <p class="gd-sub">Saves the whole setup from a lane — power, gearing, weight, tyres, launch — so you can load it again next time.</p>
+      <p class="gd-sub">Saves the car exactly as it is in that lane — its body, gauge cluster and sound, and the whole setup: power, gearing, weight, tyres, launch — so you can load it again next time.</p>
       <label for="gdName">Car name</label>
       <input type="text" id="gdName" maxlength="40" placeholder="e.g. My EcoBoost — tuned">
       <label for="gdLane">Take settings from</label>
       <select id="gdLane"></select>
-      <div class="gd-row">
-        <div><label for="gdCluster">Gauge cluster</label>
-          <select id="gdCluster">
-            <option value="auto">Match the make</option>
-            <option value="generic">Standard</option>
-            <option value="mustang">Ford Mustang</option>
-            <option value="challenger">Dodge Challenger</option>
-            <option value="camaro">Chevrolet Camaro</option>
-            <option value="porsche">Porsche</option>
-            <option value="audi">Audi virtual cockpit</option>
-            <option value="bmw">BMW curved display</option>
-            <option value="durango">Dodge Durango</option>
-            <option value="c7">Corvette C7</option>
-            <option value="c8">Corvette C8 digital</option>
-            <option value="lambo">Lamborghini digital</option>
-            <option value="s650">Ford Mustang (2024+ digital)</option>
-            <option value="r8">Audi R8</option>
-            <option value="mclaren">McLaren</option>
-            <option value="accord">Honda Accord (2018+)</option>
-            <option value="accord9">Honda Accord (2013-17)</option>
-            <option value="elantran">Hyundai Elantra N</option>
-            <option value="golf">Volkswagen Golf</option>
-            <option value="lincoln">Lincoln</option>
-            <option value="mazda3">Mazda3</option>
-            <option value="miata">Mazda MX-5 Miata</option>
-            <option value="volvo">Volvo</option>
-            <option value="g70">Genesis G70</option>
-            <option value="g80">Genesis G80</option>
-            <option value="mustang5">Ford Mustang (2005-14)</option>
-            <option value="mustang6">Ford Mustang (2015-20)</option>
-            <option value="mustangD">Ford Mustang (2021-23 digital)</option>
-            <option value="camaro5">Chevrolet Camaro (2010-15)</option>
-            <option value="camaro6">Chevrolet Camaro (2016-23)</option>
-            <option value="acura17">Acura (2015-20)</option>
-            <option value="acura21">Acura (2021+)</option>
-            <option value="bmwm5">BMW M5</option>
-            <option value="bmwcurved">BMW curved display (2022+)</option>
-            <option value="viper">Dodge Viper</option>
-            <option value="charger11">Dodge Charger (2011-14)</option>
-            <option value="charger15">Dodge Charger (2015-23)</option>
-            <option value="chall11">Dodge Challenger (2008-14)</option>
-            <option value="crownvic">Ford Crown Victoria</option>
-            <option value="focusrs">Ford Focus RS</option>
-            <option value="impala">Chevrolet Impala</option>
-            <option value="venom">Hennessey Venom GT</option>
-            <option value="agera">Koenigsegg Agera / Jesko</option>
-            <option value="regera">Koenigsegg Regera</option>
-            <option value="lucid">Lucid</option>
-            <option value="tesla">Tesla</option>
-            <option value="taurus">Ford Taurus</option>
-          </select></div>
-        <div><label for="gdBody">3D body</label>
-          <select id="gdBody">
-            <option value="sedan">Coupe / sedan</option>
-            <option value="mustang">Mustang</option>
-            <option value="camaro">Camaro</option>
-            <option value="challenger">Challenger</option>
-            <option value="crownvic">Crown Victoria</option>
-            <option value="viper">Dodge Viper</option>
-            <option value="viperacr">Dodge Viper ACR</option>
-            <option value="durango">Dodge Durango</option>
-          </select></div>
-      </div>
       <fieldset class="gd-modes"><legend>Drive modes</legend>
         <label><input type="checkbox" value="normal" checked disabled> Normal</label>
         <label><input type="checkbox" value="sport"> Sport</label>
@@ -3472,6 +3409,10 @@ for(let v=10;v<=100;v+=10){const o=document.createElement('option');o.value=v;
   o.textContent='Rolling from '+v+' mph';sm.appendChild(o);}
 
 const BODYOF={},MODESOF={},CLUSTEROF={},EXTRAOF={},BURNOUTOF={};
+/* LOOKOF: which car a lane really is - the model it was loaded as. The 3D body, gauge cluster, engine sound, exhaust,
+   aero, suspension and launch style all key off it, so renaming a car (or saving it under a new name) never turns
+   it into something else. The name you type is only its label. */
+const LOOKOF={};
 /* Every lane starts empty: no car on the strip until one is loaded into it. */
 const EMPTY={A:true,B:true,C:true,D:true};
 function laneEmpty(l){return !!EMPTY[l];}
@@ -3558,7 +3499,8 @@ function readCarRaw(lane){
   const gears=[];
   for(let i=1;i<=10;i++){const v=parseFloat(document.getElementById('g'+lane+i).value);
     if(!isNaN(v)&&v>0)gears.push(v);}
-  return{name:document.getElementById('name'+lane+'f').value||('Lane '+lane),
+  const typed=document.getElementById('name'+lane+'f').value||('Lane '+lane),look=LOOKOF[lane]||typed;
+  return{name:look,label:typed,look,
     hp:n('hp'),hpRpm:n('hpRpm'),tq:n('tq'),tqRpm:n('tqRpm'),redline:n('redline'),
     disp:n('disp')||2.0,ind:s('ind'),shift:n('shift'),fd:n('fd'),
     weight:n('weight')+DRIVER_STD,tireD:n('tireD'),dist:n('dist'),cda:n('cda'),cla:n('cla'),aeroBal:n('aeroBal'),eff:n('eff'),
@@ -3579,10 +3521,10 @@ function readCarRaw(lane){
 function validate(c){
   const e=[],req={hp:'peak horsepower',hpRpm:'horsepower rpm',tq:'peak torque',tqRpm:'torque rpm',
     redline:'redline',fd:'final drive',weight:'weight',tireD:'tyre diameter'};
-  for(const k in req)if(isNaN(c[k])||c[k]<=0)e.push(c.name+': enter a valid '+req[k]+'.');
-  if(!c.gears.length)e.push(c.name+': enter at least one gear ratio.');
-  if(c.hpRpm>c.redline)e.push(c.name+': horsepower peak is above the redline.');
-  if(c.tqRpm>c.redline)e.push(c.name+': torque peak is above the redline.');
+  for(const k in req)if(isNaN(c[k])||c[k]<=0)e.push((c.label||c.name)+': enter a valid '+req[k]+'.');
+  if(!c.gears.length)e.push((c.label||c.name)+': enter at least one gear ratio.');
+  if(c.hpRpm>c.redline)e.push((c.label||c.name)+': horsepower peak is above the redline.');
+  if(c.tqRpm>c.redline)e.push((c.label||c.name)+': torque peak is above the redline.');
   return e;
 }
 function bestGearFor(c,mph){
@@ -6826,7 +6768,7 @@ function buildClusters(){
     // EV motors rev past 20,000: label every other thousand so the tach stays legible
     const tkN=tachMax/1000;
     const tachLbl=tkN>12?(i=>(i%(tkN>24?5:2)===0?i:'')):(i=>i);
-    const head='<h3>'+c.name+'</h3><div class="sub">'+
+    const head='<h3>'+(c.label||c.name)+'</h3><div class="sub">'+
       (c.bike?bikeSub(c):((LAYOUTS[c.layout]||{}).label||'').toUpperCase()+' · '+c.drive.toUpperCase()+' · '+
       ((c.trans==='cvt'||c.trans==='ecvt')?'':c.gears.length+'-SPD ')+((TRANS[c.trans]||{}).label||'').split(' ')[0].toUpperCase()+' · '+
       ((TIRES[c.tire]||{}).label||'').toUpperCase())+
@@ -6904,7 +6846,7 @@ function buildClusters(){
       d.innerHTML=head+
         '<div class="bmcl">'+displayBMW(l,tachMax/1000,rl/tachMax,({normal:'COMFORT',sport:'SPORT',track:'TRACK',corsa:'SPORT PLUS',drag:'LAUNCH'}[c.mode]||'COMFORT'))+'</div>'+tail;
     }else{
-    d.innerHTML='<h3>'+c.name+'</h3><div class="sub">'+
+    d.innerHTML='<h3>'+(c.label||c.name)+'</h3><div class="sub">'+
       (c.bike?bikeSub(c):((LAYOUTS[c.layout]||{}).label||'').toUpperCase()+' · '+c.drive.toUpperCase()+' · '+
       ((c.trans==='cvt'||c.trans==='ecvt')?'':c.gears.length+'-SPD ')+((TRANS[c.trans]||{}).label||'').split(' ')[0].toUpperCase()+' · '+
       ((TIRES[c.tire]||{}).label||'').toUpperCase())+
@@ -7096,10 +7038,12 @@ function refreshAll(){
     Math.sqrt(rho/1.225).toFixed(3)+(envWind()?' · '+(envWind()>0?'headwind ':'tailwind ')+Math.abs(envWind())+' mph':'');
   activeLanes().forEach(refresh);
 }
-function setLane(lane,d){
+function setLane(lane,d0){
+  // d.name may be a label the player chose; d.look is the car it really is
+  const d=Object.assign({},d0,{name:d0.look||d0.name});
   try{sndLoad(sndPackFor(d));}catch(e){}
   EMPTY[lane]=false;if(typeof emptyUI==='function')setTimeout(emptyUI,0);
-  document.getElementById('name'+lane+'f').value=d.name;
+  document.getElementById('name'+lane+'f').value=d0.label||d0.name;LOOKOF[lane]=d.name;
   ['hp','hpRpm','tq','tqRpm','redline','disp','fd','weight','tireD','gripAdj','dist','cda','wb','cg','launchRpm']
     .forEach(k=>{const el=document.getElementById(k+lane);if(el)el.value=k==='weight'?Math.round(d[k]-DRIVER_STD):d[k];});
   {const ad=aeroDefault(d);const a1=document.getElementById('cla'+lane),a2=document.getElementById('aeroBal'+lane);if(a1)a1.value=ad.cla;if(a2)a2.value=ad.bal;}
@@ -14238,7 +14182,7 @@ function ensureCars(st){
   Object.keys(carObj).forEach(l=>{if(want.indexOf(l)<0&&carObj[l]){scene.remove(carObj[l].grp);disposeTree(carObj[l].grp);delete carObj[l];}});
   want.forEach((l,i)=>{
     // trim-specific bodies (e.g. Challenger hoods) key off the car's name too
-    const nmEl=document.getElementById('name'+l+'f'),nm=nmEl?nmEl.value:'';
+    const nmEl=document.getElementById('name'+l+'f'),nm=LOOKOF[l]||(nmEl?nmEl.value:'');
     const key=(st[l].body||'sedan')+'|'+st[l].color+'|'+nm;
     if(carObj[l]&&carObj[l].key===key)return;
     if(carObj[l]){scene.remove(carObj[l].grp);disposeTree(carObj[l].grp);}
@@ -15167,13 +15111,10 @@ function openGarage(editId){
   const lane=laneSel.value;
   // if editing, and the car is loaded in a lane, take settings from that lane by default
   if(ex){const hit=activeLanes().find(l=>document.getElementById('name'+l+'f').value===ex.car.name);if(hit)laneSel.value=hit;}
-  const src=ex?ex.car:{name:document.getElementById('name'+lane+'f').value,cluster:carCluster(lane),
-    body:carBody(lane),modes:carModes(lane)};
+  const src=ex?ex.car:{name:document.getElementById('name'+lane+'f').value,modes:carModes(lane)};
   document.getElementById('gdTitle').textContent=ex?'Edit saved car':'Save to my garage';
   document.getElementById('gdOk').textContent=ex?'Save changes':'Save car';
   document.getElementById('gdName').value=src.name||'';
-  document.getElementById('gdCluster').value=src.cluster||'auto';
-  document.getElementById('gdBody').value=src.body||'sedan';
   document.querySelectorAll('.gd-modes input').forEach(cb=>{cb.checked=cb.value==='normal'||(src.modes||[]).indexOf(cb.value)>=0;});
   document.getElementById('gdErr').textContent='';
   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
@@ -15196,11 +15137,9 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   if(bad.length){err.textContent='That lane has a problem: '+bad[0];return;}
   const modes=[...document.querySelectorAll('.gd-modes input')].filter(cb=>cb.checked).map(cb=>cb.value);
   delete c.temp;
-  Object.assign(c,{name,garage:true,modes,
-    mode:modes.indexOf(c.mode)>=0?c.mode:'normal',
-    cluster:document.getElementById('gdCluster').value,
-    body:document.getElementById('gdBody').value,
-    mfr:'My garage'});
+  // saved exactly as it is: its own body, gauge cluster, sound and character stay with it under any name
+  Object.assign(c,{name,label:name,look:c.look||c.name,garage:true,modes,
+    mode:modes.indexOf(c.mode)>=0?c.mode:'normal',mfr:'My garage'});
   const list=garageList().slice();
   let id=garageEditing;
   if(!id){const same=list.find(e=>e.car.name.toLowerCase()===name.toLowerCase());if(same)id=same.id;}
@@ -15428,7 +15367,7 @@ function dynoBuildScene(){
   DYNO.cam=new TH.PerspectiveCamera(42,1,0.1,80);
 }
 function dynoPlaceCar(){
-  const nmEl=document.getElementById('nameAf'),nm=nmEl?nmEl.value:'',body=(typeof carBody==='function'?carBody('A'):'sedan');
+  const nmEl=document.getElementById('nameAf'),nm=LOOKOF.A||(nmEl?nmEl.value:''),body=(typeof carBody==='function'?carBody('A'):'sedan');
   const c=readCar('A'),key=body+'|'+nm+'|'+c.drive;
   if(DYNO.car&&DYNO.carKey===key)return;
   const P=DYNO.parts,sc=DYNO.scene;
@@ -15489,7 +15428,7 @@ function dynoSheet(run,idx,s){
   const c=run?run.car:null,boosted=!!(run&&run.boosted),AMB='#e8a91a';
   const done=!!(run&&s&&(s.phase==='brake'||s.phase==='done'||s.phase==='limiter'));
   x.fillStyle='#e6e9ee';x.font='600 18px "Roboto Mono",monospace';x.textAlign='left';
-  x.fillText('CHASSIS DYNO'+(c?' · '+c.name:''),18,28);
+  x.fillText('CHASSIS DYNO'+(c?' · '+(c.label||c.name):''),18,28);
   x.font='13px "Roboto Mono",monospace';x.fillStyle='#8b9099';
   if(run)x.fillText((run.awd?'AWD twin-roll':'Inertia roll')+' · SAE J1349 · CF '+run.CF.toFixed(2)+' · smoothing 5 · test gear '+(run.gear+1)+' ('+run.ratio.toFixed(2)+':1)'+(boosted?' · MAP sensor on aux 1':''),18,48);
   else x.fillText('Load a car into lane 1 and press Run dyno.',18,48);
@@ -15598,7 +15537,7 @@ function runDyno(){
       if(typeof RC!=='undefined'&&RC.dynoPending){RC.dynoCar=RC.dynoPending.car;RC.dynoSig=RC.dynoPending.sig;RC.dynoWhp=run.pk.hp;RC.dynoPending=null;RC.perf=null;if(RC.on)rcRender();}
       const tot=combinedHp(c),loss=(1-run.pk.hp/tot)*100;
       document.getElementById('treeMsg').textContent='Run complete';
-      document.getElementById('verdict').textContent=c.name+' on the dyno: '+run.pk.hp.toFixed(1)+' whp @ '+Math.round(run.pk.hpRpm).toLocaleString()+' rpm · '+
+      document.getElementById('verdict').textContent=(c.label||c.name)+' on the dyno: '+run.pk.hp.toFixed(1)+' whp @ '+Math.round(run.pk.hpRpm).toLocaleString()+' rpm · '+
         run.pk.tq.toFixed(1)+' lb-ft @ '+Math.round(run.pk.tqRpm).toLocaleString()+' rpm (SAE, gear '+(run.gear+1)+'). Rated '+(c.hybHp>0?Math.round(tot)+' hp combined ('+Math.round(c.hp)+' hp engine + electric motors)':Math.round(c.hp)+' hp at the crank')+' → '+loss.toFixed(1)+'% lost through the drivetrain.'+
         (run.boosted&&!(c.hybHp>0)?' Forced induction: '+run.pk.psi.toFixed(1)+' psi peak boost adds '+(run.pk.hp-run.pk.na).toFixed(0)+' whp over the same engine without boost ('+run.pk.na.toFixed(0)+' whp).':'');}
   };
@@ -16586,7 +16525,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
 function slipHtml(r){
   const c=r.car,I=IND[c.ind]||IND.na;
   const lbl={none:'No launch',lc:'Launch control',bb:'Brake boosting'}[c.launch]||'—';
-  let h='<div class="slip-name">'+c.name+'</div>';
+  let h='<div class="slip-name">'+(c.label||c.name)+'</div>';
   if(c.venue==='strip'){
     // a real timeslip: incremental times down the track
     const at=ft=>{const s=r.trace.find(q=>q.x*FT_PER_M>=ft);return s||null;};
@@ -16761,7 +16700,7 @@ function mpLegal(c,cls){
 /* ---- compact car encoding (fits several cars in one 4 KB presence) ---- */
 const MP_KEYS=['name','hp','hpRpm','tq','tqRpm','redline','disp','ind','shift','fd','weight','tireD','dist','cda','cla','aeroBal','eff','wb','cg',
  'gripAdj','stall','hpPerL','redFrac','stallRpm','hybHp','hybTq','launch','launchRpm','shiftMode','shiftRpm','mode','drive',
- 'trans','layout','tire','engSound','body','modes','cluster','sysHp','sysTq','vmax','burble','burnout','gears','curve','naCurve','psiCurve','tau','bPsi','bNaFrac','gearBoost','gearTq','ie','awdLoss'];
+ 'trans','layout','tire','engSound','body','modes','cluster','sysHp','sysTq','vmax','burble','burnout','gears','curve','naCurve','psiCurve','tau','bPsi','bNaFrac','gearBoost','gearTq','ie','awdLoss','label','look'];
 function mpEnc(c){if(c&&c.empty)return['-'];return MP_KEYS.map(k=>{let v=c[k];if(typeof v==='number'&&!isFinite(v))v=null;
   if(k==='name')v=String(v||'').slice(0,48);return v===undefined?null:v;});}
 function mpDec(a){if(!Array.isArray(a)||a[0]==='-')return null;const c={};MP_KEYS.forEach((k,i)=>{c[k]=a[i];});
@@ -17155,7 +17094,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='4f7bb6ebcd';let dismissed=null;
+(function(){const V='2e1eb5bdef';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -17375,7 +17314,7 @@ function gxDraw(){
   if(GX.io)GX.io.disconnect();
   GX.io=new IntersectionObserver(ents=>ents.forEach(en=>{if(!en.isIntersecting)return;GX.io.unobserve(en.target);fillThumb(en.target);}),{root:gBody,rootMargin:'300px 0px'});
   gBody.querySelectorAll('[data-th]').forEach(n=>GX.io.observe(n));}
-function jobFor(k){const v=k.startsWith('my:')?((garageGet(k.slice(3))||{}).car||{}):PRESETS[k];
+function jobFor(k){const v0=k.startsWith('my:')?((garageGet(k.slice(3))||{}).car||{}):PRESETS[k],v=Object.assign({},v0,{name:v0.look||v0.name});
   return {id:'p:'+k,name:v.name,body:v.body||'sedan',color:paintOf(k)};}
 function fillThumb(n){const k=n.dataset.th,card=n.closest('.gx-card');
   if(card&&card.disabled){n.classList.remove('load');n.innerHTML=SIL;return;}
