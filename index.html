@@ -7295,7 +7295,7 @@ function fitStage(c){const el=rend&&rend.domElement;if(!el||!c)return;const cw=e
   const a=cw/ch;if(Math.abs(c.aspect-a)>0.002){c.aspect=a;c.updateProjectionMatrix();}}
 function renderMain(){
   fitStage(cam);
-  MB.amt+=(MB.want-MB.amt)*0.15;if(MB.amt<0.004)MB.amt=0;
+  MB.amt+=(MB.want-MB.amt)*perFrame(0.15);if(MB.amt<0.004)MB.amt=0;
   if(!MB.amt||!MB.ok){rend.render(scene,cam);return;}
   try{if(!MB.mat)mbInit();rend.getDrawingBufferSize(MB.sz);const rt=mbTarget(MB.sz.x|0,MB.sz.y|0);
     rend.setRenderTarget(rt);rend.render(scene,cam);rend.setRenderTarget(null);
@@ -14512,7 +14512,7 @@ function drawStage(st){
     return (i-(n-1)/2)*3.6;
   };
   const laneZ={};lanes.forEach(l=>laneZ[l]=laneZof(l));
-  {const now=performance.now();suspDt=Math.max(0.004,Math.min(0.05,(now-(suspLast||now-16))/1000));suspLast=now;}
+  {const now=performance.now();suspDt=Math.max(0.004,Math.min(0.05,(now-(suspLast||now-16))/1000));suspLast=now;FRK=suspDt*60;}
   lanes.forEach(l=>{
     const c=st[l],o=carObj[l];if(!o)return;
     // race distance is measured at the front tyre, so the car sits with its front
@@ -14531,7 +14531,7 @@ function drawStage(st){
     /* step the chassis with the real frame time (a fixed 1/60 s ran the springs at the wrong speed on
        30 Hz or 120 Hz screens and made the body lag the launch by a second or more) */
     const man=!!(SUSPP[l]&&SUSPP[l].man),VIS=man?SUSP_VIS:1;   // only the manual cars get the real-time step and the larger body travel
-    const sp=stepSusp(l,c,man?suspDt:0.016);
+    const sp=stepSusp(l,c,suspDt);
     // three.js is y-up: a positive Z rotation lifts the nose. Canvas was y-down,
     // so the sign is the opposite of the old 2D renderer.
     /* the physical pitch of a firm car is only 0.5-1 degree per g, which from a chase camera reads as no
@@ -14597,11 +14597,11 @@ function drawStage(st){
     const kw=c.fric||0;
     const tgt=kw>1.5?Math.min(1,Math.pow(kw/70,0.65)):0;
     o.smoke=(o.smoke===undefined)?0:o.smoke;
-    o.smoke+=(tgt-o.smoke)*(tgt>o.smoke?0.30:0.035);
+    o.smoke+=(tgt-o.smoke)*perFrame(tgt>o.smoke?0.30:0.035);
     const inten=o.smoke;
     if(inten>0.035){
       const ax=c.drive==='fwd'?[o.S.wx]:c.drive==='awd'?[-o.S.wx,o.S.wx]:[-o.S.wx];
-      const puffs=(Math.random()<inten*1.6)?1+Math.round(inten*2):0;
+      const puffs=(Math.random()<inten*1.6*FRK)?1+Math.round(inten*2):0;
       ax.forEach(a=>{
         for(let k=0;k<puffs;k++){
           const s=smokePool[smokeUsed%smokePool.length];smokeUsed++;
@@ -14645,7 +14645,7 @@ function drawStage(st){
     const tx=o?o.grp.position.x+(o.S.wx*U)*0.3:st[l].ft*FT_M,tz=laneZ[l],ty=1.05;
     // switching cars: start from wherever the camera was and glide over
     if(TP.last!==l&&TP.camX!==null){TP.bx=TP.camX-tx;TP.bz=TP.camZ-tz;}
-    TP.last=l;TP.bx*=0.86;TP.bz*=0.86;if(Math.abs(TP.bx)<0.01)TP.bx=0;if(Math.abs(TP.bz)<0.01)TP.bz=0;
+    TP.last=l;{const dk=Math.pow(0.86,FRK);TP.bx*=dk;TP.bz*=dk;}if(Math.abs(TP.bx)<0.01)TP.bx=0;if(Math.abs(TP.bz)<0.01)TP.bz=0;
     const FX=sfxStep(((st[l]||{}).mph||0)/2.237);
     const fx=tx+TP.bx,fz=tz+TP.bz,R=TP.dist*FX.back,cp=Math.cos(TP.pitch);
     cam.position.set(fx-R*cp*Math.cos(TP.yaw),Math.max(0.35,ty+0.45*FX.up+R*Math.sin(TP.pitch)*FX.up),fz+R*cp*Math.sin(TP.yaw));
@@ -14670,7 +14670,7 @@ function drawStage(st){
      if(fl)applyGCam(gForceCam(st[fl].g||0),R/12);}
   }
   // drift, billow and fade the live puffs
-  const dtS=0.016;
+  const dtS=suspDt;
   smokePool.forEach(s=>{
     if(!s.visible)return;
     s.userData.age+=dtS;
@@ -14726,7 +14726,8 @@ window.addEventListener('resize',()=>{ready=false;initStage();blankStage();});
    geometry. The body then follows that target as a damped oscillator at the axle's ride frequency and
    damping ratio, so stiff, well-damped supercars barely pitch and settle at once, soft luxury sedans
    squat, float and bob, and drag set-ups lift the nose with soft front rebound. Bump stops limit travel. */
-const SUSP={},SUSPP={},SUSP_VIS=1.5;let suspDt=0.016,suspLast=0;['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
+const SUSP={},SUSPP={},SUSP_VIS=1.5;let suspDt=0.016,suspLast=0,FRK=1;   // FRK: this frame's length in 60 Hz frames, so 120 Hz screens animate at real speed
+const perFrame=k=>1-Math.pow(1-k,FRK);['A','B','C','D'].forEach(l=>SUSP[l]={f:0,r:0,vf:0,vr:0,ups:-9});
 function suspProfile(c){
   const n=(c.name||'').toLowerCase(),body=c.body||'',mode=c.mode||'normal',tire=c.tire||'';
   // class table: ride frequency front/rear (Hz), damping ratio, anti-squat, anti-dive, anti-lift, travel (in)
@@ -16412,7 +16413,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
     window.__raceGoAt=Date.now()-(performance.now()-t0);
     const posted={};let winLit=false;
     function frame(now){
-      const t=Math.max(0,(now-t0)/1000);let done=true;
+      const t=Math.max(0,(now-t0)/1000);let done=true;const fdt=Math.max(0,Math.min(0.05,(now-(frame._last||now-16.7))/1000));frame._last=now;
       lanes.forEach(l=>{
         const r=res[l];
         const s=sampleAt(r,t),ft=s.x*FT_PER_M;   // not clamped: cars carry through the stripe
@@ -16420,7 +16421,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         if(s.tl){const arr=marks[l]||(marks[l]=[]);const last=arr[arr.length-1];
           if(last&&ft-last.b<6)last.b=ft;else arr.push({a:ft,b:ft});}
         if(!wheelDist[l])wheelDist[l]=0;
-        wheelDist[l]+=(s.omega||0)*((r.car.tireD*0.0254)/2)*(1/60);
+        wheelDist[l]+=(s.omega||0)*((r.car.tireD*0.0254)/2)*fdt;
         stageState[l]={ft,g:gF,tl:s.tl,mph,color:LC[l],drive:r.car.drive,ups:s.ups,
           hold:s.hold||0,harsh:s.harsh,shifting:!!s.shifting,body:r.car.body,slip:s.slip||0,slipSpd:s.slipSpd||0,fric:s.fric||0,omega:s.omega||0,
           omegaDist:wheelDist[l],finished:(t>=r.et),rpm:s.rpm,gear:s.gear,a:s.a,wh:s.wh||0,t,bike:r.car.bike||0,launch:r.car.launch};
@@ -17083,7 +17084,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='65cdea71dd';let dismissed=null;
+(function(){const V='3332f8ecde';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
