@@ -687,18 +687,11 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
   <dialog id="garageDlg" aria-labelledby="gdTitle">
     <div class="gd">
       <h2 id="gdTitle">Save to my garage</h2>
-      <p class="gd-sub">Saves the car exactly as it is in that lane — its body, gauge cluster and sound, and the whole setup: power, gearing, weight, tyres, launch — so you can load it again next time.</p>
+      <p class="gd-sub">Saves the car exactly as it is in that lane — its body, gauge cluster, sound and drive modes, and the whole setup: power, gearing, weight, tyres, launch — so you can load it again next time.</p>
       <label for="gdName">Car name</label>
       <input type="text" id="gdName" maxlength="40" placeholder="e.g. My EcoBoost — tuned">
       <label for="gdLane">Take settings from</label>
       <select id="gdLane"></select>
-      <fieldset class="gd-modes"><legend>Drive modes</legend>
-        <label><input type="checkbox" value="normal" checked disabled> Normal</label>
-        <label><input type="checkbox" value="sport"> Sport</label>
-        <label><input type="checkbox" value="track"> Track</label>
-        <label><input type="checkbox" value="corsa"> Race / Corsa</label>
-        <label><input type="checkbox" value="drag"> Drag Strip</label>
-      </fieldset>
       <p class="gd-err" id="gdErr" role="alert"></p>
       <div class="gd-btns">
         <button type="button" id="gdCancel">Cancel</button>
@@ -15115,7 +15108,6 @@ function openGarage(editId){
   document.getElementById('gdTitle').textContent=ex?'Edit saved car':'Save to my garage';
   document.getElementById('gdOk').textContent=ex?'Save changes':'Save car';
   document.getElementById('gdName').value=src.name||'';
-  document.querySelectorAll('.gd-modes input').forEach(cb=>{cb.checked=cb.value==='normal'||(src.modes||[]).indexOf(cb.value)>=0;});
   document.getElementById('gdErr').textContent='';
   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
   document.getElementById('gdName').focus();
@@ -15135,7 +15127,7 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   const c=readCar(lane);
   const bad=validate(c);
   if(bad.length){err.textContent='That lane has a problem: '+bad[0];return;}
-  const modes=[...document.querySelectorAll('.gd-modes input')].filter(cb=>cb.checked).map(cb=>cb.value);
+  const modes=(c.modes&&c.modes.length?c.modes:carModes(lane)).slice();   // every drive mode the car comes with
   delete c.temp;
   // saved exactly as it is: its own body, gauge cluster, sound and character stay with it under any name
   Object.assign(c,{name,label:name,look:c.look||c.name,garage:true,modes,
@@ -17094,7 +17086,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='2e1eb5bdef';let dismissed=null;
+(function(){const V='6053a3cce5';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
