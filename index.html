@@ -15131,8 +15131,10 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   if(!name){err.textContent='Give your car a name.';document.getElementById('gdName').focus();return;}
   const lane=document.getElementById('gdLane').value;
   const c=readCar(lane);
-  const bad=validate(c);
-  if(bad.length){err.textContent='That lane has a problem: '+bad[0];return;}
+  // only a missing or impossible number stops a save; an odd but workable setup (a power peak past the redline,
+  // say) is the player's call, so it saves and just says so
+  const bad=validate(c),hard=bad.filter(m=>/enter /.test(m)),soft=bad.filter(m=>!/enter /.test(m));
+  if(hard.length){err.textContent='That lane has a problem: '+hard[0];return;}
   const modes=(c.modes&&c.modes.length?c.modes:carModes(lane)).slice();   // every drive mode the car comes with
   delete c.temp;
   // saved exactly as it is: its own body, gauge cluster, sound and character stay with it under any name
@@ -15151,7 +15153,7 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   setLane(lane,c);reset();refreshAll();          // the lane now shows the saved car
   populatePresets(document.getElementById('presetSearch').value);
   document.getElementById('presetPick').value='my:'+id;syncGarageBtns();
-  garageMsg(garageStorageOk?(replacing?'Updated “'+name+'”':'Saved “'+name+'” to your garage'):
+  garageMsg(garageStorageOk?(replacing?'Updated “'+name+'”':'Saved “'+name+'” to your garage')+(soft.length?' (note: '+soft[0].replace(/^[^:]*: /,'')+')':''):
     'Saved for this visit only — this browser is blocking storage',!garageStorageOk);
 });
 document.getElementById('garageDel').addEventListener('click',()=>{
@@ -17095,7 +17097,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6bce78ea21';let dismissed=null;
+(function(){const V='7b9bad8ac7';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
