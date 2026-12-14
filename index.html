@@ -3764,10 +3764,11 @@ function planPreRace(cars,lanes,onStrip,amb){
     // launch prep once this car is staged
     if(t>=o.tStaged&&seg.type!=='burnout'){
       const k=Math.min(1,(t-o.tStaged)/1.2);
-      if(c.launch!=='none'&&t>=o.tStaged){const e=ss(k);
-        out.rpm=850+(ls.rpm-850)*e+Math.sin(t*22)*38*e;
-        const kb=Math.min(1,(t-o.tStaged)/Math.max(0.5,P.green-o.tStaged));out.boost=ls.boost*kb*kb;out.load=0.85;
-        out.label=c.bike?(c.launch==='lc'?'LAUNCH CONTROL':'CLUTCH IN'):c.launch==='lc'?'LAUNCH CONTROL':'ON THE BRAKE';}
+      if(c.launch!=='none'&&t>=o.tStaged){
+        const H=launchHold(c,t-o.tStaged,ls.rpm,l==='A'?1.3:l==='B'?2.9:l==='C'?4.1:5.7);
+        out.rpm=H.rpm;out.cut=H.cut;out.pop=H.pop;out.g=H.g;out.load=H.load;out.style=H.style;out.hold=H.hold;
+        const kb=Math.min(1,(t-o.tStaged)/Math.max(0.5,P.green-o.tStaged));out.boost=ls.boost*kb*kb;
+        out.label=c.bike?(c.launch==='lc'?'LAUNCH CONTROL':'CLUTCH IN'):H.style==='bb'?'BRAKE BOOSTING':H.style==='tbrake'?'TRANSBRAKE':c.launch==='lc'?'LAUNCH CONTROL':'ON THE BRAKE';}
     }
     return out;
   };
@@ -3793,6 +3794,88 @@ function planPreRace(cars,lanes,onStrip,amb){
   };
   return P;
 }
+/* ---- Holding launch revs: how each kind of car sits on the line ----
+   hard   : a hard ignition-cut limiter (bikes, a transbrake). The revs hit the limit, the spark is cut, they fall a
+            few hundred rpm and climb back, 6-10 times a second, and every cut fires the unburnt charge: brap-brap-brap.
+   soft   : a factory soft-cut (manual V8 launch control, hot hatches). It drops random cylinders instead, so the
+            revs hover in a fast stutter barely a hundred rpm deep with a crackle running through it.
+   steady : drive-by-wire launch control in dual-clutch and paddle-shift cars. The ECU holds the revs on the
+            throttle and timing, so they sit dead still with only a faint hunt; the clutch packs pre-load a little.
+   loaded : a torque-converter automatic on launch control. The ECU sets the revs, but the engine is pushing
+            through the converter against the brakes, so the car squats as it would brake-boosting.
+   bb     : brake boosting. The driver holds the brake and feeds in throttle until the converter stalls. The
+            drivetrain winds up against the brakes: the rear squats, the nose rises and the body twists on its
+            mounts, the revs surge as the driver works the pedal, and the whole car shudders against the pads.
+   tbrake : a transbrake (Demon): converter-loaded like bb, but held on a hard-cut limiter, so it bounces too.
+   rider  : a person holding the revs by hand (no electronic launch): they wander and get blipped. */
+function launchStyle(c){
+  if(c.lcStyle)return c.lcStyle;
+  const I=IND[c.ind]||IND.na;if(I.electric||c.trans==='ecvt')return 'none';
+  if(c.bike)return c.launch==='lc'?'hard':'rider';
+  if(c.launch==='bb')return c.trans==='manual'?'rider':(/demon/i.test(c.name||'')?'tbrake':'bb');
+  if(c.launch==='lc'){if(/demon/i.test(c.name||''))return 'tbrake';
+    return c.trans==='manual'?'soft':c.trans==='auto'?'loaded':'steady';}
+  return 'none';}
+function hash01(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+/* The forces of holding a launch, worked out from the drivetrain - nothing here moves the body directly.
+   Torque converter (bb / loaded): it absorbs torque as the square of its speed, Ti = (rpm/K)^2, where the K factor
+   comes from the car's stall speed at full torque; held against the brakes the turbine is stopped, so the converter
+   multiplies by its stall ratio. Through first gear that is the driveshaft torque, and through the axle the torque
+   at the rear wheels. The brakes hold it two ways: the rear calipers clamp part of it straight to the rear uprights,
+   and the rest pushes the car forward against the front brakes, up to what the front tyres can grip (past that the
+   car would creep, so the rear brakes, pressed harder, take the remainder).
+   Those brake torques reach the body through the suspension: the anti-dive and anti-lift geometry carries a share
+   of each caliper's torque into the body as a nose-up moment, which the springs must react - the nose rises and
+   the tail settles. The driveshaft torque twists the body on its axle or subframe mounts.
+   Transbrake: two gears are applied at once inside the gearbox, so the torque never leaves it: no axle torque, no
+   squat, the car just sits and shakes. Clutch in (manual launch control, a bike): nothing reaches the wheels at
+   all; only the crank speeding up and slowing down at each limiter cut rocks the engine on its mounts.
+   Dual-clutch launch control pre-loads its clutch a little, so a little torque reaches the wheels. */
+function holdLoads(c,st,rpm,alpha){
+  const NM=1.35582,r=(c.tireD||27)*0.0254/2,mKg=(c.weight||3500)/2.20462,g1=(c.gears&&c.gears[0])||3,fd=c.fd||3.5,eta=0.92;
+  const df=Math.max(0.3,Math.min(0.7,(c.dist||55)/100)),Ie=c.bike?0.05:0.22;
+  const inert=Ie*alpha;                                   // crank acceleration reacted by the block (N·m)
+  const full=Math.max(1,torqueAt(c,Math.max(800,rpm))*NM);
+  let tds=0;
+  if(st==='bb'||st==='loaded'){
+    const sr=c.stallRpm||Math.max(1800,Math.min(2500,(c.redline||6000)*0.45));
+    const K=sr/Math.sqrt(Math.max(1,torqueAt(c,sr)*NM));
+    const Ti=Math.min(full,Math.pow(rpm/K,2));
+    tds=Ti*(c.stall||2)*g1;}
+  else if(st==='steady')tds=0.12*full*g1;
+  const Ta=tds*fd*eta;
+  if(!(Ta>0))return {ta:0,tbf:0,tbr:0,roll:inert,tds:0};
+  const frontHold=1.0*mKg*9.81*df*r;                       // what the front tyres can hold, as wheel torque
+  let tbf=Math.min(0.7*Ta,frontHold),tbr=Ta-tbf;            // brake bias ~70/30 front
+  return {ta:Ta,tbf,tbr,roll:tds+inert,tds};}
+// rpm, ignition cut, engine load and the drivetrain loads while holding, at d s after staging
+function holdRpm(c,st,d,set,seed){
+  const ssf=u=>u<=0?0:u>=1?1:u*u*(3-2*u),idle=850,out={rpm:set,cut:0,pop:-1};
+  const bounce=(f,depthFrac,cutLen,jit)=>{   // limiter bounce with an organic, slightly irregular rhythm
+    const ph=d*f+jit*(Math.sin(d*2.3+seed)+0.6*Math.sin(d*5.7+seed*2)),n=Math.floor(ph),x=ph-n;
+    const dep=set*depthFrac*(0.75+0.5*hash01(n+seed*97));
+    if(x<cutLen){const u=x/cutLen;out.rpm=set-dep*(1-(1-u)*(1-u));out.cut=1;out.pop=n;}
+    else{const u=(x-cutLen)/(1-cutLen);out.rpm=set-dep*(1-u);out.cut=0;}};
+  if(st==='hard'||st==='soft'||st==='tbrake'){
+    const up=ssf(d/(st==='tbrake'?0.8:0.35));   // foot to the floor: the revs flare straight to the limiter
+    if(up<1)out.rpm=idle+(set-idle)*up;
+    else if(st==='soft'){bounce(16,0.03,0.3,0.25);out.cut*=0.55;}
+    else bounce(c.bike?11:8,c.bike?0.06:0.075,0.24,0.18);
+    return out;}
+  if(st==='steady'||st==='loaded'){
+    const e=ssf(d/0.7);out.rpm=idle+(set-idle)*e+e*(22*Math.sin(d*2*Math.PI*2.1+seed)+9*Math.sin(d*2*Math.PI*5.3));return out;}
+  if(st==='bb'){   // the driver squeezes the throttle in over about a second, then holds it there by foot, never perfectly
+    const e=ssf(d/1.1),surge=Math.sin(d*2*Math.PI*0.85+seed)+0.45*Math.sin(d*2*Math.PI*1.9+seed*3);
+    out.rpm=idle+(set-idle)*e+e*55*surge;return out;}
+  if(st==='rider'){
+    const e=ssf(d/0.6),w=Math.sin(d*2*Math.PI*1.7+seed)+0.6*Math.sin(d*2*Math.PI*3.9+seed*2)+0.35*Math.sin(d*2*Math.PI*0.6);
+    out.rpm=idle+(set-idle)*e*(1+0.045*w);return out;}
+  out.rpm=idle+(set-idle)*ssf(d/1.2)+Math.sin(d*22)*38;return out;}
+function launchHold(c,d,set,seed){
+  const st=launchStyle(c),H=holdRpm(c,st,d,set,seed),dt=1/240,H0=holdRpm(c,st,Math.max(0,d-dt),set,seed);
+  const alpha=(H.rpm-H0.rpm)/dt*2*Math.PI/60;
+  const load=st==='bb'||st==='loaded'||st==='tbrake'?Math.min(1,0.88+0.12*Math.min(1,d/1.1)):st==='rider'?0.6:st==='steady'?0.85:0.9;
+  return {style:st,rpm:H.rpm,cut:H.cut,pop:H.pop,load,g:0,hold:c.bike?null:holdLoads(c,st,H.rpm,alpha)};}
 function launchState(c){
   const I=IND[c.ind]||IND.na;
   if(!I.boosted)return{rpm:c.launch==='none'?900:Math.min(c.launchRpm,c.redline*0.9),boost:1,cap:null};
@@ -14762,6 +14845,10 @@ function stepSusp(l,c,dt){
     tgtF=-transfer/(P.df*wf*wf)*(1-P.ad);
     tgtR= transfer/((1-P.df)*wr*wr)*(1-P.al);
   }
+  /* holding a launch: the caliper torques the anti-dive / anti-lift geometry passes into the body make a nose-up
+     moment the springs react (front extends, rear compresses), per unit mass like a load transfer */
+  if(c.hold&&!(a>0)){const M=(P.ad||0)*c.hold.tbf+(P.al||0)*c.hold.tbr,tr=M/(P.L*P.m);
+    tgtF+=-tr/(P.df*wf*wf);tgtR+=tr/((1-P.df)*wr*wr);}
   tgtF*=M_TO_U;tgtR*=M_TO_U;
   if(a>0&&rearDriven)tgtR+=gEff*P.tireSquat*IN_TO_U;
   if(a>0&&frontDriven&&!rearDriven)tgtF+=gEff*P.tireSquat*0.5*IN_TO_U;
@@ -14773,7 +14860,7 @@ function stepSusp(l,c,dt){
     if(P.dragLift){s.pend=kk;s.pendT=0;}
     else{s.vr-=kk*wr*0.08*IN_TO_U*10;s.vf+=kk*wf*0.05*IN_TO_U*10;}}
   /* torque-reaction roll: driveshaft torque = wheel torque / final drive; the body twists against its roll stiffness */
-  {const tq=Math.max(0,a)*P.m*P.rw/P.fd*(c.shifting?0.6:1),tgtRoll=Math.min(0.045,tq*P.rollK/P.Kroll);
+  {const tq=c.hold?c.hold.roll:Math.max(0,a)*P.m*P.rw/P.fd*(c.shifting?0.6:1),tgtRoll=Math.max(-0.02,Math.min(0.045,tq*P.rollK/P.Kroll));
    const wro=2*Math.PI*P.ff*1.1;s.vro=(s.vro||0)+(wro*wro*(tgtRoll-(s.ro||0))-2*P.z*wro*(s.vro||0))*dt;s.ro=(s.ro||0)+s.vro*dt;}
   /* wheel hop: when the driven tyres break loose hard at low speed the axle winds up and lets go over and over */
   {const ss=c.slipSpd||0,hopping=ss>0.8&&ss<6&&(c.g||0)>0.15&&(c.mph||0)<45&&P.drive!=='fwd';   // hop on grip-slip-grip, not in a steady smoky spin
@@ -16277,9 +16364,14 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         // driven wheels turn with the car, or far faster when they are spinning in the burnout
         const dFt=Math.abs(ft-(stage[l]._ft!=null?stage[l]._ft:ft));stage[l]._ft=ft;
         stage[l]._wd=(stage[l]._wd||0)+(P.burnMs>0?P.burnMs*dtF:dFt*FT_M);
-        stageState[l]={ft,g:P.g,tl:P.tl,mph,color:LC[l],drive:c.drive,body:c.body,
+        stageState[l]={ft,g:P.g,hold:P.hold||null,tl:P.tl,mph,color:LC[l],drive:c.drive,body:c.body,
           slip:P.tl?2:0,slipSpd:P.tl?12:0,fric:P.fric,omega:1,omegaDist:stage[l]._wd};
-        stage[l]._label=P.label;stage[l]._slip=P.slip;stage[l]._load=P.load;
+        stage[l]._label=P.label;stage[l]._slip=P.slip;stage[l]._load=P.load;stage[l]._cut=P.cut||0;
+        // every limiter cut fires the unburnt charge in the exhaust; drive-by-wire holds crackle now and then
+        {const vo=voices[l];if(vo){
+          if(P.pop!=null&&P.pop>=0&&P.pop!==stage[l]._pop){stage[l]._pop=P.pop;
+            const st=P.style;vo.cutBlat(st==='soft'?0.16:(c.bike?0.32:0.42)*(0.8+0.4*hash01(P.pop)),rpm);}
+          if((P.style==='steady'||P.style==='loaded')&&(c.burble||0)>0&&Math.random()<dtF*1.6)vo.burble(0.1*c.burble);}}
         setTyreReadout(l,PRE.tyreAt(l,el),c.tire);
       }
       ['','-2','-3'].forEach(k=>{const led=document.getElementById('nd-rpm-'+l+k);if(led){led._shift=0;led._st=null;}});   // staging: shift lights sweep to the redline
@@ -16296,7 +16388,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
       if(sw){sw.textContent=dig?stage[l]._label:'ROLLING · GEAR '+(gearIdx+1);
         sw.className='slipwarn'+(dig&&stage[l]._slip>0?' hot':'');}
       const vo=voices[l];
-      if(vo)vo.update(rpm,dig?stage[l]._load:0.55,boost,dig?stage[l]._slip:0,false,mph);
+      if(vo)vo.update(rpm,dig?stage[l]._load:0.55,boost,dig?stage[l]._slip:0,dig?(stage[l]._cut||0):0,mph);
     });
     const st={total:D};lanes.forEach(l=>st[l]=stageState[l]);drawStage(st);
     anim=requestAnimationFrame(stageFrame);
@@ -16988,7 +17080,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='b2d98950a2';let dismissed=null;
+(function(){const V='d1f6f37e28';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
