@@ -541,6 +541,12 @@ font:inherit;color:inherit;cursor:pointer;transition:transform .25s var(--ease),
 .gx-cb b{display:block;font:600 18px/1.15 'Barlow Condensed',sans-serif;margin:1px 0 7px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em}
 .gx-st{display:flex;flex-wrap:wrap;gap:4px}
 .gx-st span{font:600 11px 'Roboto Mono',monospace;color:#cfd4dc;background:#1d222b;border:1px solid #2a303b;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.gx-del{position:absolute;right:8px;top:8px;z-index:3;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.18);opacity:.85;transition:background .15s,opacity .15s}
+.gx-del svg{width:16px;height:16px}.gx-del:hover{background:#c8352b;opacity:1}
+.gx-delq{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(11,13,17,.92);color:#fff;font:600 15px 'Inter',sans-serif;border-radius:inherit}
+.gx-card.asking .gx-delq{display:flex}.gx-delq>span{display:flex;gap:8px}
+.gx-dno,.gx-dyes{padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;border:1px solid var(--line)}
+.gx-dyes{background:#d63b2f;border-color:#d63b2f}.gx-dno:hover{background:rgba(255,255,255,.08)}
 .gx-card .gx-tag{position:absolute;right:8px;top:8px;font:700 10.5px 'Inter',sans-serif;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.15)}
 .gx-card .gx-in{position:absolute;left:8px;top:8px;font:700 10.5px 'Inter',sans-serif;padding:3px 8px;border-radius:999px;color:#0b0d11;background:var(--lc)}
 .gx-card:disabled{cursor:not-allowed;opacity:.55}
@@ -15151,7 +15157,10 @@ document.getElementById('gdOk').addEventListener('click',()=>{
 document.getElementById('garageDel').addEventListener('click',()=>{
   const k=document.getElementById('presetPick').value||'';if(!k.startsWith('my:'))return;
   const e=garageGet(k.slice(3));if(!e)return;
-  if(!confirm('Delete “'+e.car.name+'” from your garage?'))return;
+  // browsers hosting the game can block confirm(), so ask on the button itself: tap again within 3 s
+  const btn=document.getElementById('garageDel');
+  if(!btn._arm){btn._arm=true;btn.textContent='Tap again to delete';clearTimeout(btn._t);btn._t=setTimeout(()=>{btn._arm=false;btn.textContent='Delete';},3000);return;}
+  btn._arm=false;clearTimeout(btn._t);btn.textContent='Delete';
   garageWrite(garageList().filter(x=>x.id!==e.id));
   populatePresets(document.getElementById('presetSearch').value);
   garageMsg('Deleted “'+e.car.name+'”');
@@ -17086,7 +17095,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6053a3cce5';let dismissed=null;
+(function(){const V='6bce78ea21';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -17269,6 +17278,8 @@ function card(e,i){const v=e.v,st=statsOf(v),L=inLaneOf(v.name);
   return '<button type="button" class="gx-card" data-k="'+esc(e.k)+'" style="--i:'+Math.min(i,24)+(L?';--lc:'+LANE_COLORS[L]:'')+'"'+(e.ready?'':' disabled aria-disabled="true"')+'>'+
     '<div class="gx-th load" data-th="'+esc(e.k)+'"></div>'+
     (L?'<span class="gx-in">'+laneLabel(L)+'</span>':'')+(e.ready?'':'<span class="gx-tag">Coming soon</span>')+
+    (e.k.startsWith('my:')?'<span class="gx-del" role="button" tabindex="0" data-del="'+esc(e.k.slice(3))+'" aria-label="Delete '+esc(v.name)+'" title="Delete from my garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span>'+
+      '<span class="gx-delq"><b>Delete this car?</b><span><span class="gx-dno" role="button" tabindex="0" data-delno="1">Keep</span><span class="gx-dyes" role="button" tabindex="0" data-delyes="'+esc(e.k.slice(3))+'">Delete</span></span></span>':'')+
     '<div class="gx-cb"><small>'+esc([yearOf(v),e.mfr].filter(Boolean).join(' · '))+'</small><b>'+esc(shortName(v))+'</b>'+
     '<div class="gx-st">'+st.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div></div></button>';}
 const fam=(v,m)=>{try{return modelFamily(v.name,m);}catch(e){return '';}};
@@ -17335,7 +17346,14 @@ gx.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c){GX.cat=c.dataset.c;GX.brand=null;gxDraw();return;}
   const mo=e.target.closest('[data-more]');if(mo){GX.allMakes=mo.dataset.more==='1';gxDraw();return;}
   const b=e.target.closest('[data-b]');if(b){GX.brand=b.dataset.b||null;gxDraw();return;}
-  const cd=e.target.closest('.gx-card');if(cd&&!cd.disabled)gxLoad(cd.dataset.k);});
+  // deleting a saved car: the bin asks inside the card, so nothing is lost by a stray tap
+  const dl=e.target.closest('[data-del]');if(dl){e.stopPropagation();const cdd=dl.closest('.gx-card');gBody.querySelectorAll('.gx-card.asking').forEach(x=>{if(x!==cdd)x.classList.remove('asking');});cdd.classList.add('asking');return;}
+  if(e.target.closest('[data-delno]')){e.target.closest('.gx-card').classList.remove('asking');return;}
+  const dy=e.target.closest('[data-delyes]');if(dy){const id=dy.dataset.delyes,en=garageGet(id);
+    garageWrite(garageList().filter(x=>x.id!==id));try{populatePresets('');}catch(_){}if(typeof syncGarageBtns==='function')syncGarageBtns();
+    gxDraw();toast('Deleted “'+((en&&en.car.name)||'car')+'” from your garage');return;}
+  const cd=e.target.closest('.gx-card');if(cd&&!cd.disabled){if(cd.classList.contains('asking')){cd.classList.remove('asking');return;}gxLoad(cd.dataset.k);}});
+gx.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-del],[data-delno],[data-delyes]')){e.preventDefault();e.target.click();}});
 let fT=0;$('#gxFind',gx).addEventListener('input',e=>{clearTimeout(fT);fT=setTimeout(()=>{GX.q=e.target.value;gxDraw();},120);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gx.hidden&&!QS.open)gxClose();});
 
