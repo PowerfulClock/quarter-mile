@@ -7030,7 +7030,7 @@ function setNeedle(id,frac){const el=document.getElementById(id);if(!el)return;
     const pos=bar==='spd'?bmwSpdPos(f*parseFloat(el.dataset.max||200)):bar==='mspd'?mbmwSpdPos(f*parseFloat(el.dataset.max||200)):f;
     const y0=parseFloat(el.dataset.y0),y1=parseFloat(el.dataset.y1),h=(y0-y1)*pos;
     const r=document.getElementById(el.dataset.clip);
-    if(r){r.setAttribute('y',(y0-h-6).toFixed(1));r.setAttribute('height',(h+12).toFixed(1));
+    if(r){const up=el.dataset.tk?0:6;r.setAttribute('y',(y0-h-up).toFixed(1));r.setAttribute('height',(h+6+up).toFixed(1));
       if(pos<=0.001)r.setAttribute('height','0');}
     if(el.dataset.tk){const t=document.getElementById(el.dataset.tk);if(t){const q=t.dataset,y=y0-h,vx=+q.vx,vy=+q.vy,ex=+q.ex,bw=+q.bw;
       let x=vx+(ex-vx)*(y<=vy?(vy-y)/(vy-q.ty):(y-vy)/(q.by-vy));let x2=x+bw;if(q.side==='1'){x=440-x;x2=440-x2;}
@@ -17192,7 +17192,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='9375f222cc';let dismissed=null;
+(function(){const V='233614af5e';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
