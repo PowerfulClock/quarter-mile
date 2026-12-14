@@ -1328,7 +1328,7 @@ function audio3D(){
 function audioCtx(){
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
     AC.master=AC.createGain();AC.master.gain.value=volGain(volSetting());AC.master.connect(AC.destination);}
-  if(AC.state==='suspended')AC.resume();
+  if(AC.state!=='running'&&AC.state!=='closed'&&!document.hidden){const q=AC.resume();if(q&&q.catch)q.catch(()=>{});}
   return AC;
 }
 function makeWave(ctx,cfg){
@@ -1880,7 +1880,7 @@ function startVoices(A,B){
 }
 function stopVoices(){['A','B','C','D'].forEach(k=>{if(voices[k]){voices[k].stop();voices[k]=null;}});}
 function startVoicesN(cars,lanes){
-  stopVoices();
+  stopVoices();_vArgs=[cars,lanes];
   if(!soundOn())return;
   const ctx=audioCtx();if(!ctx)return;
   const n=lanes.length;
@@ -1891,6 +1891,28 @@ function startVoicesN(cars,lanes){
     if(burbxKind(c))burbxLoad(ctx);
   });
 }
+/* Leaving the tab or app: the browser suspends (or on iOS "interrupts") the audio context and
+   doesn't always bring it back. Suspend it ourselves while hidden, resume on return, and resume
+   again on the next tap or key (iOS only allows it from a gesture). If it still won't run, the
+   context is dead: replace it and restart the engine voices that were playing. */
+let _vArgs=null;
+function audioWake(gesture){
+  if(!AC||document.hidden||AC.state==='running')return;
+  try{const q=AC.resume();if(q&&q.catch)q.catch(()=>{});}catch(e){}
+  if(gesture)setTimeout(()=>{if(AC&&AC.state!=='running'&&!document.hidden)audioRebuild();},450);
+}
+function audioRebuild(){
+  const old=AC,live=Object.keys(voices).some(k=>voices[k]);
+  try{stopVoices();}catch(e){}
+  try{old.close();}catch(e){}
+  AC=null;BURBX.p=null;BURBX.sets=null;
+  if(live&&_vArgs&&soundOn())startVoicesN(_vArgs[0],_vArgs[1]);else audioCtx();
+}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;
+  if(document.hidden){try{const q=AC.suspend();if(q&&q.catch)q.catch(()=>{});}catch(e){}}else audioWake(false);});
+window.addEventListener('pageshow',()=>audioWake(false));
+window.addEventListener('focus',()=>audioWake(false));
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>audioWake(true),{capture:true,passive:true}));
 const P0={gripAdj:1.0,stall:2.0,launch:'lc',launchRpm:2800,shiftMode:'fastest',shiftRpm:0};
 const PRESETS={
  mustang25eco:Object.assign({},P0,{engSound:"i4",modes:['normal','sport','track','drag'],mode:'normal',body:'mustang',name:"2025 Mustang EcoBoost",hp:315,hpRpm:5500,tq:350,tqRpm:3000,redline:6300,
@@ -17192,7 +17214,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='1f2883fe10';let dismissed=null;
+(function(){const V='c7d6f2e1b7';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
