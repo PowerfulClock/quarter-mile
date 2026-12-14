@@ -6811,7 +6811,7 @@ function buildClusters(){
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
     const EXTRA=['charger11','charger15','chall11','chall15','accord','accord9','s650','mustangD','mustang6','mustang5','camaro6','camaro5','acura17','acura21','bmwm5','bmwcurved','bmwmcurved'];
-    if(cs){if(NEWC[cs]||EXTRA.indexOf(cs)>=0)nstyle=cs;}
+    if(cs){if(NEWC[cs]||EXTRA.indexOf(cs)>=0)nstyle=cs;else if(cs==='bmw')nstyle='bmwmcurved';}
     else{for(const k in NEWC)if(NEWC[k].test(nm)){nstyle=k;break;}
       if(!nstyle&&isAcc)nstyle=(yr&&yr<=2017)?'accord9':'accord';
       if(!nstyle&&/mustang|shelby/i.test(nm)&&yr)nstyle=yr>=2024?'s650':(yr>=2021||/gt500/i.test(nm))?'mustangD':yr>=2015?'mustang6':yr>=2005?'mustang5':null;
@@ -6821,7 +6821,7 @@ function buildClusters(){
       if(!nstyle&&/challenger/i.test(nm)&&yr>=2015)nstyle='chall15';
       if(!nstyle&&/camaro/i.test(nm)&&yr)nstyle=yr>=2016?'camaro6':yr>=2010?'camaro5':null;
       if(!nstyle&&/acura/i.test(nm)&&yr)nstyle=yr>=2021?'acura21':'acura17';
-      if(!nstyle&&/\bbmw\b/i.test(nm)){if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023&&/\bM[234]\b/.test(nm)||/\bM8\b/.test(nm))nstyle='bmwmcurved';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';}}
+      if(!nstyle&&/\bbmw\b/i.test(nm)){if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023&&/\bM[234]\b/.test(nm)||/\bM8\b/.test(nm))nstyle='bmwmcurved';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';else nstyle='bmwmcurved';}}
     const darkCluster=!!nstyle||muscle||chevy||pony||porsche||audi||bmw||durango||vetteC8||vetteC7||lambo;
     // the Durango speedo reads to 140 mph; SRT models print 200
     const durSpd=/srt|hellcat|392/i.test(nm)?200:140;
@@ -17192,7 +17192,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7307924e61';let dismissed=null;
+(function(){const V='1f2883fe10';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
