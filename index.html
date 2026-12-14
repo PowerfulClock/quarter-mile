@@ -1917,7 +1917,10 @@ const SHIFT_SND={
   /* auto: a modern 6-10 speed at full throttle. A short torque phase (the oncoming clutch takes the load
      and the revs hold), then the inertia phase: the ECU pulls ignition timing, the note drops away and
      the revs fall quickly, then the torque is handed back and the engine swells into the next gear. */
-  auto:{trim:true,fall:p=>p<0.1?1-0.04*p/0.1:0.96*expFall((p-0.1)/0.9,2.6),cut:p=>p<0.1?0.6*p/0.1:p<0.72?0.6:Math.max(0,0.6*(1-(p-0.72)/0.28)),bov:0.5,blat:0},
+  /* auto: the same lift as a manual - the full-throttle note drops out and the engine's own overrun note comes
+     through - but there's no clutch to wait for: the revs snap down to the next gear in the first third of the
+     shift and the power is back by halfway. */
+  auto:{fall:p=>expFall(p,5.5),cut:p=>p<0.03?p/0.03:p<0.32?1:Math.max(0,1-(p-0.32)/0.2),bov:0.5,blat:0},
   dct:{fall:p=>expFall(p,6),cut:p=>p<0.03?p/0.03:p<0.3?1:Math.max(0,1-(p-0.3)/0.25),bov:0.8,blat:0.55},
   amt:{fall:p=>expFall(p,5),cut:p=>p<0.6?1:Math.max(0,1-(p-0.6)/0.3),bov:0.8,blat:1},
   ecvt:{fall:p=>1-p,cut:()=>0,bov:0,blat:0}};
@@ -1925,7 +1928,7 @@ function shiftSnd(car){if(car&&car.bike)return (car.qs?SHIFT_SND.dct:SHIFT_SND.m
   const P=SHIFT_SND[(car&&car.trans)||'auto']||SHIFT_SND.auto;
   // the sportier the drive mode, the harder an automatic cuts the torque and the firmer the shift sounds
   if(P===SHIFT_SND.auto){const k=({sport:1.12,track:1.25,drag:1.25,corsa:1.25})[car&&car.mode]||1;
-    if(k!==1)return {trim:true,fall:P.fall,cut:p=>Math.min(1,P.cut(p)*k),bov:P.bov,blat:0};}
+    if(k!==1)return {fall:P.fall,cut:p=>{const c=P.cut(p*k);return p*k>=1?0:c;},bov:P.bov,blat:0};}   // sportier modes: the same snap, sooner
   return P;}
 // upshift windows in a race trace: when each shift starts and ends and the revs at both ends
 function shiftWins(r){if(r._sw)return r._sw;const T=r.trace||[],W=[];
@@ -17154,7 +17157,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='06f737f1e7';let dismissed=null;
+(function(){const V='1964bcb76e';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
