@@ -3522,10 +3522,13 @@ function validate(c){
     redline:'redline',fd:'final drive',weight:'weight',tireD:'tyre diameter'};
   for(const k in req)if(isNaN(c[k])||c[k]<=0)e.push((c.label||c.name)+': enter a valid '+req[k]+'.');
   if(!c.gears.length)e.push((c.label||c.name)+': enter at least one gear ratio.');
-  if(c.hpRpm>c.redline)e.push((c.label||c.name)+': horsepower peak is above the redline.');
-  if(c.tqRpm>c.redline)e.push((c.label||c.name)+': torque peak is above the redline.');
   return e;
 }
+// odd but workable: the engine just never reaches that peak. Worth a note, never a block.
+function carNotes(c){const e=[];
+  if(c.hpRpm>c.redline)e.push('horsepower peak is above the redline');
+  if(c.tqRpm>c.redline)e.push('torque peak is above the redline');
+  return e;}
 function bestGearFor(c,mph){
   const r=(c.tireD*0.0254)/2,v=mph/MPH_PER_MS;
   let best=0,bestF=-1;
@@ -15133,7 +15136,7 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   const c=readCar(lane);
   // only a missing or impossible number stops a save; an odd but workable setup (a power peak past the redline,
   // say) is the player's call, so it saves and just says so
-  const bad=validate(c),hard=bad.filter(m=>/enter /.test(m)),soft=bad.filter(m=>!/enter /.test(m));
+  const hard=validate(c),soft=carNotes(c);
   if(hard.length){err.textContent='That lane has a problem: '+hard[0];return;}
   const modes=(c.modes&&c.modes.length?c.modes:carModes(lane)).slice();   // every drive mode the car comes with
   delete c.temp;
@@ -15153,7 +15156,7 @@ document.getElementById('gdOk').addEventListener('click',()=>{
   setLane(lane,c);reset();refreshAll();          // the lane now shows the saved car
   populatePresets(document.getElementById('presetSearch').value);
   document.getElementById('presetPick').value='my:'+id;syncGarageBtns();
-  garageMsg(garageStorageOk?(replacing?'Updated “'+name+'”':'Saved “'+name+'” to your garage')+(soft.length?' (note: '+soft[0].replace(/^[^:]*: /,'')+')':''):
+  garageMsg(garageStorageOk?(replacing?'Updated “'+name+'”':'Saved “'+name+'” to your garage')+(soft.length?' (note: '+soft[0]+')':''):
     'Saved for this visit only — this browser is blocking storage',!garageStorageOk);
 });
 document.getElementById('garageDel').addEventListener('click',()=>{
@@ -17097,7 +17100,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7b9bad8ac7';let dismissed=null;
+(function(){const V='26e77267c3';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
