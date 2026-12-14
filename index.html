@@ -6320,6 +6320,95 @@ function displayBMWCurved(l,c,tk,rf){
     '<rect x="2" y="2" width="436" height="176" rx="12" fill="url(#bcbg'+l+')"/>');
 }
 
+/* BMW M curved display (G87 M2, G80 M3, G82 M4, 2023+), M view: chevron speed and rev
+   scales in blue and red with the level filling up the band, labels outside (speed
+   0-100 in 20s then 120/160/200, revs 0-8 in red), a blue hexagon panel in the middle
+   with faded M stripes, big speed and gear, boost and coolant bars in the centre, fuel
+   and oil-temperature bars on the lower edges, and the status row underneath. */
+const MBMW_SPD=[0,20,40,60,80,100,120,160,200];
+function mbmwSpdPos(mph){if(mph<=0)return 0;
+  for(let i=1;i<MBMW_SPD.length;i++)if(mph<=MBMW_SPD[i])return (i-1+(mph-MBMW_SPD[i-1])/(MBMW_SPD[i]-MBMW_SPD[i-1]))/(MBMW_SPD.length-1);
+  return 1;}
+function displayBMWMCurved(l,c,tk,rf){
+  const o=[],TY=30.6,VY=74.6,BY=144.5,VX=41.2,EX=70.5,BW=12,L0=140.6,L1=37.4;
+  const ox=y=>VX+(EX-VX)*(y<=VY?(VY-y)/(VY-TY):(y-VY)/(BY-VY));
+  const mx=x=>440-x, P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const band=s=>{const q=[[ox(TY),TY],[VX,VY],[ox(BY),BY],[ox(BY)+BW,BY],[VX+BW,VY],[ox(TY)+BW,TY]];return s?q.map(p=>[mx(p[0]),p[1]]):q;};
+  const edge=s=>{const q=[[ox(TY),TY],[VX,VY],[ox(BY),BY]];return s?q.map(p=>[mx(p[0]),p[1]]):q;};
+  // centre hexagon panel
+  const pt=39,pb=139,pnl=[[ox(pt)+15,pt],[VX+15,VY],[ox(pb)+15,pb]];
+  const panel=P(pnl.concat(pnl.slice().reverse().map(p=>[mx(p[0]),p[1]])));
+  o.push('<polygon points="'+P([[ox(TY)-4,TY-6],[VX-6,VY],[ox(BY)-4,BY+4],[mx(ox(BY)-4),BY+4],[mx(VX-6),VY],[mx(ox(TY)-4),TY-6]])+'" fill="#060a16"/>');
+  o.push('<polygon points="'+panel+'" fill="url(#mbp'+l+')"/>');
+  // faint honeycomb across the panel
+  let hx='';for(let r=0;r<4;r++)for(let k=0;k<8;k++){const cx=96+k*36+(r%2?18:0),cy=40+r*30;
+    hx+='<polygon points="'+P([0,60,120,180,240,300].map(a=>[cx+20*Math.cos(a*Math.PI/180),cy+20*Math.sin(a*Math.PI/180)]))+'"/>';}
+  o.push('<g clip-path="url(#mbpc'+l+')"><g fill="none" stroke="#5a86e0" stroke-width="0.7" opacity="0.22">'+hx+'</g>');
+  // M stripes, slanting down to the left and fading out
+  [['#8cc4ff',211,224],['#2b3aa6',224,244],['#e2283a',244,264]].forEach(s=>o.push('<polygon points="'+P([[s[1],pt],[s[2],pt],[s[2]-30,pt+84],[s[1]-30,pt+84]])+'" fill="'+s[0]+'" opacity="0.55" mask="url(#mbm'+l+')"/>'));
+  o.push('</g>');
+  // band backgrounds, fills and outlines
+  o.push('<polygon points="'+P(band(0))+'" fill="#0a1636"/>','<polygon points="'+P(band(1))+'" fill="#1c0a10"/>');
+  o.push('<g id="nd-spd-'+l+'" data-bar="mspd" data-max="200" data-y0="'+L0+'" data-y1="'+L1+'" data-clip="mbcs'+l+'-r" data-tk="mbts'+l+'"><polygon points="'+P(band(0))+'" fill="url(#mbsg'+l+')" clip-path="url(#mbcs'+l+')"/></g>');
+  o.push('<g id="nd-rpm-'+l+'" data-bar="lin" data-y0="'+L0+'" data-y1="'+L1+'" data-clip="mbcr'+l+'-r" data-tk="mbtr'+l+'"><polygon points="'+P(band(1))+'" fill="#f0222c" clip-path="url(#mbcr'+l+')"/></g>');
+  const tick=(id,s)=>'<line id="'+id+'" data-vx="'+VX+'" data-vy="'+VY+'" data-ex="'+EX+'" data-ty="'+TY+'" data-by="'+BY+'" data-bw="'+BW+'" data-side="'+s+'" x1="'+(s?mx(ox(L0)):ox(L0)).toFixed(1)+'" y1="'+L0+'" x2="'+(s?mx(ox(L0)+BW):ox(L0)+BW).toFixed(1)+'" y2="'+L0+'" stroke="#fff" stroke-width="1.6"/>';
+  o.push(tick('mbts'+l,0),tick('mbtr'+l,1));
+  o.push('<polyline points="'+P(edge(0))+'" fill="none" stroke="#2f8cff" stroke-width="1.6" filter="url(#mbgl'+l+')"/>',
+    '<polyline points="'+P(edge(1))+'" fill="none" stroke="#ff2a2a" stroke-width="1.6" filter="url(#mbgl'+l+')"/>');
+  const ry=L0-(L0-L1)*rf;
+  if(rf>0&&rf<1)o.push('<polyline points="'+P([[mx(ox(ry)),ry]].concat(ry>VY?[[mx(VX),VY]]:[]).concat([[mx(ox(TY)),TY]]))+'" fill="none" stroke="#ff3030" stroke-width="3.4"/>');
+  // top and bottom rails
+  o.push('<path d="M'+EX+' '+TY+' H151" stroke="#2f8cff" stroke-width="1.3"/>','<path d="M'+mx(EX)+' '+TY+' H289" stroke="#ff2a2a" stroke-width="1.3"/>',
+    '<path d="M'+EX+' '+BY+' H214" stroke="#2f8cff" stroke-width="2.4" filter="url(#mbgl'+l+')"/>','<path d="M226 '+BY+' H'+mx(EX)+'" stroke="#ff2a2a" stroke-width="2.4" filter="url(#mbgl'+l+')"/>');
+  o.push(T(78,26,'mph',6,'#3d8bff',{w:500}),T(347,26,'1/min x 1000',5.6,'#ff5a50',{w:500}));
+  // scale numerals
+  MBMW_SPD.forEach((v,i)=>{const y=L0-(L0-L1)*i/8;o.push(T(ox(y)-5,y+3.2,v,8.6,'#f2f4fa',{anchor:'end',w:600}));});
+  for(let i=0;i<=tk;i++){if(tk>12&&i%2)continue;const y=L0-(L0-L1)*i/tk;o.push(T(mx(ox(y))+5,y+3.2,i,8.6,i/tk>=rf-1e-6&&rf>0?'#ff3a30':'#ff6a5c',{anchor:'start',w:600}));}
+  // speed and gear
+  const man=c.trans==='manual';
+  o.push(T(116,86,'0',23,'#fff',{id:'cl-mph-'+l,w:700}),T(116,95,'mph',6,'#3d8bff',{w:500}),
+    T(341,86,'N',23,'#fff',{id:'cl-gear2-'+l,w:700,extra:' data-pre="'+(man?'':'D')+'"'}));
+  // boost and coolant
+  const turbo='<g transform="translate(181.6,79)" fill="none" stroke="#e8ecf6" stroke-width="0.9"><circle r="3.4"/><path d="M0 -1.2 A1.2 1.2 0 1 1 -1.2 0"/><path d="M3.4 -1 H5.6 V1 H3"/></g>';
+  const cool='<g transform="translate(181.6,94)" stroke="#e8ecf6" stroke-width="0.9" fill="none"><path d="M0 -3.8 V1.5"/><path d="M0 -3 H1.6 M0 -1.6 H1.6"/><path d="M-3.6 3 Q-1.8 2 0 3 T3.6 3"/></g>';
+  o.push(turbo,cool);
+  [['0.0',201],['1.0',225.6],['2.0',248]].forEach(t=>o.push(T(t[1],80,t[0],6.2,'#f2f4fa',{w:600})));o.push(T(262,80,'bar',5,'#cfd6e8',{w:500}));
+  o.push('<path d="M193 83.2 H266" stroke="#7d879c" stroke-width="1.1"/>','<rect id="nd-rpm-'+l+'-2" data-hbar="1" data-w="73" x="193" y="82.4" width="0" height="1.8" fill="#fff"/>');
+  [['150',201],['210',225.6],['270',248]].forEach(t=>o.push(T(t[1],95,t[0],6.2,'#f2f4fa',{w:600})));o.push(T(262,95,'°F',5,'#cfd6e8',{w:500}));
+  o.push('<path d="M193 98.3 H240" stroke="#c9d0de" stroke-width="1.1"/>','<path d="M241 98.3 H257" stroke="#ff2a2a" stroke-width="1.6"/>','<rect x="193" y="97.5" width="32.6" height="1.8" fill="#fff"/>');
+  // fuel (left) and oil temperature (right) on the panel's lower edges
+  const vbar=(s,fill)=>{const a=s?[mx(80),100]:[80,100],b=s?[mx(91),139]:[91,139],f=[a[0]+(b[0]-a[0])*(1-fill),a[1]+(b[1]-a[1])*(1-fill)];
+    return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#59606e" stroke-width="3.6"/><line x1="'+f[0].toFixed(1)+'" y1="'+f[1].toFixed(1)+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#eef0f4" stroke-width="3.6"/>';};
+  o.push(vbar(0,0.55),vbar(1,0.5));
+  o.push(T(95,104,'1',6.2,'#f2f4fa',{w:600}),T(101.5,122,'1/2',6,'#f2f4fa',{w:600}),T(112.5,139,'0',6.2,'#f2f4fa',{w:600}),
+    '<g transform="translate(104.5,128.6)" fill="#f2f4fa"><rect x="-1.8" y="-2.4" width="3" height="4.2" rx="0.4"/><path d="M1.2 -1.6 L2.6 -0.6 V1.4" stroke="#f2f4fa" stroke-width="0.6" fill="none"/></g>');
+  o.push(T(342.3,104,'300',6.2,'#f2f4fa',{w:600}),T(342.3,112,'°F',5,'#f2f4fa',{w:500}),T(332.8,122,'210',6.2,'#f2f4fa',{w:600}),T(321.5,139,'120',6.2,'#f2f4fa',{w:600}),
+    '<g transform="translate(334.5,128.6)" fill="#f2f4fa"><path d="M-3 1.8 H2 L3.2 -0.6 L1.4 -0.6 L0.8 -1.6 H-1.6 L-3 -0.4 Z"/><circle cx="3.6" cy="1.6" r="0.6"/></g>');
+  // dark blue blocks under the centre
+  o.push('<polygon points="180,149 214,149 210,163 176,163" fill="#0f1d40"/>','<polygon points="218,149 250,149 254,163 222,163" fill="#0f1d40" opacity="0.8"/>');
+  // status row
+  const mlogo='<g transform="translate(31,141)"><polygon points="1.8,0 3.4,0 1.6,5 0,5" fill="#7fbfff"/><polygon points="4.2,0 5.8,0 4,5 2.4,5" fill="#3046b8"/><polygon points="6.6,0 8.2,0 6.4,5 4.8,5" fill="#e2283a"/>'+
+    T(13,5,'M',7,'#fff',{w:800,it:1})+'</g>';
+  const tm=({day:'11:22',dusk:'7:31',night:'10:48'})[timeOfDay()]+(timeOfDay()==='day'?' am':' pm');
+  o.push(mlogo,T(24,162,tm,7.6,'#f2f4fa',{anchor:'start',w:600}),
+    '<g transform="translate(79,159.4)" fill="#f2f4fa"><rect x="-2" y="-2.8" width="3" height="4.6" rx="0.4"/><path d="M1 -2 L2.4 -1 V1.4" stroke="#f2f4fa" stroke-width="0.6" fill="none"/></g>',
+    T(85,162,'264',8.4,'#fff',{anchor:'start',w:700}),T(100.5,162,'mi',6.4,'#f2f4fa',{anchor:'start',w:600}),
+    '<rect x="137" y="147.5" width="13" height="17" rx="1" fill="#fff" stroke="#222" stroke-width="0.5"/>'+T(143.5,151.6,'SPEED',2.3,'#111',{w:700})+T(143.5,154.4,'LIMIT',2.3,'#111',{w:700})+T(143.5,161.8,'25',6.6,'#111',{w:700}),
+    '<g transform="translate(269,155)" fill="#ff2a2a"><circle cx="0" cy="-3.6" r="1.3"/><path d="M-2.2 -1.8 H2.2 L2.6 3.6 H-2.6 Z"/><path d="M-2.4 -2 L2.6 3.4" stroke="#1c0a10" stroke-width="0.7"/></g>',
+    '<g transform="translate(289,156)"><rect x="-10" y="-3.6" width="20" height="7.2" rx="3.2" fill="#8d939c"/><rect x="-4.6" y="-3" width="7" height="6" rx="1.2" fill="#2a2e36"/>'+
+      '<rect x="-3.6" y="-2.6" width="2" height="2.2" fill="#e83030"/><rect x="-3.6" y="0.4" width="2" height="2.2" fill="#e83030"/><rect x="5.4" y="-3" width="2.4" height="6" rx="1" fill="#2a2e36"/></g>',
+    T(424,162,'+'+Math.round(ambient())+' °F',8,'#f2f4fa',{anchor:'end',w:600}));
+  const clip=id=>'<clipPath id="'+id+'"><rect id="'+id+'-r" x="0" y="'+L0+'" width="440" height="0"/></clipPath>';
+  return svgWrap(o.join(''),
+    '<radialGradient id="mbp'+l+'" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#2b5bc4"/><stop offset="0.6" stop-color="#1b408f"/><stop offset="1" stop-color="#10275e"/></radialGradient>'+
+    '<clipPath id="mbpc'+l+'"><polygon points="'+panel+'"/></clipPath>'+
+    '<linearGradient id="mbmg'+l+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+    '<mask id="mbm'+l+'" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="180"><rect x="0" y="'+pt+'" width="440" height="84" fill="url(#mbmg'+l+')"/></mask>'+
+    '<linearGradient id="mbsg'+l+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e6cff"/><stop offset="1" stop-color="#58a8ff"/></linearGradient>'+
+    glowDef('mbgl'+l,1.1)+clip('mbcs'+l)+clip('mbcr'+l),
+    '<rect x="2" y="2" width="436" height="176" rx="10" fill="#030407"/>');
+}
+
 const chromeGrad=(id)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.5" stop-color="#6c727a"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient>';
 const ring=(cx,cy,r,a1,a2,col,w,op)=>'<path d="'+arcD(cx,cy,r,a1,a2)+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(op?' opacity="'+op+'"':'')+'/>';
 const minNeedle=(cx,cy,r0,r1,deg,col,w,hub)=>staticNeedle(cx,cy,r0,r1,deg,col,w)+(hub?'<circle cx="'+cx+'" cy="'+cy+'" r="'+hub+'" fill="#1a1b1e" stroke="#555"/>':'');
@@ -6721,7 +6810,7 @@ function buildClusters(){
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
-    const EXTRA=['charger11','charger15','chall11','chall15','accord','accord9','s650','mustangD','mustang6','mustang5','camaro6','camaro5','acura17','acura21','bmwm5','bmwcurved'];
+    const EXTRA=['charger11','charger15','chall11','chall15','accord','accord9','s650','mustangD','mustang6','mustang5','camaro6','camaro5','acura17','acura21','bmwm5','bmwcurved','bmwmcurved'];
     if(cs){if(NEWC[cs]||EXTRA.indexOf(cs)>=0)nstyle=cs;}
     else{for(const k in NEWC)if(NEWC[k].test(nm)){nstyle=k;break;}
       if(!nstyle&&isAcc)nstyle=(yr&&yr<=2017)?'accord9':'accord';
@@ -6732,12 +6821,12 @@ function buildClusters(){
       if(!nstyle&&/challenger/i.test(nm)&&yr>=2015)nstyle='chall15';
       if(!nstyle&&/camaro/i.test(nm)&&yr)nstyle=yr>=2016?'camaro6':yr>=2010?'camaro5':null;
       if(!nstyle&&/acura/i.test(nm)&&yr)nstyle=yr>=2021?'acura21':'acura17';
-      if(!nstyle&&/\bbmw\b/i.test(nm)){if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';}}
+      if(!nstyle&&/\bbmw\b/i.test(nm)){if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023&&/\bM[234]\b/.test(nm))nstyle='bmwmcurved';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';}}
     const darkCluster=!!nstyle||muscle||chevy||pony||porsche||audi||bmw||durango||vetteC8||vetteC7||lambo;
     // the Durango speedo reads to 140 mph; SRT models print 200
     const durSpd=/srt|hellcat|392/i.test(nm)?200:140;
     // needle scale must match the numbers printed on each style of speedo
-    clusterMeta[l].spdMax=nstyle?({revuelto:240,cbr300:120,veyron:280,chiron:300,mb205:200,cadillac:160,explorer6:140,nascar:220,f1:240,camry13:140,camry21:160,charger26:180,gtr35:220,r34:111.85,grsupra:180,supra4:198.8,ferrari:220,c6:/zr1/i.test(nm)?220:200,infiniti:180,g70:180,bmwm5:200,camaro6:200,camaro5:180,mustang5:140,viper:220,charger11:140,crownvic:140,impala:140,venom:270,focusrs:180,agera:260,regera:260,tesla:140,taurus:140}[nstyle]||160):porsche?225:durango?durSpd:vetteC7?200:bmw?200:(muscle||chevy||pony||audi)?160:220;
+    clusterMeta[l].spdMax=nstyle?({revuelto:240,cbr300:120,veyron:280,chiron:300,mb205:200,cadillac:160,explorer6:140,nascar:220,f1:240,camry13:140,camry21:160,charger26:180,gtr35:220,r34:111.85,grsupra:180,supra4:198.8,ferrari:220,c6:/zr1/i.test(nm)?220:200,infiniti:180,g70:180,bmwm5:200,bmwmcurved:200,camaro6:200,camaro5:180,mustang5:140,viper:220,charger11:140,crownvic:140,impala:140,venom:270,focusrs:180,agera:260,regera:260,tesla:140,taurus:140}[nstyle]||160):porsche?225:durango?durSpd:vetteC7?200:bmw?200:(muscle||chevy||pony||audi)?160:220;
     if(nstyle==='chall15')clusterMeta[l].spdMax=chall15Spd(nm);
     if(nstyle==='charger15')clusterMeta[l].spdMax=/hellcat/i.test(nm)?200:/scat|392/i.test(nm)?180:160;
     const d=document.createElement('div');d.className='cluster'+(darkCluster?' cluster-muscle':'');
@@ -6793,7 +6882,7 @@ function buildClusters(){
         golf:displayGolf,c6:displayC6,lincoln:displayLincoln,mazda3:displayMazda3,miata:displayMiata,volvo:displayVolvo,infiniti:displayInfiniti,g70:displayG70,g80:displayG80,
         mustangD:displayMustangDigital,mustang6:displayMustangS550,mustang5:displayMustangS197,camaro6:(a,b,cc,dd)=>displayCamaro6(a,b,cc,dd,clusterMeta[l].boosted),
         camaro5:displayCamaro5,viper:displayViper,charger11:displayCharger11,charger15:displayCharger15,chall15:displayChall15,crownvic:displayCrownVic,impala:displayImpala,chall11:displayChall11,
-        venom:displayVenom,focusrs:displayFocusRS,agera:displayAgera,regera:displayRegera,lucid:displayLucid,tesla:displayTesla,taurus:displayTaurus,acura17:displayAcura17,acura21:displayAcura21,bmwm5:displayBMWM5,bmwcurved:displayBMWCurved}[nstyle];
+        venom:displayVenom,focusrs:displayFocusRS,agera:displayAgera,regera:displayRegera,lucid:displayLucid,tesla:displayTesla,taurus:displayTaurus,acura17:displayAcura17,acura21:displayAcura21,bmwm5:displayBMWM5,bmwcurved:displayBMWCurved,bmwmcurved:displayBMWMCurved}[nstyle];
       const svgH=F(l,c,tk,rf);
       // the race loop updates gear / feet / slip alongside the digital speed, so
       // layouts without a digital speed still need that element (hidden)
@@ -6938,11 +7027,14 @@ function setNeedle(id,frac){const el=document.getElementById(id);if(!el)return;
   if(applyGauge(el,f))return;
   const bar=el.getAttribute('data-bar');
   if(bar){
-    const pos=bar==='spd'?bmwSpdPos(f*parseFloat(el.dataset.max||200)):f;
+    const pos=bar==='spd'?bmwSpdPos(f*parseFloat(el.dataset.max||200)):bar==='mspd'?mbmwSpdPos(f*parseFloat(el.dataset.max||200)):f;
     const y0=parseFloat(el.dataset.y0),y1=parseFloat(el.dataset.y1),h=(y0-y1)*pos;
     const r=document.getElementById(el.dataset.clip);
     if(r){r.setAttribute('y',(y0-h-6).toFixed(1));r.setAttribute('height',(h+12).toFixed(1));
       if(pos<=0.001)r.setAttribute('height','0');}
+    if(el.dataset.tk){const t=document.getElementById(el.dataset.tk);if(t){const q=t.dataset,y=y0-h,vx=+q.vx,vy=+q.vy,ex=+q.ex,bw=+q.bw;
+      let x=vx+(ex-vx)*(y<=vy?(vy-y)/(vy-q.ty):(y-vy)/(q.by-vy));let x2=x+bw;if(q.side==='1'){x=440-x;x2=440-x2;}
+      t.setAttribute('x1',x.toFixed(1));t.setAttribute('x2',x2.toFixed(1));t.setAttribute('y1',y.toFixed(1));t.setAttribute('y2',y.toFixed(1));}}
     return;
   }
   const muscle=el.getAttribute('data-muscle')==='1';
@@ -17100,7 +17192,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='95edbf43e2';let dismissed=null;
+(function(){const V='9375f222cc';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
