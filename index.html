@@ -3927,7 +3927,7 @@ function simulate(c){
   const shiftTime=SPF?SPF.dur:c.shift*MD.shiftMul;
   const harsh=SPF?SPF.harsh:0.4;
   let v=rolling?v0:0.0001,x=0,t=0,shiftT=0,aPrev=0,sixty=null,tl=0,shiftFrom=0,shiftDur=0;
-  let shockT=0,hopT=0,lastUp=-9,tRoll=null,slamAmp=0,slamE=0;
+  let shockT=0,hopT=0,lastUp=-9,tRoll=null,slamAmp=0,slamE=0,biteT=-1,biteFrom=0,biteDip=0;
   const isBeltCVT=(c.trans==='cvt'),isECVT=(c.trans==='ecvt');
   /* CVT ratio control is rate-limited: the pulleys can only move so fast, so the
      engine flares to converter stall, then climbs toward its target over a second
@@ -4002,7 +4002,27 @@ function simulate(c){
          dump it at 4000 and the tyres light up, as in reality. A plain launch just lets the clutch
          in from about 1450 rpm and the revs then climb with the car. */
       const lr=(c.launch==='none')?flareNow:ls.rpm;
-      if(rpm<lr){rpm=lr;slip=true;}
+      /* The clutch bite. Dropping the clutch doesn't just pass the engine's torque through: the
+         flywheel, clutch and crank are spinning at the launch rpm and the bite yanks them down
+         several hundred rpm in about a tenth of a second. That stored energy hits the driveline on
+         top of the engine's own torque, so the car squats and lunges and the tyres chirp, and the
+         tach visibly dips before the driver feeds it back up and slips the clutch until the wheels
+         catch the engine. */
+      if(c.trans==='manual'&&!c.bike){
+        if(biteT<0){biteT=0;biteFrom=lr;biteDip=Math.max(200,Math.min(800,lr*0.16));
+          const dW=biteDip*Math.PI/30,Tin0=Math.max(40,torqueAt(c,lr)*1.35582);
+          slamAmp=Math.min(0.9,0.7*(IE*SLAM_IE*dW/0.12)/Tin0);
+          // a good driver bites harder in a car the tyres can handle and gentler in one that would just spin them
+          {const mu0=mu*prepAt(c,0),wt=c.drive==='rwd'?rf:c.drive==='fwd'?ff:1,dir=c.drive==='fwd'?-1:c.drive==='rwd'?1:0;
+           const aT=G*mu0*wt/Math.max(0.3,1-dir*mu0*h/wb),aE=Tin0*c.gears[0]*c.fd*c.eff*pf/r/m;
+           slamAmp=Math.min(slamAmp,Math.max(0,aT/aE-1));}
+          {const w1=lr*Math.PI/30,w2=w1-dW;slamE=0.6*0.5*IE*SLAM_IE*(w1*w1-w2*w2);}
+          shockT=SHOCK_T;hopT=SHOCK_T;}
+        biteT+=DT;
+        const lo=biteFrom-biteDip,feed=c.launch==='none'?lr:Math.max(lr,Math.min(c.tqRpm||lr,c.redline*0.8));
+        const eng=biteT<0.12?biteFrom-biteDip*biteT/0.12:Math.min(feed,lo+(biteT-0.12)*4500);
+        if(rpm<eng){rpm=eng;slip=true;}
+      }else if(rpm<lr){rpm=lr;slip=true;}
     }
     let downNow=false;
     const trig=TC?Infinity:Math.min((c.shiftPoints&&c.shiftPoints[gear])||c.redline,c.redline);
@@ -4157,7 +4177,7 @@ function simulate(c){
     // While the clutch or converter is slipping the engine's rotating mass is
     // largely decoupled from the wheel, so it does not have to be accelerated
     // with the car — which is exactly why a slipping launch feels lighter.
-    const Irot=IW+IE*ov*ov*(slip?(c.bike?0.05:0.40):1);   // a bike's slipping clutch leaves the light crank almost entirely out of it
+    const Irot=IW+IE*ov*ov*(slip?(c.bike?0.05:c.trans==='manual'?0.08:0.40):1);   // a slipping clutch (bike or car) leaves the crank and flywheel out of it: only the disc and gearbox ride with the wheels
     const Tdrive=F*r;                          // N.m at the wheel from the driveline
     const denom=Math.max(Math.abs(v),1.6);
     let sr=(omega*r-v)/denom;                  // tyre slip ratio
@@ -17214,7 +17234,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='c7d6f2e1b7';let dismissed=null;
+(function(){const V='6341624479';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
