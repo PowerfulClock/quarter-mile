@@ -7864,6 +7864,15 @@ function buildGlassGeo(S,depth){
   g.translate(0,0,-depth/2);
   return g;
 }
+/* The caliper is bolted to the upright, not the wheel: it steers with the wheel but must not spin with it. Parts like
+   that go in a child group that cancels the wheel's spin every time its world matrix is worked out, so whatever code
+   turns the wheel (the race, the dyno, the garage) the caliper stays put at the top of the disc. */
+function fixedPart(w){
+  if(w.userData.fixed)return w.userData.fixed;
+  const f=new TH.Group();w.add(f);w.userData.fixed=f;
+  const base=w.updateMatrixWorld;
+  w.updateMatrixWorld=function(force){f.rotation.z=-this.rotation.z;return base.call(this,force);};
+  return f;}
 function buildWheel(S){
   const grp=new TH.Group();
   const R=S.wr, W=R*0.80, rimR=R*0.70, faceZ=W*0.5;
@@ -7897,7 +7906,7 @@ function buildWheel(S){
     disc.rotation.x=Math.PI/2;disc.position.z=s*faceZ*0.42;grp.add(disc);
     const cal=new TH.Mesh(new TH.BoxGeometry(R*0.17,R*0.44,R*0.13),
       new TH.MeshStandardMaterial({color:0xc2352a,roughness:0.4,metalness:0.3}));
-    cal.position.set(-rimR*0.52,rimR*0.16,s*faceZ*0.42);grp.add(cal);
+    cal.position.set(-rimR*0.52,rimR*0.16,s*faceZ*0.42);fixedPart(grp).add(cal);
   });
 
   // spoke face on BOTH sides, standing proud of the barrel so they actually show
@@ -8146,7 +8155,7 @@ function buildWheelX(R,rimR,W,style,finish,cal){
   [1,-1].forEach(s=>{
     const disc=new TH.Mesh(new TH.CylinderGeometry(rimR*0.74,rimR*0.74,R*0.05,28),finDk);disc.rotation.x=Math.PI/2;disc.position.z=s*fz*0.45;grp.add(disc);
     const cl=new TH.Mesh(new TH.BoxGeometry(rimR*0.24,rimR*0.62,R*0.14),new TH.MeshStandardMaterial({color:calCol,roughness:0.4,metalness:0.3}));
-    cl.position.set(-rimR*0.58,rimR*0.2,s*fz*0.45);grp.add(cl);});
+    cl.position.set(-rimR*0.58,rimR*0.2,s*fz*0.45);fixedPart(grp).add(cl);});
   const spokes={five:[5,0.26,0],split5:[5,0.1,0.13],split6:[6,0.09,0.12],ten:[10,0.12,0],seven:[7,0.18,0],multi:[14,0.07,0]}[style]||[5,0.26,0];
   [1,-1].forEach(s=>{const z=s*fz*0.84;
     for(let i=0;i<spokes[0];i++){const a0=i/spokes[0]*Math.PI*2;
@@ -17447,7 +17456,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6bf9ce7ab6';let dismissed=null;
+(function(){const V='5e86ef0fca';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
