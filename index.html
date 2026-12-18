@@ -4022,9 +4022,9 @@ function simulate(c){
   let yawP=0,yawR=0,vLat=0,yLat=0,steer=0;const SH=new Float32Array(256);let shI=0;
   /* no two tyres grip the same: tread wear, pressure, camber and the rubber laid on each side of the lane differ by a
      several percent once sliding (fixed for a given car), and an ordinary road is crowned so rain runs off - its slope pushes the car
-     toward the edge. Neither matters while the tyres grip; both show up the moment they spin. */
+     toward the edge. Neither matters while the tyres grip; the grip difference shows up the moment they spin. */
   const muLR=0.10*(2*hash01((c.name||'').length*7.3+(c.hp||0)*0.11+(c.weight||0)*0.013)-1);
-  const crown=(c.venue&&c.venue!=='strip')?0.015:0;
+  const crown=0;   // (a road's crown is held with a fraction of a degree of steering - too small to matter here)
   /* CVT ratio control is rate-limited: the pulleys can only move so fast, so the
      engine flares to converter stall, then climbs toward its target over a second
      or so (the "rubber band"), then holds a little under peak power. */
@@ -4404,10 +4404,13 @@ function simulate(c){
       // the driver's hands: a fifth of a second behind, steering against the yaw and the drift, rate-limited
       SH[shI&255]=yawP;shI++;
       const pY=SH[(shI-1-Math.min(250,Math.round(0.15/DT)))&255];
-      const dCmd=Math.max(-0.17,Math.min(0.17,-(1.1*pY+0.14*yawR+0.03*yLat)));
+      /* he steers for a heading that brings the car back to the middle of the lane (gently), and damps the yaw rate;
+         steering gets more powerful with speed, so his hands get smaller with it */
+      const kv=Math.min(1,8/Math.max(1,v)),psiD=-(0.12*yLat+0.6*vLat/vx)*kv;
+      const dCmd=Math.max(-0.17,Math.min(0.17,-(1.4*(pY-psiD)+0.25*yawR)*kv));
       steer+=Math.max(-0.35*DT,Math.min(0.35*DT,dCmd-steer));
       // torque steer: unequal half-shafts tug the front wheels under power
-      const dTS=drv==='fwd'?0.010*Math.min(1.2,Ftire/Math.max(1,muX*N)):0;
+      const dTS=drv==='fwd'?0.010*Math.max(0,Math.min(1.5,(Ftire/Math.max(1,muX*N)-0.6)/0.4)):0;   // only near the grip limit
       const Fyf=sl(vLat+aCG*yawR-vx*(steer+dTS),Fxf,Nf,drv!=='rwd',muX);
       const Fyr=sl(vLat-bCG*yawR,Fxr,Nr,drv!=='fwd',muX);
       // the two driven tyres never push the same: torque-reaction load shift, the diff's bias, a spinning tyre past its peak
@@ -4415,7 +4418,7 @@ function simulate(c){
       const dNlr=rollK*Tds/trk,over=Math.max(0,Math.min(1,(sr-SP*0.8)/SP));
       const Mz=-(lsd*muX*dNlr*over)*trk/2-(drv==='fwd'?0.03*Ftire*over*(1+lsd):0)
         +muLR*Math.abs(Ftire)*0.5*over*trk/2*(drv==='fwd'?-1:1);   // the grippier side pushes harder once both are sliding
-      if(v>0.3){
+      if(v>2||sr>SP*2){
         yawR+=((aCG*Fyf-bCG*Fyr+Mz)/Iz)*DT;
         vLat+=((Fyf+Fyr)/m-G*crown-vx*yawR)*DT;
         yawP+=yawR*DT;yLat+=(v*Math.sin(yawP)+vLat*Math.cos(yawP))*DT;
@@ -14887,7 +14890,7 @@ function drawStage(st){
     o.grp.position.set(x,0,laneZ[l]);
     /* the car steps sideways when its driven tyres spin and the driver catches it: yaw and drift from the simulation,
        drawn larger than life (like the suspension) so a degree or two of real yaw reads from the chase camera */
-    if(!o.bike){o.grp.rotation.y=(c.yaw||0)*YAW_VIS;o.grp.position.z=laneZ[l]-(c.lat||0)*1.5;
+    if(!o.bike){o.grp.rotation.y=(c.yaw||0)*YAW_VIS;o.grp.position.z=laneZ[l]-(c.lat||0);
       const sv=(c.steer||0)*STEER_VIS;if(o.wheels[0])o.wheels[0].rotation.y=sv;if(o.wheels[1])o.wheels[1].rotation.y=sv;}
     if(o.bike){
       /* a bike pitches about its rear contact patch: the fork dives on the brakes, the rear squats a
@@ -17456,7 +17459,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='5e86ef0fca';let dismissed=null;
+(function(){const V='5511910fd7';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
