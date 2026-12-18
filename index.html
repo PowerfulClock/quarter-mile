@@ -2235,10 +2235,10 @@ Object.assign(PRESETS,{
   weight:5121,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0}),
  ms_perf:Object.assign({},PEV,{name:"2020 Tesla Model S Performance",mfr:"Tesla",hp:778,tq:841,
   tqRpm:4859,hpRpm:4859,redline:17900,fd:9.34,drive:"awd",layout:"mid",tire:"summer",
-  weight:5121,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0}),
+  weight:5121,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0,launch:'lc'}),
  mx_perf:Object.assign({},PEV,{name:"2020 Tesla Model X Performance",mfr:"Tesla",hp:778,tq:841,
   tqRpm:4859,hpRpm:4859,redline:17900,fd:9.34,drive:"awd",layout:"mid",tire:"allseason",
-  weight:5601,dist:50,tireD:29.0,cda:8.6,wb:116.7,cg:25.0,disp:0}),
+  weight:5601,dist:50,tireD:29.0,cda:8.6,wb:116.7,cg:25.0,disp:0,launch:'lc'}),
  my_perf:Object.assign({},PEV,{name:"2020 Tesla Model Y Performance",mfr:"Tesla",hp:497,tq:527,
   tqRpm:4953,hpRpm:4953,redline:17600,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
   weight:4596,dist:48,tireD:27.5,cda:7.2,wb:113.8,cg:23.0,disp:0}),
@@ -2983,15 +2983,15 @@ Object.assign(PRESETS,{
     power here is set to what the cars actually deliver, not the badge. */
  ms_plaid:Object.assign({},PEV,{name:"2022 Tesla Model S Plaid",mfr:"Tesla",hp:1020,tq:1050,
   tqRpm:5752,hpRpm:5752,redline:20500,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
-  weight:4946,dist:49,tireD:27.6,cda:5.3,wb:116.5,cg:18.5,disp:0,gripAdj:1.20}),
+  weight:4946,dist:49,tireD:27.6,cda:5.3,wb:116.5,cg:18.5,disp:0,gripAdj:1.20,launch:'lc'}),
  mx_plaid:Object.assign({},PEV,{name:"2022 Tesla Model X Plaid",mfr:"Tesla",hp:1020,tq:1050,
   tqRpm:6152,hpRpm:6152,redline:20500,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
-  weight:5570,dist:49,tireD:29.5,cda:7.8,wb:116.7,cg:23,disp:0,gripAdj:1.25}),
+  weight:5570,dist:49,tireD:29.5,cda:7.8,wb:116.7,cg:23,disp:0,gripAdj:1.25,launch:'lc'}),
  /* Lucid Air Dream Edition Performance: 1,111 hp, 1,025 lb-ft, two motors.
     DragTimes on street tyres: 0-60 2.88-2.93 s, quarter 10.04-10.21 s at ~143 mph. */
  lucidDreamP:Object.assign({},PEV,{name:"2022 Lucid Air Dream Edition P",mfr:"Lucid",hp:1111,tq:1025,
   tqRpm:5693,hpRpm:5693,redline:20000,fd:9.00,drive:"awd",layout:"mid",tire:"allseason",
-  weight:5416,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:19,disp:0,gripAdj:0.85}),
+  weight:5416,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:19,disp:0,gripAdj:0.85,launch:'lc'}),
  /* Mustang Dark Horse, 10R80 10-speed automatic (the manual is not modelled). */
  mustangDarkHorse:Object.assign({},P1,{name:"2024 Mustang Dark Horse",mfr:"Ford",body:'mustang',hp:500,hpRpm:7250,tq:418,tqRpm:4900,redline:7500,
   ind:"na",disp:5.0,engSound:"v8x",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.00,0.85,0.69,0.64],fd:3.73,drive:"rwd",trans:"auto",
@@ -3058,7 +3058,7 @@ Object.assign(PRESETS,{
     set to what the car delivers. */
  lucidSapphire:Object.assign({},PEV,{name:"2025 Lucid Air Sapphire",mfr:"Lucid",hp:1234,tq:1430,
   tqRpm:5140,hpRpm:5140,redline:20000,fd:9.00,drive:"awd",layout:"mid",tire:"summer",vmax:205,
-  weight:5522,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:18.5,disp:0,gripAdj:1.1}),
+  weight:5522,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:18.5,disp:0,gripAdj:1.1,launch:'lc'}),
  /* --- 2023 Dodge Durango, GT and up (all 8-speed automatic) ---
     Durangos consistently run quicker than their ratings suggest (the Pentastar and
     392 Hemi both dyno strong), so their power is set slightly above the badge to
@@ -3791,7 +3791,8 @@ function planPreRace(cars,lanes,onStrip,amb){
         const H=launchHold(c,t-o.tStaged,ls.rpm,l==='A'?1.3:l==='B'?2.9:l==='C'?4.1:5.7);
         out.rpm=H.rpm;out.cut=H.cut;out.pop=H.pop;out.g=H.g;out.load=H.load;out.style=H.style;out.hold=H.hold;
         const kb=Math.min(1,(t-o.tStaged)/Math.max(0.5,P.green-o.tStaged));out.boost=ls.boost*kb*kb;
-        out.label=c.bike?(c.launch==='lc'?'LAUNCH CONTROL':'CLUTCH IN'):H.style==='bb'?'BRAKE BOOSTING':H.style==='tbrake'?'TRANSBRAKE':c.launch==='lc'?'LAUNCH CONTROL':'ON THE BRAKE';}
+        out.stance=evStance(c)?Math.min(1,(t-o.tStaged)/0.8):0;
+        out.label=c.bike?(c.launch==='lc'?'LAUNCH CONTROL':'CLUTCH IN'):H.style==='ev'?'LAUNCH MODE':H.style==='bb'?'BRAKE BOOSTING':H.style==='tbrake'?'TRANSBRAKE':c.launch==='lc'?'LAUNCH CONTROL':'ON THE BRAKE';}
     }
     return out;
   };
@@ -3833,7 +3834,7 @@ function planPreRace(cars,lanes,onStrip,amb){
    rider  : a person holding the revs by hand (no electronic launch): they wander and get blipped. */
 function launchStyle(c){
   if(c.lcStyle)return c.lcStyle;
-  const I=IND[c.ind]||IND.na;if(I.electric||c.trans==='ecvt')return 'none';
+  const I=IND[c.ind]||IND.na;if(I.electric)return c.launch==='lc'?'ev':'none';if(c.trans==='ecvt')return 'none';
   if(c.bike)return c.launch==='lc'?'hard':'rider';
   if(c.launch==='bb')return c.trans==='manual'?'rider':(/demon/i.test(c.name||'')?'tbrake':'bb');
   if(c.launch==='lc'){if(/demon/i.test(c.name||''))return 'tbrake';
@@ -3867,6 +3868,7 @@ function holdLoads(c,st,rpm,alpha){
     const Ti=Math.min(full,Math.pow(rpm/K,2));
     tds=Ti*(c.stall||2)*g1;}
   else if(st==='steady')tds=0.12*full*g1;
+  else if(st==='ev')tds=0.22*c.tq*NM*g1;   // launch mode pre-loads the motors against the brakes: the slack is out of the driveline before you go
   const Ta=tds*fd*eta;
   if(!(Ta>0))return {ta:0,tbf:0,tbr:0,roll:inert,tds:0};
   const frontHold=1.0*mKg*9.81*df*r;                       // what the front tyres can hold, as wheel torque
@@ -3880,6 +3882,7 @@ function holdRpm(c,st,d,set,seed){
     const dep=set*depthFrac*(0.75+0.5*hash01(n+seed*97));
     if(x<cutLen){const u=x/cutLen;out.rpm=set-dep*(1-(1-u)*(1-u));out.cut=1;out.pop=n;}
     else{const u=(x-cutLen)/(1-cutLen);out.rpm=set-dep*(1-u);out.cut=0;}};
+  if(st==='ev'){out.rpm=0;return out;}   // the motors sit still against the brakes - no revs to hold
   if(st==='hard'||st==='soft'||st==='tbrake'){
     const up=ssf(d/(st==='tbrake'?0.8:0.35));   // foot to the floor: the revs flare straight to the limiter
     if(up<1)out.rpm=idle+(set-idle)*up;
@@ -4010,7 +4013,8 @@ function simulate(c){
   const HPm={leaf:[25000,0.15,0.45],link:[35000,0.18,0.32],truckarm:[45000,0.22,0.22],irs:[40000,0.22,0.22],beam:[30000,0.20,0.28],
     fwd:[30000,0.19,0.32],awd:[60000,0.30,0.12]}[axle]||[38000,0.2,0.26];
   const tyreZ={drag:0.25,track:0,summer:0,allseason:-0.02,allweather:-0.02,touring:-0.02,winter:0.02}[c.tire]||0;
-  const It=IW*0.7,kWU=HPm[0],zWU=Math.max(0.03,HPm[1]+tyreZ),qWU=HPm[2]*(c.tire==='drag'?0.6:1);
+  // an EV's inverter also damps driveline shunt actively (it reads the wobble and counters it with motor torque)
+  const It=IW*0.7,kWU=HPm[0],zWU=isEV?0.9:Math.max(0.03,HPm[1]+tyreZ),qWU=isEV?0:HPm[2]*(c.tire==='drag'?0.6:1);
   let omegaT=rolling?v/r:0,phiWU=0,tsSlow=0,hopF=0;
   /* yaw: a driven axle that is spinning has almost no sideways grip left, and the two sides never push quite
      equally (the driveshaft's torque reaction unloads one side; a limited-slip diff sends torque to the other),
@@ -4101,7 +4105,7 @@ function simulate(c){
         // rather than let the engine be dragged down into a bog
         engLock=false;weR=Math.max(900,wr*ov);rpm=weR;slip=true;}
     }else{
-    if(!rolling&&!coasting&&v<0.5&&c.launch!=='none'){rpm=Math.max(rpm,ls.rpm);slip=true;}
+    if(!rolling&&!coasting&&v<0.5&&c.launch!=='none'&&!isEV){rpm=Math.max(rpm,ls.rpm);slip=true;}
     if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rpm<stallNow&&!coasting){
       const sr=rpm/stallNow;mult=1+(c.stall-1)*Math.pow(1-sr,1.6);
       rpm=(rpm>stallNow*0.6)?stallNow+(rpm-stallNow)*0.25:stallNow;slip=true;
@@ -4341,7 +4345,9 @@ function simulate(c){
     const lcGoverned=(c.launch==='lc'&&!rolling&&v<13&&hasTC);
     const fwdK=(c.drive==='fwd')?1:0;
     if(isEV){
-      if(sr>SP)Tin=Math.min(Tin,servo(0.05));        // motor: near-instant
+      /* an electric motor's torque is set by its inverter every fraction of a millisecond, against wheel speeds read just
+         as often: it never lets the tyre go past its peak grip in the first place, so there's nothing to see */
+      Tin=Math.min(Tin,servo(0.004));
     }else if(c.mode==='normal'&&!lcGoverned&&hasTC){
       /* Normal: the stability system also nips the spinning wheel's brake (on top of the engine-torque cut the
          engine computer makes below), which bites within about 0.15 s and hauls the slip back down. */
@@ -4356,7 +4362,7 @@ function simulate(c){
        rim <- windup spring -> tread, the tread pushed by the road through the slip curve, and the
        windup rocking the axle so the tyre's load rises and falls with it */
     let FtSum=0,dnSum=0;
-    if(c.bike){
+    if(c.bike||isEV){   // an EV's inverter actively cancels driveline wind-up, so its wheels behave as if rigidly driven
       const dOmega=(Tin-Ftire*r)/Math.max(0.5,Irot);
       omega=Math.max(0,omega+dOmega*DT);omegaT=omega;FtSum=Ftire;
     }else{
@@ -4394,7 +4400,7 @@ function simulate(c){
     /* ---- yaw and the driver's correction (bicycle model) ---- */
     if(!c.bike){
       const vx=Math.max(v,1.0),drv=c.drive||'rwd';
-      const Nr=Math.max(0,m*G*rf+tr),Nf=Math.max(0,m*G*ff-tr);
+      const Ntot=m*G+Math.max(0,aeroDown||0),Nr=Math.max(0,Ntot*rf+tr),Nf=Math.max(0,Ntot*ff-tr);   // downforce included
       const sl=(vy,Fx,Nx,drivenX,mu_)=>{        // lateral force of an axle from its slip angle, friction-circle limited
         const al=Math.atan2(vy,vx),Cal=14*Nx*cTy;
         if(drivenX&&sr>SP){const sy=Math.tan(al),sx=sr,ss=Math.hypot(sx,sy)||1e-3;return -mu_*fOf(ss)*Nx*(sy/ss);}
@@ -4415,7 +4421,7 @@ function simulate(c){
       const Fyr=sl(vLat-bCG*yawR,Fxr,Nr,drv!=='fwd',muX);
       // the two driven tyres never push the same: torque-reaction load shift, the diff's bias, a spinning tyre past its peak
       const Tds=Math.max(0,Tin)/Math.max(1,c.fd);
-      const dNlr=rollK*Tds/trk,over=Math.max(0,Math.min(1,(sr-SP*0.8)/SP));
+      const dNlr=rollK*Tds/trk,over=Math.max(0,Math.min(1,(sr-SP)/SP));
       const Mz=-(lsd*muX*dNlr*over)*trk/2-(drv==='fwd'?0.03*Ftire*over*(1+lsd):0)
         +muLR*Math.abs(Ftire)*0.5*over*trk/2*(drv==='fwd'?-1:1);   // the grippier side pushes harder once both are sliding
       if(v>2||sr>SP*2){
@@ -4468,6 +4474,10 @@ function simulate(c){
       pedal=want<pedal?Math.max(want,pedal-DT*6):Math.min(want,pedal+DT*((c.launch==='none'&&t<0.5)?8:v<12?2:2.5));
       if(!lcGoverned0&&ffSet)pedal=Math.min(pedal,Math.min(1,Math.max(0.15,ffCap*ffRamp())+(1-ffCap)*Math.min(1,v/(hasTC?12:14))+(hasTC?t*0.4:0)));   // the driver rolls into it
       thr=(conv&&lcGoverned0&&!engLock&&!cplC&&v<15)?pedal:Math.min(pedal,ecu);   // a governed converter launch trims through its speed target
+    }else if(isEV&&c.launch==='lc'&&!rolling){
+      /* launch mode: foot already flat and the motors pre-loaded against the brakes, so torque is there the instant the
+         brake releases - limited only by how fast the inverter slews the current (tens of milliseconds) */
+      thr=Math.min(1,0.22+t/0.035);
     }else if(c.launch==='none'&&!rolling){pedal=Math.min(1,pedal+DT*8);thr=pedal;}
     aPrev=a;v=Math.max(0,v+a*DT);x+=v*DT;t+=DT;
     let disp=rpm;
@@ -15231,6 +15241,7 @@ function stepSusp(l,c,dt){
   if(a>0&&frontDriven&&!rearDriven)tgtF+=gEff*P.tireSquat*0.5*IN_TO_U;
   const lim=P.tr*IN_TO_U;
   tgtF=Math.max(-lim,Math.min(lim,tgtF));tgtR=Math.max(-lim,Math.min(lim,tgtR));
+  if(c.stance)tgtF+=c.stance*1.3*IN_TO_U;   // "cheetah stance": the air suspension drops the nose for launch
   // a gear change briefly unloads the drive: the body springs back a little (more on slow manual shifts)
   if(c.ups!==undefined&&c.ups>s.ups+0.001){s.ups=c.ups;
     const kk=(c.harsh!=null?2.4*c.harsh:(0.6+1.8*(c.hold||0))*P.kick);
@@ -15562,6 +15573,8 @@ function reset(){
 }
 document.getElementById('resetBtn').addEventListener('click',reset);
 const YAW_VIS=3,STEER_VIS=5;
+/* Tesla's air-sprung Model S and X (Performance and Plaid) squat the front for launch mode */
+function evStance(c){return !!c&&c.launch==='lc'&&(IND[c.ind]||{}).electric&&/model [sx]\b/i.test(c.name||'')&&/performance|plaid/i.test(c.name||'');}
 function sampleAt(res,time){
   const tr=res.trace;
   if(!tr||!tr.length)return{t:0,x:0,v:0,rpm:0,gear:0,a:0,tl:false,boost:0};
@@ -16741,7 +16754,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         // driven wheels turn with the car, or far faster when they are spinning in the burnout
         const dFt=Math.abs(ft-(stage[l]._ft!=null?stage[l]._ft:ft));stage[l]._ft=ft;
         stage[l]._wd=(stage[l]._wd||0)+(P.burnMs>0?P.burnMs*dtF:dFt*FT_M);
-        stageState[l]={ft,g:P.g,lhold:P.hold||null,tl:P.tl,mph,color:LC[l],drive:c.drive,body:c.body,
+        stageState[l]={ft,g:P.g,lhold:P.hold||null,stance:P.stance||0,tl:P.tl,mph,color:LC[l],drive:c.drive,body:c.body,
           slip:P.tl?2:0,slipSpd:P.tl?12:0,fric:P.fric,omega:1,omegaDist:stage[l]._wd};
         stage[l]._label=P.label;stage[l]._slip=P.slip;stage[l]._load=P.load;stage[l]._cut=P.cut||0;
         // every limiter cut fires the unburnt charge in the exhaust; drive-by-wire holds crackle now and then
@@ -16798,7 +16811,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         stageState[l]={ft,g:gF,tl:s.tl,mph,color:LC[l],drive:r.car.drive,ups:s.ups,
           hold:s.hold||0,harsh:s.harsh,shifting:!!s.shifting,body:r.car.body,slip:s.slip||0,slipSpd:s.slipSpd||0,fric:s.fric||0,omega:s.omega||0,
           omegaDist:wheelDist[l],finished:(t>=r.et),rpm:s.rpm,gear:s.gear,a:s.a,wh:s.wh||0,t,bike:r.car.bike||0,launch:r.car.launch,
-          hop:s.hop||0,yaw:s.yaw||0,lat:s.lat||0,steer:s.steer||0,tire:r.car.tire};
+          hop:s.hop||0,yaw:s.yaw||0,lat:s.lat||0,steer:s.steer||0,tire:r.car.tire,stance:evStance(r.car)?Math.max(0,1-t/1.5):0};
         if(onStrip&&!posted[l]&&t>=r.et){
           posted[l]=true;stripBoard(l,r.et,r.trap,false);
           if(!winLit&&lanes.every(q=>posted[q])){winLit=true;
@@ -17459,7 +17472,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='5511910fd7';let dismissed=null;
+(function(){const V='56fa8e4c88';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
