@@ -3539,7 +3539,8 @@ function bikeTune(c){
   c.trans='manual';
   c.launchRpm=Math.round(c.redline*(c.launch==='lc'?0.70:pro?0.74:0.48)/50)*50;
   c.shift=c.qs?(pro?0.06:0.12):(pro?0.14:0.32);      // a quickshifter cuts the spark for ~60 ms; no clutch needed
-  c.shiftMode=pro?'fastest':'custom';c.shiftRpm=pro?0:Math.round(c.redline*0.9/50)*50;
+  // the rider shifts where you tell him to; left on 'fastest' he picks the quickest points himself
+  if(!c.shiftMode)c.shiftMode='fastest';
   c.cda=c.cda*(pro?1:1.10);
   c.wheelieK=c.launch==='lc'?0.98:pro?1.0:(c.wc?0.93:0.85);   // wheelie control lets an average rider use more of it
   return c;}
@@ -4164,7 +4165,7 @@ function simulate(c){
       }
       if(gear<c.gears.length-1&&shiftT<=0&&rpm>c.redline)rpm=c.redline;   // bouncing off the limiter if it ever gets there
     }
-    if(!isCVT&&rpm>trig&&!coasting&&engLock){
+    if(!isCVT&&rpm>trig&&!coasting&&engLock&&!(slip&&wr*ov<trig)){   // not off a slipping clutch: shift once the wheels have the revs
       if(gear<c.gears.length-1&&shiftT<=0){shiftFrom=rpm;shiftT=shiftTime;shiftDur=shiftTime;
         gear++;lastUp=t;
         if(MD.shock>0){
@@ -17472,7 +17473,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='56fa8e4c88';let dismissed=null;
+(function(){const V='4778ae7517';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
