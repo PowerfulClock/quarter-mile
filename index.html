@@ -2500,6 +2500,13 @@ Object.assign(PRESETS,{
   ind:"na",disp:0.599,engSound:"i4",gears:[2.785,2.052,1.714,1.500,1.360,1.240],fd:5.395,drive:"rwd",trans:"manual",
   layout:"mid",tire:"summer",weight:592,dist:49,tireD:24.8,cda:3.05,wb:54.7,cg:23,ie:0.012,
   launch:'pro',launchRpm:9000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
+ /* Yamaha YZF-R7 (2024): 689 cc CP2 parallel twin (270-degree crank), 72.4 hp @ 8,750 / 49.4 lb-ft @ 6,500, 414 lb wet;
+    gears 2.846-0.964, primary 1.925 x final 43/16; no quickshifter or traction control as standard. Magazine tests
+    ran 11.9-12.1 s @ 111-113 mph. Drawn on the GSX-R body. */
+ r7_24:Object.assign({},P1,{name:"2024 Yamaha YZF-R7",mfr:"Yamaha",bike:1,hp:72.4,hpRpm:8750,tq:49.4,tqRpm:6500,redline:10000,
+  ind:"na",disp:0.689,engSound:"i2",gears:[2.846,2.125,1.632,1.300,1.091,0.964],fd:5.173,drive:"rwd",trans:"manual",
+  layout:"mid",tire:"summer",weight:594,dist:49,tireD:24.8,cda:2.85,wb:54.9,cg:22.5,ie:0.011,
+  launch:'pro',launchRpm:6000,gripAdj:1.05,shift:0.32,modes:['normal'],mode:'normal'}),
  /* BMW S 1000 RR (2018): 999 cc inline four, 199 hp @ 13,500 / 83.3 lb-ft @ 10,500, 450 lb wet; gears 2.647-1.261,
     primary 1.652 x final 45/17; Shift Assist Pro, DTC with wheelie control. Sport Rider: 10.19 s @ 151.5 mph ('15). */
  s1000rr_18:Object.assign({},P1,{name:"2018 BMW S 1000 RR",mfr:"BMW",bike:1,qs:1,wc:1,hp:199,hpRpm:13500,tq:83.3,tqRpm:10500,redline:14200,
@@ -7059,7 +7066,7 @@ function buildClusters(){
     const lambo=cs?cs==='lambo':/lamborghini/i.test(nm);
     const yr=parseInt(nm,10)||0;
     const isAcc=/\baccord\b/i.test(nm);
-    const NEWC={revuelto:/lamborghini revuelto/i,cbr300:/cbr300r/i,ninja400:/ninja (400|500|650|zx-(4|6|10)r)|gsx-r|s ?1000 ?rr/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
+    const NEWC={revuelto:/lamborghini revuelto/i,cbr300:/cbr300r/i,ninja400:/ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
@@ -13645,7 +13652,7 @@ function buildF1(colorHex,name){
    builds and sitting up on the brakes after the finish. */
 function bikeKind(name){const n=(name||'').toLowerCase();if(/cbr300r/.test(n))return 'cbr300r';if(/ninja 400/.test(n))return 'ninja400';
   if(/cbr600rr/.test(n))return 'cbr600rr';if(/cbr1000rr/.test(n))return 'cbr1000rr';
-  if(/zx-6r/.test(n))return 'zx6r';if(/zx-10r/.test(n))return 'zx10r09';if(/gsx-r ?(600|750)/.test(n))return 'gsxr';if(/s ?1000 ?rr/.test(n))return 's1000rr';
+  if(/zx-6r/.test(n))return 'zx6r';if(/zx-10r/.test(n))return 'zx10r09';if(/gsx-r ?(600|750)/.test(n))return 'gsxr';if(/yzf-r7/.test(n))return 'r7';if(/s ?1000 ?rr/.test(n))return 's1000rr';
   if(/zx-4r|ninja (500|650)/.test(n))return 'ninja400';      // no blueprints: the Ninja 400 body
   return null;}
 function bikeKit(shell){
@@ -13864,6 +13871,9 @@ const BIKE_SPECS={
    belly:Object.assign({},BIKE_SPECS.cbr600rr.belly,{mat:'coral',panels:[]}),
    heads:[{x:19.4,y:20.2,z:1.3,sy:1.0,sz:1.1}],
    exhaust:{type:'side',a:[-8.6,8.8],b:[-18.6,15.6],z:5.4,r1:2.2,r2:2.5,flat:0.72,mat:'silver',shield:false,cap:'satin'}});
+ // Yamaha YZF-R7 (2024): the GSX-R body in Yamaha colours - black belly pan, Icon-blue flashes, 1395 mm wheelbase
+ BIKE_SPECS.r7=D('cbr600rr',{WB:35.43,spokes:3,split:true,fork:'gold',extra:{coral:0x17181c,yellow:0x2bb3e6},bodyMats:['paint','blk','white','yellow'],
+   side:BIKE_SPECS.gsxr.side,belly:Object.assign({},BIKE_SPECS.gsxr.belly),heads:BIKE_SPECS.gsxr.heads,exhaust:BIKE_SPECS.gsxr.exhaust});
  // BMW S 1000 RR (2018): 1438 mm wheelbase; Motorsport livery (light grey, blue tank and nose, red flashes),
  // the asymmetric face (big round-ish lamp on the left, slim one on the right), gill vents, gold fork,
  // silver wheels, belly-mounted pre-silencer and the short angled end can on the right
@@ -17003,7 +17013,7 @@ const MP_PRICE={impala64_6:2800,impala64_283:3000,impala64_327:3300,impala64_327
  ms_lr:75000,ms_perf:95000,mx_perf:100000,my_perf:61000,p911_carrera:98000,p911_4s:121000,p911_turbos:204000,
  mazda3turbo:34000,mx5_2024:29000,focusrs:41000,fusionsport:40000,taurussho:44000,g80_25t:49000,g80_35t:60000,
  g80_33t:56000,g70_20t:35000,g70_33t:45000,g70_25t:40000,s60_t5:37000,s60_t6:45000,s60_t8:67000,viper_acr:120000,
- viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,cbr300r_16:4699,ninja400_18:4999,cbr600rr_21:11799,cbr1000rr_17:19999,zx4r_24:9299,ninja500_24:5299,ninja650_17:7399,zx6r_24:11299,zx10r_09:13299,gsxr750_11:11999,gsxr600_11:11199,s1000rr_18:16995,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
+ viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,cbr300r_16:4699,r7_24:9199,ninja400_18:4999,cbr600rr_21:11799,cbr1000rr_17:19999,zx4r_24:9299,ninja500_24:5299,ninja650_17:7399,zx6r_24:11299,zx10r_09:13299,gsxr750_11:11999,gsxr600_11:11199,s1000rr_18:16995,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
  crownvic_sport:30000,marauder04:34000,crownvic_p71:25000,impala_ls06:22000,impala_ss06:28000,impala_ltz14:36000,accord_v6:34000,
  accord_20t:31000,camaro12ss:33000,camaro12v6:24000,camaro19_20t:26000,camaro21rs:30000,chall11rt:31000,
  chall11srt8:44000,chall11rtm:31990,chall11rtc:32995,chall11srt8m:44775,chall11srt8ie:46770,camaro12ls:23345,camaro12ssm:32535,camaro12zl1:54995,camaro12zl1a:56180,corvetteC7:55900,corvetteC7Z51:60900,corvetteC7GS:65900,corvetteC7ZR1:119995,charger14rt:33000,charger19sxt:29500,charger19sxtawd:32500,charger19gt:31000,charger19gtawd:33500,charger19rt:37000,charger19scat:40000,charger19hellcat:69000,charger19pursuitv6:30000,charger19pursuitv8:34000,charger19pursuitrwd:32500,mustang16v6:25000,mustang16eco:27000,mustang14gt:31000,mustang08gt:26000,
@@ -17473,7 +17483,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='4778ae7517';let dismissed=null;
+(function(){const V='1f9ba379c2';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
