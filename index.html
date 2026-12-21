@@ -3424,7 +3424,7 @@ function hasCustomModel(body,name){
 function hasCustomCluster(body,name){
   const nm=name||'',yr=parseInt(nm,10)||0;
   if(['challenger','camaro','mustang'].indexOf(body)>=0)return true;
-  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja (400|500|650|zx-(4|6|10)r)|gsx-r|s ?1000 ?rr|cbr600rr|cbr1000rr/i.test(nm))return true;
+  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr|cbr600rr|cbr1000rr/i.test(nm))return true;
   if(/charger/i.test(nm)&&yr>=2024)return true;
   if(/corvette/i.test(nm)&&/\bC[678]\b/.test(nm))return true;
   if(/mustang|shelby/i.test(nm)&&yr>=2005)return true;
@@ -17483,7 +17483,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='1f9ba379c2';let dismissed=null;
+(function(){const V='a1eb9f91e2';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
