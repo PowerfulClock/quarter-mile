@@ -2713,6 +2713,9 @@ Object.assign(PRESETS,{
  charger19hellcat:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger SRT Hellcat",hp:707,hpRpm:6000,tq:650,tqRpm:4800,redline:6200,
   ind:"roots",disp:6.2,engSound:"v8h",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:4755,dist:56,tireD:28.7,cda:7.8,wb:120.2,cg:21,launchRpm:2200,modes:['normal','sport','track'],mode:'normal',gripAdj:1.06}),
+ charger21redeye:Object.assign({},P1,{body:"charger",name:"2021 Dodge Charger SRT Hellcat Redeye Widebody",mfr:"Dodge",hp:797,hpRpm:6300,tq:707,tqRpm:4500,redline:6500,
+  ind:"roots",disp:6.2,engSound:"v8h",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
+  layout:"front",tire:"summer",weight:4790,dist:56,tireD:28.7,cda:7.9,wb:120,cg:21,launchRpm:2200,modes:['normal','sport','track'],mode:'normal',gripAdj:1.1}),
  charger19pursuitv6:Object.assign({},P1,{body:"charger",name:"2019 Dodge Charger Pursuit V6 AWD (Police)",hp:292,hpRpm:6350,tq:260,tqRpm:4800,redline:6400,
   ind:"na",disp:3.6,engSound:"v6p",gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:3.07,drive:"awd",trans:"auto",
   layout:"front",tire:"allseason",weight:4630,dist:54,tireD:28.6,cda:8.0,wb:120.2,cg:21.5,launch:'none',launchRpm:1500,vmax:140,modes:['normal'],mode:'normal',
@@ -10040,6 +10043,165 @@ function buildChallengerBP(colorHex,name){
   const taillight=new TH.PointLight(0xff2a1a,0.4,14,2);taillight.position.set(-68*U,0.85,0);grp.add(taillight);
   return {grp,shell,wheels,S:Object.assign({},SHAPES.challenger,{wx,wr:rearR}),brake:M.tail,head:M.head,depth:(W+fl)*2,headlight,taillight};
 }
+/* ---------- Dodge Charger 2011 to 2023, from three scaled blueprints ----------
+   a 2011 R/T (2011-14 cars), c SRT Hellcat Widebody (2015-23; the other trims lose the flares and hood vents) and, on the same body,
+   the Hellcat Redeye with its black hood and roof. 3048-3050 mm wheelbase, 5077-5105 mm long; every table is measured from the drawings. */
+const CHGR_BP={
+a:{wx:38.74,AR:10.4,mx:14.6,my:28.2,mz:26.2,uo:0,rb:6.2,
+  top:[[64,8],[62.6,14],[61.9,18.6],[61.25,20.83],[59.65,21.85],[56.74,22.65],[51.64,24.18],[45.08,25.42],[38.53,26.15],[31.25,26.88],[27.97,27.09],[26.29,27.09],[20.32,30.37],[13.04,34.38],[8.67,36.2],[5.75,37.14],[-0.07,38.02],[-7.36,38.31],[-14.64,38.24],[-20.47,37.95],[-28.48,36.71],[-34.3,35.11],[-41.59,32.41],[-47.78,29.64],[-52.51,29.21],[-59.07,28.77],[-62.86,28.11],[-63.87,19.96],[-66.35,18.94],[-67.9,12]],
+  nose:[[4.4,59.4],[6,60],[7,60.8],[9,60.6],[11,60.9],[13,61.6],[15,61.8],[18,61.7],[20.2,61.4],[21.2,60.8],[22.5,58],[26,48]],
+  tail:[[4.4,-60],[6.5,-62],[7.6,-63.6],[9.6,-65.8],[13,-66.3],[17.6,-66.6],[18.8,-66.1],[19.7,-64.6],[20.8,-63.9],[24,-63.8],[27.5,-63.4],[30,-61]],
+  CF:[[0,0],[6,0.4],[12.2,1.7],[17.5,3.6],[20.5,6.3],[22.6,10],[23.8,13.2],[25,18],[26.5,25],[28,36]],CR:[[0,0],[12,0.4],[18.2,1.5],[20.5,2.6],[21.6,4.5],[22.7,8.5],[23.6,14],[24.6,22],[26,32],[28,44]],
+  door:[[20.32,26.15],[14.49,30.01],[8.67,33.28],[2.84,35.4],[-2.99,36.05],[-9.54,36.2],[-17.55,35.91],[-27.02,34.52],[-32.48,32.7]],doorE:[[-33.65,31.32],[-33.5,27.97],[-8.81,26.58],[13.04,26]],
+  g1:[[12.6,26.66],[12.16,30.01],[7.21,33.07],[2.11,34.96],[-2.99,35.54],[-9.03,35.62],[-6.85,27.17]],g2:[[-11.94,35.32],[-19.74,34.89],[-26.44,33.72],[-25.93,27.9],[-11,27.31]],g3:[[-27.09,33.5],[-31.83,32.05],[-31.61,28.26],[-26.58,27.9]],
+  ws:[28.6,20.8,20.4,11,8.6,16.6],wg:[26.2,20.6,18.7,11.2,9.9,15.2],rw:[-28.8,15.4,-49,-47.2,15.8],rg:[-29.9,13.4,-47.8,-46.2,14.1],
+  cuts:[[[20.32,26],[21.78,22.72],[22.14,19.08],[21.41,11.8],[20.9,7.43]],[[-8.67,26.66],[-7.72,19.08],[-7.87,7.72]],[[-33.58,27.97],[-33.21,21.85],[-32.77,20.1]]],hd:[[-4.22,22.29],[-29.35,24.03]],
+  fuel:[[-38.82,27.82],[-43.92,27.82],[-43.92,24.76],[-38.82,24.76]],
+  sc:[[-7.72,24.76],[2.11,23.6],[12.67,21.92],[16.82,20.98],[17.92,19.23],[17.04,14.35],[15.8,11.22],[13.62,9.91],[-8.81,10.49],[-26.29,11]],si:[[-7.72,24.47],[1.38,22.94],[13.04,20.83],[15.37,19.96],[15.66,18.35],[14.2,13.4],[12.16,11.43],[-7.72,11.14],[-26.29,11]],
+  cr:[[[49.82,17.26],[56.96,16.02]],[[-36.49,26],[-45.23,25.93],[-60.16,25.49]],[[-48.51,19.3],[-56.15,19.66],[-60.67,21.85]]],
+  fm:null,rm:[[-51.93,18.06],[-56.52,18.06],[-56.23,17.12],[-52.37,17.12]]},
+c:{fl:1.05,wx:38.71,AR:10.2,mx:14.4,my:27.2,mz:26.2,uo:-0.4,rb:6,
+  top:[[64.5,8],[63.3,12.5],[61.6,16],[60.07,19.21],[58.92,20.22],[56.04,21.73],[53.17,22.95],[49.93,24.46],[43.09,25.04],[35.9,25.54],[29.42,25.83],[27.63,25.9],[21.51,29.42],[14.32,32.88],[8.56,35.32],[3.53,36.69],[-3.67,37.48],[-10.86,37.7],[-18.06,37.48],[-27.41,36.04],[-36.04,33.6],[-43.24,31.08],[-48.63,28.92],[-54.03,28.71],[-60.14,28.27],[-62.66,27.84],[-63.67,19.71],[-66.26,18.42],[-67.6,11]],
+  nose:[[4.4,61],[5.4,62],[7,62.1],[10.4,62.6],[13.4,62.7],[14.6,62.2],[15.6,61.2],[16.3,60.1],[18.2,59.8],[19.2,60.1],[20.4,58.8],[22.5,55],[26,46]],
+  tail:[[4.4,-58.5],[6.4,-62],[9,-64.4],[11.8,-66.2],[14,-66],[17.6,-66.3],[18.8,-65.8],[19.8,-64.5],[21,-64.1],[27.6,-64],[30,-61]],
+  CF:[[0,0],[6,0.3],[11,1.2],[16.1,3.3],[19.8,5.9],[22.6,9.1],[24.2,12],[25.3,14.2],[26.5,20],[28,34]],CR:[[0,0],[13.2,0.5],[18.3,1.6],[20.5,3.4],[22.3,6.6],[23.6,10.5],[25.1,13.6],[26.5,20],[28,34]],
+  door:[[20.65,25.18],[14.32,29.42],[8.56,33.02],[3.53,34.82],[-3.67,35.4],[-10.14,35.47],[-18.06,34.89],[-26.69,33.31],[-32.09,31.22]],doorE:[[-33.38,29.78],[-33.24,27.19],[-7.99,25.76],[14.32,24.96]],
+  g1:[[12.52,25.61],[12.45,28.49],[7.12,32.59],[1.37,34.46],[-3.67,34.82],[-9.14,34.82],[-6.91,26.04]],g2:[[-11.51,34.68],[-19.5,34.1],[-26.12,32.73],[-25.61,26.98],[-10.86,26.33]],g3:[[-26.76,32.52],[-31.37,30.86],[-31.87,29.78],[-31.58,27.55],[-26.26,27.12]],
+  ws:[29.2,21.5,20.4,9.3,7.2,16.4],wg:[27.4,21.4,18.8,10.2,8.9,15.2],rw:[-27.6,15.3,-49.4,-47.2,15.8],rg:[-29.4,13.8,-48,-46.1,14],
+  cuts:[[[20.07,25.32],[21.73,21.87],[22.01,17.55],[21.51,11.08],[20.65,6.55]],[[-8.35,25.83],[-7.84,19.71],[-8.2,6.91]],[[-33.17,27.05],[-33.53,23.31],[-33.02,21.73]]],hd:[[-4.03,21.58],[-28.85,23.6]],
+  fuel:[[-38.92,27.05],[-44.1,27.05],[-44.1,24.03],[-38.92,24.03]],
+  sc:[[-7.99,24.03],[3.53,22.45],[12.88,21.01],[16.62,19.78],[17.34,17.55],[15.18,13.09],[13.02,9.93],[10.36,9.14],[-7.27,9.78],[-19.86,9.93]],si:[[-7.99,23.45],[2.81,21.73],[12.73,19.93],[15.25,18.99],[15.47,17.41],[13.6,13.09],[11.29,10.72],[-7.27,10.36],[-19.86,9.93]],
+  cr:[[[49.57,24.6],[32.3,24.6],[10.36,23.53]],[[-33.88,26.04],[-43.24,25.9],[-56.91,24.75]],[[-47.91,19.57],[-54.03,21.15],[-57.63,22.01]]],
+  fm:[[47.55,14.53],[47.12,14.24],[48.35,10.58],[49.06,10.72]],rm:[[-46.62,16.33],[-47.63,16.33],[-49.42,13.09],[-48.56,12.81]]}
+};
+function buildChargerBP(colorHex,name){
+  const n=(name||'').toLowerCase(),yr=parseInt(name,10)||2019,G=yr<2015?'a':'c',D=CHGR_BP[G];
+  const hell=/hellcat|redeye/.test(n),red=/redeye/.test(n),scat=/scat|392/.test(n),rt=/r\/t/.test(n),gt=/\bgt\b/.test(n),cop=/pursuit|police/.test(n),v8=hell||scat||rt||/v8|5\.7|hemi/.test(n),perf=hell||scat||gt;
+  const fl=hell?D.fl:0,grp=new TH.Group(),shell=new TH.Group(),wx=D.wx,wr=9.4,AR=D.AR,W=24.2,X1=54,X2=-56;
+  const DS=TH.DoubleSide,mk=(c,r,m,e,ei)=>new TH.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m,side:DS},e!=null?{emissive:e,emissiveIntensity:ei}:{}));
+  const pc=new TH.Color(colorHex);
+  const M={paint:mk(pc,0.26,0.5),seam:mk(pc.clone().multiplyScalar(0.22).getHex(),0.7,0.2),crease:mk(pc.clone().multiplyScalar(0.62).getHex(),0.4,0.4),glass:mk(0x0a0e14,0.08,0.35),frit:mk(0x08090b,0.45,0.2),
+    dark:mk(0x0b0c0f,0.85,0.15),gloss:mk(0x121316,0.25,0.4),satin:mk(0x25282c,0.5,0.35),chrome:mk(0xe2e6ea,0.2,0.55,0x2a2c30,1),
+    lens:mk(0x7d858e,0.12,0.5),head:mk(0xf4f6ff,0.1,0.2,0xe8eeff,1.15),drl:mk(0xffffff,0.2,0,0xdfe8ff,1.4),amber:mk(0xd9862a,0.25,0,0xff8a2a,0.4),
+    tail:mk(0x9a1210,0.2,0,0xff2418,0.32),refl:mk(0x7a1010,0.3,0,0x300404,0.4),rev:mk(0xf6f6f2,0.12,0.3,0x555550,0.35),plate:mk(0xf2f2ee,0.5,0),blue:mk(0x1f5fe0,0.2,0,0x2a6aff,1),redL:mk(0xe01818,0.2,0,0xff2020,1)};
+  M.hex=new TH.MeshStandardMaterial({map:durHexTex(),roughness:0.6,metalness:0.2,side:DS});
+  const tab=skinTab,sm=skinSm,uT=tab([[4,-1.7],[8,-0.8],[14,-0.25],[19,0],[22,-0.1],[24,-0.6],[26,-1.7],[27,-3],[29,-4.1],[31,-5.3],[33,-6.4],[35,-7.7],[36.3,-9.2],[37.4,-11.2],[38.8,-16]]),up=y=>uT(y-D.uo*sm(20,26,y));
+  const pw=tab([[48,24],[38,24.2],[18,23.7],[-14,23.7],[-30,24.2],[-46,24.2],[-54,23.6]]),topC=tab(D.top),CF=tab(D.CF),CR=tab(D.CR),noseX=tab(D.nose),tailX=tab(D.tail);
+  const crownA=tab([[62,0.8],[52,1],[40,1],[24,0.9],[14,1.1],[0,1.5],[-28,1.5],[-46,0.8],[-58,0.7],[-67,0.5]]);
+  const T=(x,z)=>{const a=Math.abs(z);let s=0,h=0;
+    if(x>38)s=0.85*CF(a)*sm(38,54,x);else if(x>-2&&x<34)s=5*(z*z/400)*sm(34,25,x)*sm(-2,8,x);else if(x<-26&&x>-60)s=-1.8*(z*z/256)*sm(-26,-40,x)*sm(-59,-51,x);
+    if(x>23)h=sm(23,31,x)*sm(57,49,x)*(G==='c'?0.45*sm(6.6,8.4,a)+0.3*sm(14.5,16.5,a):0.35*sm(4.4,6.4,a)+0.35*sm(15,17,a));
+    return topC(x+s)-crownA(x)*Math.pow(a/17,3)-h;};
+  // the swept recess in the doors
+  const at=(P,x)=>{for(let i=0;i<P.length-1;i++)if((P[i][0]-x)*(P[i+1][0]-x)<=0&&P[i][0]!==P[i+1][0])return P[i][1]+(P[i+1][1]-P[i][1])*(x-P[i][0])/(P[i+1][0]-P[i][0]);return null;};
+  const hiP=D.sc.slice(0,4),loP=D.sc.slice(5),xf=D.sc[4][0],hiT=x=>{const v=at(hiP,x);return v==null?(x>0?hiP[3][1]:hiP[0][1]):v;},loT=x=>{const v=at(loP,x);return v==null?(x>0?loP[0][1]:loP[loP.length-1][1]):v;};
+  const S=(x,y)=>{let w=W+up(y)+(pw(Math.max(-54,Math.min(48,x)))-W)*sm(26,20.5,y);const d=Math.hypot(Math.abs(x)-wx,y-wr);
+    if(fl)w+=fl*sm(14.4,12.4,d)*sm(23.4,20.6,y);else w+=0.3*sm(AR+3.2,AR+0.8,d);
+    if(x<xf&&x>-28)w-=0.5*sm(xf,xf-2.4,x)*sm(-28,-6,x)*sm(loT(x)-0.2,loT(x)+1.6,y)*sm(hiT(x)+0.2,hiT(x)-1.4,y);return w;};
+  const botY=tab([[61,4.8],[48,4.8],[26,4.8],[-26,4.8],[-48,D.rb-0.4],[-57,D.rb],[-65,D.rb+1]]);
+  const RS=[];for(let i=0;i<30;i++)RS.push(1-Math.pow((i+1)/30,1.15));RS[29]=0;
+  const {hw,front,rear,fill,rnd,line,curve,symL,sym,both,bothL,full,box,word,slab}=skinBody(shell,M,{S,T,CF,CR,noseX,tailX,botY,wx,wr,AR,X1,X2,
+    hF:30,hR:-40,fx:[32,63.8],rx:[-44,-67.4],yMax:40,yS:19,cy:[16.6,19.4],ww:W*2-3,wz:W-12,zm:28,lift:0.12,RS});
+  const tri=(vw,h,m,o,q)=>fill(vw,full(h),m,o,Object.assign({cell:0.8},q)),HX={uv:1.0};
+  const circ=(vw,u,v,r,m,o)=>{const p=[];for(let i=0;i<24;i++)p.push([u+Math.cos(i/12*Math.PI)*r,v+Math.sin(i/12*Math.PI)*r]);fill(vw,p,m,o,{cell:0.7});};
+  const ring=(vw,u,v,r,w,m,o)=>{const p=[];for(let i=0;i<=24;i++)p.push([u+Math.cos(i/12*Math.PI)*r,v+Math.sin(i/12*Math.PI)*r]);line(vw,p,w,m,o);};
+  const rr=(z0,z1,y0,y1,r)=>rnd([[z0,y0],[z0,y1],[z1,y1],[z1,y0]],r);
+  // ---- glass: kept clear of the edge where the roof turns down into the side, so the pillars keep their paint ----
+  const zr=(z,k)=>{const R=[];for(let i=0;i<=k;i++)R.push(-z+2*z*i/k);return R;};
+  const edge=x=>{let a=8,b=39.4;for(let i=0;i<18;i++){const m=(a+b)/2;if(T(x,S(x,m))>=m)a=m;else b=m;}return a;};
+  const under=(P,g)=>{const lo=Math.min(...P.map(p=>p[1]));return P.map(p=>[p[0],Math.min(p[1],edge(p[0])-g)]).filter(p=>p[1]>=lo-0.05);};
+  const scr=q=>{const A=zr(q[2],12).map(z=>[q[0]-(q[0]-q[1])*z*z/q[2]/q[2],z]),B=zr(q[5],12).reverse().map(z=>[q[3]-(q[3]-q[4])*z*z/q[5]/q[5],z]),R=[],L=[];for(let i=1;i<8;i++){const t=i/8;R.push([q[1]+(q[4]-q[1])*t,q[2]+(q[5]-q[2])*t]);L.push([q[4]+(q[1]-q[4])*t,-(q[5]+(q[2]-q[5])*t)]);}
+    return A.concat(R,B,L).map(([x,z])=>{const l=S(x,edge(x))-0.55;return[x,Math.max(-l,Math.min(l,z))];});};
+  const bkw=q=>rnd(zr(q[1],8).map(z=>[q[0],z]).concat(zr(q[4],10).reverse().map(z=>[q[2]+(q[3]-q[2])*z*z/q[4]/q[4],z])),0.7);
+  both(under(curve(D.door).concat(D.doorE),0.6),M.frit,0.2,{cell:0.6});[D.g1,D.g2,D.g3].forEach(g=>both(under(rnd(g,0.35),1.1),M.glass,0.27,{cell:0.6}));
+  if(G==='a'||rt)bothL(under(curve(D.door),0.6),0.16,G==='a'?M.chrome:M.gloss,0.26);
+  fill('T',scr(D.ws),M.frit,0.08);fill('T',rnd(scr(D.wg),0.5),M.glass,0.14);fill('T',bkw(D.rw),M.frit,0.08);fill('T',bkw(D.rg),M.glass,0.14);
+  if(red)fill('T',scr([D.ws[3],D.ws[4],D.ws[5],D.rw[0],D.rw[0],D.rw[1]]),M.satin,0.06);
+  else if(hell||scat)fill('T',rnd([[2.8,-11.9],[2.8,11.9],[-7,11.9],[-7,-11.9]],1),M.glass,0.08);
+  // ---- shut lines, door recess, flares, handles, fuel door ----
+  D.cuts.forEach(c=>bothL(curve(c),0.2,M.seam));D.cr.forEach(c=>bothL(curve(c),0.15,M.crease));bothL(curve(D.sc),0.15,M.crease);bothL(curve(D.si),0.13,M.crease);
+  bothL([[27,6.6],[-27,6.9]],0.16,M.seam);both([[27.6,4.7],[27.6,5.5],[-27.6,5.5],[-27.6,4.7]],M.satin,0.08,{cell:1});
+  if(fl)[wx,-wx].forEach(a=>{const p=[];for(let i=0;i<=26;i++){const t=(-0.16+i/26*1.32)*Math.PI,x=a+Math.cos(t)*13.7,y=wr+Math.sin(t)*11.3;if(y>7)p.push([x,y]);}bothL(p,0.18,M.seam);});
+  D.hd.forEach(([x,y])=>{both(rnd([[x+1.9,y-0.9],[x+1.9,y+0.7],[x-1.9,y+0.7],[x-1.9,y-0.9]],0.7),M.seam,0.06);[1,-1].forEach(s=>box(4,0.6,0.42,G==='a'?M.chrome:M.paint,x,y,s*(hw(x,y)+0.14)));});
+  line('L',rnd(D.fuel,0.5).concat([rnd(D.fuel,0.5)[0]]),0.14,M.seam);
+  if(D.fm)both(D.fm,M.amber,0.24,{cell:0.5});both(D.rm,M.refl,0.24,{cell:0.5});
+  const lip=(x0,x1,z,y0,y1,th,m,sw)=>slab((u,v,k)=>{const q=v*2-1,e=Math.pow(Math.abs(q),10);return[x0+(x1-x0)*u+sw*q*q,y0+(y1-y0)*u*u-e*0.7-k*th*(1.2-u*0.8),q*z];},6,24,m);
+  const plate=y=>{fill('B',rr(-4.1,4.1,y-1.6,y+1.6,0.3),M.gloss,0.24,{cell:0.7});fill('B',rr(-3.8,3.8,y-1.35,y+1.35,0.2),M.plate,0.32,{cell:0.7});};
+  // flat oval tailpipe tips
+  const tips=(z,y,w,h)=>[1,-1].forEach(s=>{const x=rear(y,z)-0.5,o=new TH.Shape(),r=h/2;o.moveTo(-w/2+r,-r);o.lineTo(w/2-r,-r);o.absarc(w/2-r,0,r,-Math.PI/2,Math.PI/2,false);o.lineTo(-w/2+r,r);o.absarc(-w/2+r,0,r,Math.PI/2,Math.PI*1.5,false);
+    const g=new TH.ExtrudeGeometry(o,{depth:3,bevelEnabled:false,curveSegments:8}),m=new TH.Mesh(g,M.chrome);m.rotation.y=-Math.PI/2;m.position.set(x+2,y,s*z);shell.add(m);
+    const i=new TH.Mesh(new TH.ShapeGeometry(o,8),M.dark);i.scale.set(0.86,0.76,1);i.rotation.y=-Math.PI/2;i.position.set(x-1.04,y,s*z);shell.add(i);});
+  const split=(z,y,out,m)=>slab((u,v,k)=>{const q=(v*2-1)*z;return[front(y+0.7,q)-2+u*(2+out),y-k*0.4,q];},1,30,m);
+  const hoodE=G==='a'?18.6:18.8;symL('T',[[D.ws[1]+2,hoodE+1],[40,hoodE],[50,hoodE-1.4]],0.18,M.seam);
+  if(G==='a'){
+    // the crosshair grille in its heavy surround
+    tri('F',[[0,20.32],[7.92,20.14],[10.36,19.05],[11.54,16.08],[12.31,13.74],[11.81,13.11],[0,13.11]],cop?M.gloss:M.satin,0.1);tri('F',[[0,19.68],[7.56,19.5],[9.55,18.51],[10.54,16.08],[11.18,13.92],[0,13.92]],M.hex,0.18,HX);
+    fill('F',[[-0.8,14],[-0.8,19.6],[0.8,19.6],[0.8,14]],M.satin,0.26,{cell:0.7});tri('F',[[0,17.52],[10.27,17.34],[10.63,16.08],[0,16.08]],M.satin,0.24);
+    const lamp=[[12.26,19.41],[16.06,20.14],[20.68,20.68],[21.58,19.91],[22.76,16.8],[18.51,16.31],[13.89,16.62]];sym('F',lamp,M.lens,0.12,{cell:0.5});symL('F',lamp.concat([lamp[0]]),0.18,M.gloss,0.2);
+    [1,-1].forEach(s=>{circ('F',s*15,18.7,1.35,M.chrome,0.2);circ('F',s*15,18.7,1.05,M.head,0.27);circ('F',s*18.9,18.9,1.45,M.chrome,0.2);circ('F',s*18.9,18.9,1.15,M.head,0.27);});sym('F',[[20.95,19.23],[21.67,19.32],[22.31,17.16],[21.4,17.07]],M.amber,0.22,{cell:0.5});
+    tri('F',[[0,9.64],[9.55,9.64],[11.31,8.78],[12.9,7.3],[0,7.3]],M.hex,0.12,HX);sym('F',[[13.35,10.41],[18.6,10.32],[19.86,7.3],[14.89,7.3]],M.dark,0.12,{cell:0.6});[1,-1].forEach(s=>{circ('F',s*17.9,8.65,1.15,M.chrome,0.2);circ('F',s*17.9,8.65,0.9,M.head,0.27);});
+    symL('F',[[0,6.85],[21.72,6.98]],0.18,M.seam);split(22,4.9,0.3,M.satin);symL('F',curve([[0,22.21],[6.56,21.76],[11.09,20.77],[12.67,20.05]]),0.16,M.seam);
+    if(rt)fill('T',rnd([[51.6,-4.3],[51.6,4.3],[50.1,4.3],[50.1,-4.3]],0.7),M.dark,0.1,{cell:0.6});symL('T',curve([[54,4],[50.5,5.4],[46,6]]),0.14,M.crease);symL('T',curve([[54,4],[49,6.6],[44,7.6]]),0.14,M.crease);
+    if(rt)both(rnd([[26.73,16.9],[23.53,16.9],[23.53,16.02],[26.73,16.02]],0.2),M.gloss,0.16,{cell:0.6});
+    // tail: the full-width racetrack lamp
+    tri('B',[[0,26.67],[11.22,26.4],[19.37,25.77],[20.72,24.41],[21.4,21.04],[9.86,21.17],[7.51,22.25],[0,22.25]],M.gloss,0.09);tri('B',[[0,26.04],[11.22,25.77],[18.91,25.23],[20,24.32],[20.59,21.67],[10.32,21.76],[7.96,22.75],[0,22.75]],M.tail,0.19);
+    sym('B',[[10.54,23.69],[14.62,23.69],[14.48,22.93],[10.77,22.93]],M.rev,0.27,{cell:0.6});word('B','DODGE',-5.4,24,0.8,0.7,1.7,0.18,M.dark,0.28);
+    tri('B',[[0,27.88],[2.99,27.84],[2.9,27.12],[0,27.12]],M.refl,0.14);symL('B',curve([[0,18.47],[11.22,18.47],[13.39,19.37],[14.62,21.08]]),0.18,M.seam);if(rt)word('B','R/T',10.2,19.4,0.8,0.8,0.25,0.2,M.dark,0.14);
+    fill('B',rnd([[-6.4,12.9],[-5.2,17.4],[5.2,17.4],[6.4,12.9]],0.6),M.crease,0.06,{cell:0.8});plate(15.1);symL('B',curve([[0,13.96],[19.37,13.96],[22.53,12.7]]),0.16,M.crease);
+    tri('B',[[0,10.09],[15.75,10.09],[17.1,8.42],[16.92,6.62],[0,6.31]],M.dark,0.12);tips(13.4,7.6,4,1.8);
+    if(rt){lip(-58.8,-64.6,20.4,28.5,30.6,0.5,M.paint,1.6);[1,-1].forEach(s=>box(3,1.6,1.2,M.paint,-60.4,28.2,s*13.6));}
+  }else{
+    // slim grille and headlamps
+    tri('F',[[0,18.62],[13.45,18.44],[13.64,14.69],[12.09,14.69],[10.45,15.67],[0,15.67]],M.gloss,0.08);tri('F',[[0,18.26],[13,18.12],[13.05,15.04],[12.27,15.04],[10.64,15.98],[0,15.98]],M.hex,0.15,HX);tri('F',[[0,14.87],[9.09,14.87],[7.91,14.02],[0,14.02]],M.dark,0.12);
+    const lamp=[[13.73,18.35],[17.18,18.66],[20.82,18.71],[22.64,17.28],[22.18,15.76],[20.36,15.04],[13.73,14.78]];sym('F',lamp,M.gloss,0.1,{cell:0.5});sym('F',[[14.09,18.08],[20.64,18.44],[22.27,17.23],[21.82,15.98],[20.18,15.36],[14.09,15.09]],M.lens,0.17,{cell:0.5});
+    [1,-1].forEach(s=>{ring('F',s*19.2,17.2,1.35,0.3,M.drl,0.25);circ('F',s*19.2,17.2,0.95,M.head,0.25);});symL('F',[[14.73,17.86],[16.73,17.95],[17.91,17.54]],0.28,M.drl,0.25);symL('F',[[15,15.45],[17.36,15.63]],0.28,M.drl,0.25);sym('F',[[21.55,17.37],[22.14,17.14],[21.77,16.12],[21.27,16.03]],M.amber,0.24,{cell:0.5});
+    if(scat||rt)word('F',rt?'R/T':'SRT',-8.2,17.2,0.75,0.8,0.25,0.18,M.chrome,0.22);
+    symL('F',curve([[0,20.94],[11.27,20.76],[17.18,19.96],[21.27,19.15]]),0.16,M.seam);
+    if(perf){
+      const I=[[0,10.4],[11.73,10.4],[12.77,9.06],[12.95,6.56],[11.95,5.31],[0,5.31]];tri('F',I,M.gloss,0.1);tri('F',[[0,9.33],[11.91,9.33],[12.45,6.65],[11.73,5.67],[0,5.67]],M.hex,0.17,HX);
+      sym('F',[[14,10.58],[20.27,10.58],[20.86,9.42],[20.73,6.03],[17,6.12]],M.gloss,0.12,{cell:0.5});sym('F',[[15.45,9.15],[20.36,9.15],[20.36,6.29],[17.18,6.38]],M.dark,0.19,{cell:0.5});[728,744,760].forEach(p=>symL('F',[[Math.abs((634+p*0.5)-632)/22.0,(917-(p))/22.4],[Math.abs((1078)-632)/22.0,(917-(p))/22.4]],0.2,M.satin,0.26));
+      symL('F',[[11.05,11.47],[20.18,13.62],[21.18,11.47]],0.14,M.crease);split(23.4,4.8,0.7,M.gloss);
+    }else{
+      tri('F',[[0,10.13],[9.55,10.13],[11.55,7.01],[0,6.83]],M.hex,0.12,HX);sym('F',[[14.27,9.69],[19.91,9.96],[20.36,7.72],[16,7.54]],M.dark,0.12,{cell:0.5});if(!cop)[1,-1].forEach(s=>{circ('F',s*17.6,8.7,1,M.chrome,0.2);circ('F',s*17.6,8.7,0.75,M.head,0.27);});split(22.4,4.8,0.4,M.satin);
+    }
+    // hood: vents and scoop
+    if(red){const hd=[[57.71,0],[57.56,5.95],[55.56,12.4],[51.25,18.71],[26.16,19.71],[23.58,19.43],[27.24,13.12],[28.75,0]];sym('T',hd,M.satin,0.16,{cell:0.8});sym('T',rnd([[42.8,10.39],[41.58,15.41],[33.19,15.63],[33.05,12.4],[34.77,10.39]],0.6),M.hex,0.24,HX);}
+    else if(hell)sym('T',curve([[49.35,8.66],[48.71,11.01],[46.4,13.58],[42.59,15.26],[43.67,12.03],[46.26,9.39],[49.35,8.66]]).slice(0,-1),M.hex,0.14,HX);
+    if(perf){tri('F',[[0,24.33],[6.36,24.33],[4.73,22.95],[0,22.95]],M.dark,0.26,{cell:0.6});tri('F',[[0,24.15],[6,24.15],[4.59,23.12],[0,23.12]],M.hex,0.32,HX);symL('T',curve([[55.68,4.04],[51.73,4.99],[47.99,8.37],[29.42,8.81]]),0.14,M.crease,red?0.24:0.05);}
+    if(hell)both((red?[[0,0],[1.3,0.5],[2.1,-0.3],[1.6,-1.2],[2,-2.2],[1,-1.7],[0.4,-2.8],[-0.4,-1.2]]:[[0,0],[1.2,-0.3],[1.7,-1.2],[1.1,-1.9],[1.3,-1.1],[0.5,-1.5],[0.1,-2.3],[-0.4,-1.1]]).map(p=>[p[0]+23,p[1]+18.8]),red?M.chrome:M.gloss,0.2,{cell:0.5});
+    // tail: the racetrack lamp, dark inside a lit outline
+    tri('B',[[0,26.16],[11.45,25.45],[19.55,24.38],[21.09,23.12],[21.91,20.98],[12.95,20.85],[10.23,22.77],[0,23.21]],M.gloss,0.08);tri('B',[[0,25.94],[11.45,25.22],[19.41,24.15],[20.86,22.99],[21.59,21.21],[13.09,21.07],[10.36,22.99],[0,23.44]],M.tail,0.18);
+    tri('B',[[0,25.22],[11.45,24.55],[19.09,23.53],[20.09,22.68],[20.55,21.79],[13.55,21.7],[10.82,23.62],[0,24.11]],M.refl,0.25);sym('B',[[11.36,24.11],[19,23.26],[19.73,22.68],[13.91,22.59],[12.64,23.26]],M.rev,0.32,{cell:0.6});
+    word('B','DODGE',-6.8,23.95,0.8,0.75,2.4,0.18,red?M.chrome:M.dark,0.33);symL('B',curve([[0,18.12],[12.36,18.12],[13.91,19.02],[14.64,20.8]]),0.18,M.seam);
+    fill('B',rnd([[7.86,12.32],[6.73,17.32],[6.45,17.32],[8.05,12.32]].map((p,i)=>[i<2?-p[0]:p[0],p[1]]),0.6),M.crease,0.06,{cell:0.8});plate(14.7);symL('B',[[16.45,16.43],[22.82,17.77]],0.14,M.crease);
+    if(hell){sym('B',[[22.14,15.31],[21,13.53],[20.91,11.52],[21.45,10.62],[22,11.96]],M.hex,0.2,HX);word('B','SRT',9.4,19.4,0.75,0.75,0.25,0.18,red?M.chrome:M.dark,0.14);}
+    tri('B',perf?[[0,11.29],[16.45,11.29],[17.82,9.73],[18.73,6.38],[0,6.07]]:[[0,10.18],[16,10.18],[17.36,8.62],[17.82,6.38],[0,6.07]],M.satin,0.12);if(perf)tri('B',[[0,10.98],[7.82,10.98],[6.36,8.48],[0,8.48]],M.dark,0.19);
+    if(hell||scat)tips(13.5,7.5,3.5,3.5);else tips(13.5,7.3,v8?4:3.4,1.7);
+    lip(-57.8,-64.3,20.2,27.9,perf?29.3:28.5,0.45,perf&&!red?M.gloss:M.paint,1.8);
+    if(!cop)slab((u,v,q)=>{const x=-23.6-u*3,h=q?-0.1:0.1+1.1*Math.pow(u,1.4);return[x,T(x,0)+h,(v-0.5)*(q?1.6:0.5)];},5,1,red?M.satin:M.paint);
+  }
+  // ---- police equipment: light bar, push bumper, grille flashers, spotlight, antennas ----
+  if(cop){
+    const xb=-4,yb=T(xb,0);box(5.6,1.2,31,M.dark,xb,yb+0.8,0);[1,-1].forEach(s=>box(5,1,13.4,s>0?M.redL:M.blue,xb,yb+1.3,s*7.6));
+    [1,-1].forEach(s=>{box(1.2,13.5,1.2,M.dark,64.6,13.2,s*9.2);box(4.4,1.2,1.2,M.dark,62.8,19.2,s*9.2);box(3.6,1.2,1.2,M.dark,63,7.6,s*9.2);});
+    box(1.2,1.2,19.6,M.dark,64.6,17.6,0);box(1.2,1.2,19.6,M.dark,64.6,10.2,0);[1,-1].forEach(s=>fill('F',[[s*3.8,14.1],[s*3.8,14.9],[s*7.6,14.9],[s*7.6,14.1]],s>0?M.redL:M.blue,0.3));
+    box(1.6,1,1,M.chrome,17.4,29.2,-21.8);box(1,1.6,1,M.dark,17.2,28.2,-21.2);
+    box(0.25,4.2,0.25,M.dark,-24,T(-24,0)+2,0);box(0.25,3,0.25,M.dark,-52,T(-52,0)+1.5,0);
+  }
+  // ---- mirrors, floor ----
+  [1,-1].forEach(s=>{const cx=D.mx,cy=D.my,cz=D.mz-0.6,g=new TH.SphereGeometry(1,18,12),q=g.attributes.position,sq=v=>Math.sign(v)*Math.pow(Math.abs(v),0.6);
+    for(let i=0;i<q.count;i++){let a=q.getX(i),b=sq(q.getY(i)),c=sq(q.getZ(i));const o=s*c;a=a<0?Math.max(a,-0.5)*1.1:a*1.5;q.setXYZ(i,a*1.8-o*0.7,b*(1.5-o*0.3)+o*0.05,c*2.6);}
+    g.computeVertexNormals();const m=new TH.Mesh(g,cop?M.gloss:M.paint);m.position.set(cx,cy,s*cz);m.castShadow=true;shell.add(m);
+    box(0.12,2.2,3.9,mk(0x9fb4c8,0.08,0.6,0x1c2632,1),cx-1.08,cy,s*cz,0,-s*0.3);box(1.6,0.6,3.4,M.gloss,cx+0.6,cy-1.6,s*22.6);});
+  box(54,0.9,28,M.dark,0,5.4,0);
+  grp.add(shell);
+  const {wheels,rearR}=placeWheels(grp,wheelSpec('charger',name),wx,fl?[24.6,24.6]:[23.6,23.6]);
+  grp.scale.setScalar(U);
+  const headlight=new TH.SpotLight(0xf2f6ff,0,55,0.5,0.5,1.4);headlight.position.set(60*U,0.68,0);
+  const htgt=new TH.Object3D();htgt.position.set(150*U,-0.2,0);grp.add(headlight);grp.add(htgt);headlight.target=htgt;headlight.visible=false;
+  const taillight=new TH.PointLight(0xff2a1a,0.4,14,2);taillight.position.set(-68*U,0.85,0);grp.add(taillight);
+  return {grp,shell,wheels,S:Object.assign({},SHAPES.charger,{wx,wr:rearR}),brake:M.tail,head:M.head,depth:(W+fl)*2,headlight,taillight};
+}
 /* ---------- Ford Mustang 2005 to today, from six scaled blueprints ----------
    a 2005 GT (2005-09 cars), b 2012 GT (2010-14), c 2017 GT (2015-23), d Shelby GT500, e GTD, f 2024 GT (2024 on).
    All have a 2720 mm wheelbase; every table below is measured from its own drawing. Built with the body skin kit. */
@@ -11043,139 +11205,6 @@ function buildVeyronBP(colorHex,name){
     }});
 }
 
-/* ---------- Dodge Charger (2011-14), from a scaled 2011 Charger blueprint ----------
-   5077 mm long, 3050 mm wheelbase, 1905 mm wide, 1491 mm tall. */
-function buildChargerBP(colorHex,name){
-  if((parseInt(name,10)||0)>=2015)return buildCharger15(colorHex,name);
-  const n=(name||'').toLowerCase(),rt=/r\/t|srt/.test(n);
-  return bpCar(colorHex,name,{body:'charger',NOSE:62.0,TAIL:-67.0,W:24.2,wx:38.74,wr:9.4,AR:10.4,
-    plan:[[62.4,2],[60.9,4.6],[58.7,13.4],[56.5,17.9],[54.2,20.5],[52,22.3],[49.8,23.0],[47.6,23.8],[45.4,24.2],[-51.1,24.2],[-53.3,23.8],[-55.5,23.4],[-57.7,23.0],[-60,22.7],[-62.2,21.9],[-64.4,20.4],[-66.6,14.2],[-67,10]],
-    top:[[62,18.0],[61,19.5],[59.8,21.0],[57.6,21.5],[55.3,22.2],[53.1,22.9],[50.9,23.3],[48.7,23.7],[46.5,24.0],[44.3,24.4],[42.1,24.7],[37.6,25.1],[33.3,25.4],[28.9,25.8],[26.7,26.1],[23.6,26.3],[11.4,26.1],[-6,26.5],[-12,26.8],[-26,27.6],[-31.3,27.9],[-40,28.3],[-50,28.6],[-52.2,28.5],[-58.8,28.3],[-63.3,27.9],[-64.4,26.6],[-65,24],[-65.5,20.5],[-66.6,18.7],[-67,16.5]],
-    bot:[[62,13],[61,8],[59.8,6.2],[57.6,5.2],[53,4.8],[48,5.0],[28,5.2],[-30,5.2],[-47.8,6.6],[-52,6.8],[-61,7.2],[-63.3,7.3],[-65.5,9.1],[-66.6,11.2],[-67,12.5]],
-    crown:[58,24,0.7],
-    creases:[{x0:-31,x1:15.4,fill:true,y:x=>[x<-24?12.6+(-24-x)*0.23:12.6,21.2-Math.pow(Math.max(0,15.4-x)/46.4,1.25)*6.6]},{x0:15.4,x1:46,y:21.3},{x0:-62,x1:-34,y:x=>23.4-(-34-x)*0.02}],
-    gh:{x0:-50,x1:23.6,GB:20.2,GT:16.4,roof:[2.0,-32.0],
-      top:[[23.6,26.6],[22.3,28.8],[20.1,29.8],[18,31.3],[15.8,32.3],[13.6,33.4],[11.4,34.5],[9.2,35.2],[7,35.9],[4.8,36.6],[2.6,37.0],[0.5,37.3],[-10,37.6],[-19.2,37.4],[-23.6,37.0],[-25.8,36.6],[-28,35.9],[-30.2,35.5],[-32.4,34.8],[-34.5,34.5],[-36.7,33.8],[-38.9,33.0],[-41.1,32.0],[-43.3,31.3],[-45.6,30.2],[-47.8,29.5],[-50,28.8]],
-      side:(x,y)=>{const top=Math.min(30.4+(11.4-x)*0.394,35.6-Math.max(0,-20-x)*0.35);
-        if(x>11.6||y>top)return 0;
-        if(x<-7.0&&x>-11.2)return 2;
-        if(x<-26.2&&x>-26.9)return 2;
-        if(x<-31.8+(y-27.9)*1.0)return 0;
-        return 1;}},
-    mirror:[10.8,27.6],cuts:[[22.6,7,26],[-9,6,26.4],[-31.6,7,27.6]],handles:[[-4.2,23.8],[-27.4,24.4]],handleMat:'chrome',rocker:[-28,28],rockerY:5.8,
-    trim:({M,ribbon,disc,box,onHood,planW})=>{
-      ribbon(1,-11.4,11.4,20,()=>[13.3,20.9],0.14,M.dark);
-      for(let i=1;i<7;i++){const y=13.3+i*1.08;ribbon(1,-11,11,14,()=>[y-0.06,y+0.06],0.22,M.satin);}
-      ribbon(1,-0.6,0.6,1,()=>[13.3,20.9],0.3,M.chrome);ribbon(1,-11.4,11.4,16,()=>[16.7,17.5],0.3,M.chrome);   // crosshair
-      ribbon(1,-11.8,11.8,16,()=>[20.9,21.4],0.22,M.chrome);
-      [1,-1].forEach(s=>{
-        const ly=z=>{const a=Math.min(1,Math.max(0,(Math.abs(z)-11.8)/(21.6-11.8)));return[16.2+a*0.6,20.6+a*0.5];};
-        ribbon(1,s*11.8,s*21.8,10,z=>{const b=ly(z);return[b[0]-0.3,b[1]+0.3];},0.12,M.dark);
-        ribbon(1,s*12.1,s*21.5,10,ly,0.2,M.lens);
-        disc(1,s*15.0,18.4,1.3,M.head,0.3);disc(1,s*18.6,18.6,1.3,M.head,0.3);
-        disc(1,s*16.8,9.0,0.9,M.head,0.3);ribbon(1,s*15.4,s*18.4,4,()=>[8.0,10.0],0.14,M.dark);
-      });
-      ribbon(1,-12.6,12.6,18,()=>[7.6,10.5],0.14,M.dark);
-      // rear racetrack lamp
-      ribbon(-1,-22.4,22.4,40,()=>[21.3,26.0],0.14,M.dark);
-      ribbon(-1,-22,22,40,()=>[21.7,25.6],0.22,M.tail);
-      ribbon(-1,-21.4,21.4,40,()=>[23.4,23.9],0.3,M.led);
-      ribbon(-1,-5.2,5.2,6,()=>[13.4,17.9],0.14,M.dark);ribbon(-1,-4.8,4.8,6,()=>[13.7,17.6],0.22,M.plate);
-      ribbon(-1,-20,20,26,()=>[6.3,9.8],0.16,M.dark);
-      [1,-1].forEach(s=>disc(-1,s*15,8.2,1.3,M.chrome,0.5));
-      if(rt)box(2.4,0.7,2*planW(-62)-3,M.paint,-62,29.4,0,0.2);
-    }});
-}
-/* ---------- Dodge Charger (2015-23 LD facelift), from a scaled 2015 blueprint ----------
-   5039 mm long, 3053 mm wheelbase, 1905 mm wide, 1478 mm tall.
-   Trims: SXT / GT (3.6 V6), R/T (5.7), Scat Pack (6.4), SRT Hellcat (6.2 SC), Pursuit (police). */
-function buildCharger15(colorHex,name){
-  const n=(name||'').toLowerCase();
-  const hell=/hellcat/.test(n),scat=/scat|392/.test(n),rt=/r\/t/.test(n),gt=/\bgt\b/.test(n),
-        cop=/pursuit|police/.test(n),v8=hell||scat||rt||/v8|5\.7|hemi/.test(n);
-  const ghTop=[[26.5,25.9],[25.9,26.3],[24.9,27.0],[23.8,27.7],[22.7,28.4],[21.7,28.9],[20.6,29.4],[19.5,30.0],[17.4,31.0],[15.2,32.0],[13.1,33.0],[11,33.8],[8.8,34.8],[6.7,35.4],[4.5,35.9],[2.4,36.3],[0.3,36.6],[-4,36.9],[-10,37.0],[-15,36.8],[-19,36.6],[-22,36.2],[-24,35.9],[-26.5,35.5],[-28.6,35.2],[-30.8,34.8],[-32.9,34.1],[-35,33.5],[-37.2,32.8],[-39.3,32.1],[-41.5,31.4],[-43.6,30.7],[-45.8,29.7],[-47.9,28.8],[-49,28.3]];
-  const gt0=bpTab(ghTop);
-  return bpCar(colorHex,name,{body:'charger',NOSE:61.6,TAIL:-66.4,W:24.2,wx:38.77,wr:9.5,AR:10.6,
-    plan:[[61.6,4],[60.9,10.5],[60.3,12.6],[59.2,15.1],[58.2,16.9],[57.1,18.7],[56,19.8],[54.9,20.9],[53.9,21.5],[52.8,22.0],[51.7,22.7],[50.6,23.1],[49.5,23.5],[47.4,23.8],[41,24.0],[39.9,24.2],[-44.7,24.2],[-45.8,23.9],[-49,23.6],[-52.2,23.5],[-55.5,22.8],[-57.6,22.4],[-58.7,22.0],[-59.8,21.3],[-60.9,20.6],[-61.9,19.5],[-63,18.4],[-64.1,16.6],[-65.2,13.6],[-66.4,6]],
-    top:[[61.6,14],[61.0,18.4],[60.3,19.9],[59.2,20.6],[57.1,21.9],[54.9,22.6],[52.8,23.2],[50.6,23.6],[48.5,24.0],[46.3,24.3],[44.2,24.6],[42,25.0],[39.9,25.3],[36.6,25.5],[33,25.7],[27,25.8],[24,26.0],[12,26.2],[0,26.4],[-12,26.7],[-24,27.1],[-36,27.5],[-46,27.8],[-52,27.9],[-58,27.9],[-62,28.0],[-63.4,28.5],[-64.3,27.8],[-65,25.5],[-65.6,22],[-66.0,19.5],[-66.4,16.5]],
-    bot:[[61.6,9],[61.0,7.4],[60.3,6.6],[58.2,5.9],[56,4.9],[50,4.9],[30,4.9],[0,5.3],[-28,5.3],[-30,5.9],[-48,6.6],[-52,7.0],[-61.9,7.3],[-63,7.4],[-64.1,8.0],[-65.2,9.0],[-66.2,11.4],[-66.4,13]],
-    crown:[57,26,0.6],
-    creases:[
-      // the door "scallop": a recessed sweep from the front door, tapering to a point on the rear door
-      {x0:-30,x1:17,fill:true,y:x=>{const t=Math.min(1,Math.max(0,(17-x)/47));
-        const lo=10.8+Math.pow(t,1.7)*9.6,hi=22.1+t*0.4,f=x>12?Math.sqrt(Math.max(0.02,(17-x)/5)):1,m=(lo+hi)/2;
-        return[m-(m-lo)*f,m+(hi-m)*f];}},
-      {x0:17,x1:49,y:x=>22.3+(x-17)*0.012},                  // shoulder line along the front fender
-      {x0:-62,x1:-30,y:x=>22.6+(-30-x)*0.03}],               // rear quarter line into the tail lamp
-    gh:{x0:-49,x1:26.5,GB:20.4,GT:16.6,roof:[0.5,-22.5],top:ghTop,wrap:true,sill:-0.9,
-      /* Window edges run straight up and down (or follow the black frame), so the paint never
-         steps into the glass along the steep windscreen and backlight. */
-      side:(x,y)=>{
-        if(x<-32.6)return 0;                                  // body-colour C-pillar sail
-        if(x>12.6)return 2;                                   // black mirror sail at the A-pillar
-        if(y>gt0(x)-2.3)return 2;                             // black window frame under the roof edge
-        if(x<-8.3&&x>-11.6)return 2;                          // black B-pillar
-        if(x<-26.1&&x>-27.5)return 2;                         // divider ahead of the quarter glass
-        return 1;}},
-    mirror:[14.8,26.9],cuts:[[16.6,6,25.8],[-9.9,6,26.6],[-34.4,7,27.3]],handles:[[-3.7,21.6],[-29.2,22.6]],
-    rocker:[-28,28],rockerY:5.8,
-    trim:({M,ribbon,disc,box,onHood,planW,gTop,yTop})=>{
-      // ---- front: wide grille between slim headlamps ----
-      ribbon(1,-12.2,12.2,18,()=>[15.1,19.4],0.12,M.dark);                         // grille surround
-      ribbon(1,-11.6,11.6,18,()=>[15.5,19.0],0.18,hell?M.dark:M.gloss);             // mesh
-      for(let i=1;i<5;i++){const y=15.5+i*0.7;ribbon(1,-11.5,11.5,14,()=>[y-0.05,y+0.05],0.22,M.satin);}
-      ribbon(1,-12.2,12.2,18,()=>[19.3,19.6],0.22,cop?M.dark:M.satin);              // top trim strip
-      if(!cop){ribbon(1,6.6,7.4,1,()=>[16.4,18.2],0.26,M.redL);ribbon(1,7.9,8.7,1,()=>[16.4,18.2],0.26,M.redL);}  // Dodge stripes
-      [1,-1].forEach(s=>{
-        // slim headlamp: lower edge flat, upper edge rising toward the outer corner
-        const ly=z=>{const a=Math.min(1,Math.max(0,(Math.abs(z)-12.3)/(21.6-12.3)));return[16.3+a*0.3,19.2+a*0.7];};
-        ribbon(1,s*12.2,s*21.9,12,z=>{const b=ly(z);return[b[0]-0.3,b[1]+0.3];},0.12,M.dark);
-        ribbon(1,s*12.4,s*21.6,12,ly,0.2,M.chrome);                                 // chrome reflector housing
-        ribbon(1,s*12.6,s*17.2,8,z=>{const r=ly(z);return[r[0]+0.4,r[1]-0.9];},0.24,M.lens);   // inner lens
-        disc(1,s*19.1,17.9,1.3,M.dark,0.28);
-        disc(1,s*19.1,17.9,1.0,M.head,0.36);                                        // projector
-        disc(1,s*19.1,17.9,1.75,M.drl,0.32,0.84);                                   // LED ring ("C" halo)
-        ribbon(1,s*12.8,s*17.4,8,z=>{const b=ly(z);return[b[1]-0.55,b[1]-0.25];},0.28,M.drl);   // LED strip
-        ribbon(1,s*20.6,s*21.4,2,()=>[16.5,17.4],0.28,M.amber);                     // turn signal
-        // fog lamps in the lower corners: three small LED blocks
-        ribbon(1,s*12.4,s*18.9,8,()=>[8.4,10.4],0.12,M.dark);
-        [13.6,15.4,17.2].forEach(z=>ribbon(1,s*z,s*(z+1.1),1,()=>[9.0,9.8],0.24,cop?M.dark:M.head));
-      });
-      ribbon(1,-9.6,9.6,14,()=>[7.7,11.1],0.12,M.dark);                             // lower intake
-      for(let i=1;i<4;i++){const y=7.7+i*0.85;ribbon(1,-9.2,9.2,12,()=>[y-0.05,y+0.05],0.2,M.satin);}
-      ribbon(1,-21,21,30,()=>[4.9,6.2],0.1,M.dark);                                 // chin spoiler
-      // ---- hood ----
-      if(hell){onHood(8,0.9,7.6,M.paint,46,0,0.35);onHood(5.6,0.5,6.4,M.dark,48.6,0,0.75);       // centre scoop
-        [1,-1].forEach(s=>{onHood(6.5,0.25,2.6,M.dark,40,s*9.6,0.12);});}           // heat extractors
-      else if(scat||gt){onHood(9,0.8,7.0,M.paint,44,0,0.3);onHood(4.4,0.45,5.6,M.dark,48,0,0.65);}  // performance hood scoop
-      // ---- rear: full-width "racetrack" lamp ----
-      ribbon(-1,-20.9,20.9,44,()=>[21.6,26.6],0.12,M.dark);
-      ribbon(-1,-20.5,20.5,44,()=>[22.0,26.2],0.2,M.tail);
-      ribbon(-1,-19.9,19.9,40,()=>[25.4,25.8],0.28,M.led);                           // LED outline, top
-      ribbon(-1,-19.9,19.9,40,()=>[22.4,22.8],0.28,M.led);                           // and bottom
-      [1,-1].forEach(s=>{ribbon(-1,s*19.5,s*19.9,1,()=>[22.4,25.8],0.28,M.led);
-        ribbon(-1,s*4.6,s*8.2,4,()=>[22.9,23.6],0.3,M.rev);});                        // reverse lamps
-      [-3.9,-2,0,2,3.9].forEach(z=>ribbon(-1,z-0.6,z+0.6,1,()=>[23.6,24.6],0.32,M.dark));  // DODGE lettering
-      ribbon(-1,-4.7,4.7,6,()=>[13.4,18.3],0.12,M.dark);ribbon(-1,-4.3,4.3,6,()=>[13.7,18.0],0.2,M.plate);
-      ribbon(-1,-18.4,18.4,26,()=>[6.2,11.2],0.12,M.dark);                           // lower valance
-      if(hell||scat)box(1.6,0.9,2*planW(-63.6)-3,M.paint,-63.6,29.0,0,0.15);          // taller SRT spoiler
-      // exhausts
-      const tip=hell||scat?1.35:v8?1.15:0.95;
-      [1,-1].forEach(s=>{disc(-1,s*15.4,8.4,tip,hell?M.gloss:M.chrome,0.5);disc(-1,s*15.4,8.4,tip*0.72,M.dark,0.62);});
-      // ---- police equipment ----
-      if(cop){
-        const xb=-4,yb=gTop(xb);box(5.6,1.2,31,M.dark,xb,yb+0.8,0);
-        [1,-1].forEach(s=>{box(5.0,1.0,13.4,s>0?M.redL:M.blue,xb,yb+1.3,s*7.6);});
-        // push bumper
-        [1,-1].forEach(s=>{box(1.2,13.5,1.2,M.dark,63.6,13.2,s*9.2);box(3.6,1.2,1.2,M.dark,62.3,19.4,s*9.2);box(3.6,1.2,1.2,M.dark,62.3,7.6,s*9.2);});
-        box(1.2,1.2,19.6,M.dark,63.6,17.6,0);box(1.2,1.2,19.6,M.dark,63.6,10.2,0);
-        [1,-1].forEach(s=>ribbon(1,s*3.8,s*7.6,2,()=>[11.3,12.1],0.4,s>0?M.redL:M.blue));   // grille flashers
-        box(1.6,1.0,1.0,M.chrome,14.6,29.4,22.6);                                    // A-pillar spotlight
-        box(1.0,1.6,1.0,M.dark,14.6,28.6,22.0);
-        box(0.25,4.2,0.25,M.dark,-30,gTop(-30)+2.2,0);box(0.25,3.0,0.25,M.dark,-34,gTop(-34)+1.6,0);  // antennas
-      }
-    }});
-}
 /* ---------- Chevrolet Camaro (2010-15 / 2016-17 / 2018-23), from scaled blueprints ----------
    2011: 4836 mm long, 2852 mm wheelbase, 1918 mm wide, 1377 mm tall.
    2016 / 2018: ~4784 mm long, 2810 mm wheelbase, ~1900 mm wide, ~1350 mm tall.
@@ -17312,7 +17341,7 @@ const MP_PRICE={impala64_6:2800,impala64_283:3000,impala64_327:3300,impala64_327
  viper_gts:105000,viper13:97395,viper13gts:121395,viper14ta:122385,agera_rs:2500000,jesko:3000000,jesko_e85:3000000,cbr300r_16:4699,r7_24:9199,ninja400_18:4999,cbr600rr_21:11799,cbr1000rr_17:19999,zx4r_24:9299,ninja500_24:5299,ninja650_17:7399,zx6r_24:11299,zx10r_09:13299,gsxr750_11:11999,gsxr600_11:11199,s1000rr_18:16995,chiron_ss:3900000,regera:2000000,venom_gt:1200000,crownvic_lx:27000,
  crownvic_sport:30000,marauder04:34000,crownvic_p71:25000,impala_ls06:22000,impala_ss06:28000,impala_ltz14:36000,accord_v6:34000,
  accord_20t:31000,camaro12ss:33000,camaro12v6:24000,camaro19_20t:26000,camaro21rs:30000,chall11rt:31000,
- chall11srt8:44000,chall11rtm:31990,chall11rtc:32995,chall11srt8m:44775,chall11srt8ie:46770,camaro12ls:23345,camaro12ssm:32535,camaro12zl1:54995,camaro12zl1a:56180,corvetteC7:55900,corvetteC7Z51:60900,corvetteC7GS:65900,corvetteC7ZR1:119995,charger14rt:33000,charger19sxt:29500,charger19sxtawd:32500,charger19gt:31000,charger19gtawd:33500,charger19rt:37000,charger19scat:40000,charger19hellcat:69000,charger19pursuitv6:30000,charger19pursuitv8:34000,charger19pursuitrwd:32500,mustang16v6:25000,mustang16eco:27000,mustang14gt:31000,mustang08gt:26000,
+ chall11srt8:44000,chall11rtm:31990,chall11rtc:32995,chall11srt8m:44775,chall11srt8ie:46770,camaro12ls:23345,camaro12ssm:32535,camaro12zl1:54995,camaro12zl1a:56180,corvetteC7:55900,corvetteC7Z51:60900,corvetteC7GS:65900,corvetteC7ZR1:119995,charger14rt:33000,charger19sxt:29500,charger19sxtawd:32500,charger19gt:31000,charger19gtawd:33500,charger19rt:37000,charger19scat:40000,charger19hellcat:69000,charger21redeye:80000,charger19pursuitv6:30000,charger19pursuitv8:34000,charger19pursuitrwd:32500,mustang16v6:25000,mustang16eco:27000,mustang14gt:31000,mustang08gt:26000,
  m340i:58000,m440i:60000,m550i:80000,m850i:102000,x3m40i:61000,x5m50i:86000,rs7_2026:135000,mclarenP1:1150000,
  ms_plaid:130000,mx_plaid:120000,lucidDreamP:170000,mustangDarkHorse:60000,mustang16gt:33000,mustangGTD:325000,
  corvetteERay:105000,corvetteZR1:175000,corvetteZR1X:210000,corvetteGS:95000,corvetteGSX:120000,
@@ -17779,7 +17808,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='4469fb112b';let dismissed=null;
+(function(){const V='e0084c3212';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
