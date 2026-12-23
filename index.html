@@ -866,7 +866,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
   <p><b>Two 0-60 figures</b> are reported. The first is a true standing start; the second applies the one-foot rollout that drag strips and virtually every published road test use, because the timer only starts once the car has already moved a foot. That is worth roughly three tenths, so it matters which one you are comparing against — most phone timers and magazine figures are rollout numbers.</p>
   <p><b>The 3D view</b> extrudes each car's side profile into a solid body, so the silhouettes stay true to the real dimensions — the Challenger is still the longest with a flat roof, the Camaro still the lowest. Wheels spin at road speed, the body pitches on its springs, brake lights fire under deceleration and the driven wheels lay skid marks when they break traction.</p>
   <p><b>The camera</b> has three modes. Chase rides just behind and above the car you pick, Trackside watches from the side of the strip as they come past, and Wide pulls right back to take in the whole run. If you are following the leader and it crosses first, the camera holds at the stripe for the trailing car.</p>
-  <p><b>Sound</b> is synthesised, not sampled. Firing frequency is rpm divided by sixty, times half the cylinder count, and each engine gets its own harmonic recipe: a cross-plane V8 carries a strong half-order component, which is exactly where its lopsided burble comes from, while a flat-plane V8 drops that and gains upper harmonics, so it howls instead. Superchargers get their own whine on top, locked to crank speed rather than to boost, because a blower is belt-driven: a roots pack sings a four-lobe rotor tone through a 2.4:1 pulley, and a centrifugal spins its impeller far faster for a much higher note that climbs with revs. Every gear change is played out over its real length, shaped by the gearbox: with a manual the throttle shuts, the revs fall away quickly and then ease off while you hear that engine's own off-throttle note, and the power comes back in as the clutch bites; a torque-converter automatic only sags and slurs the revs down; a dual-clutch cuts the ignition for a few hundredths with a deep blat in the exhaust and drops the revs almost at once; a single-clutch box like Lamborghini's cuts harder and cracks. Turbo cars get a blow-off on the cut, and losing traction opens a resonant screech.</p>
+  <p><b>Sound</b> comes from recorded engines where there is one, and four-cylinder cars use loops rendered from a gas-pulse model of the engine and its exhaust, turbocharged or naturally aspirated. Anything else is synthesised. Firing frequency is rpm divided by sixty, times half the cylinder count, and each engine gets its own harmonic recipe: a cross-plane V8 carries a strong half-order component, which is exactly where its lopsided burble comes from, while a flat-plane V8 drops that and gains upper harmonics, so it howls instead. Superchargers get their own whine on top, locked to crank speed rather than to boost, because a blower is belt-driven: a roots pack sings a four-lobe rotor tone through a 2.4:1 pulley, and a centrifugal spins its impeller far faster for a much higher note that climbs with revs. Every gear change is played out over its real length, shaped by the gearbox: with a manual the throttle shuts, the revs fall away quickly and then ease off while you hear that engine's own off-throttle note, and the power comes back in as the clutch bites; a torque-converter automatic only sags and slurs the revs down; a dual-clutch cuts the ignition for a few hundredths with a deep blat in the exhaust and drops the revs almost at once; a single-clutch box like Lamborghini's cuts harder and cracks. Turbo cars get a blow-off on the cut, and losing traction opens a resonant screech.</p>
   <p><b>Rolling starts</b> begin at the chosen speed in whichever gear makes the most wheel torque there, which is how a roll race actually works.</p>
 </footer>
 </div>
@@ -1361,6 +1361,11 @@ function sndPackFor(c){
   if(c.bike){if(c.engSound==='i4')return (c.disp||0)>0.8?'z900':'r6';   // 600/750-class fours get the R6, litre bikes the bigger four
     if(c.engSound==='i2')return 'twin360';   // the Hirochi Outlaw mod's recorded parallel twin
     return null;}
+  // four-cylinder cars: loops rendered from a gas-pulse model of an inline four (headers, turbo, downpipe, muffler,
+  // tailpipe, intake, valvetrain), one set turbocharged and one naturally aspirated; everyday cars get a quieter, softer exhaust
+  if(c.engSound==='i4'){const nm=(c.name||'').toLowerCase(),t=!!(IND[c.ind]||{}).boosted;
+    if(!t)return /mx-5|miata|\bs2000\b|\btype r\b|civic si|\bbrz\b|\bgr86\b/.test(nm)?'i4na':'i4naq';
+    return /etsi|volvo|mkz|camry|accord|\bc 300\b|explorer|infiniti|\btlx\b|\bg80\b|\bx3\b|premium luxury/.test(nm)?'i4turboq':'i4turbo';}
   // Bugatti W16 (Veyron and Chiron): the Chiron's recorded quad-turbo W16, 2,000-7,000 rpm
   if(c.engSound==='w16')return 'w16';                // the GR Supra 3.0 is BMW's B58
   // every V6 uses the recorded 3.6 Pentastar until a car gets its own recording
@@ -19483,7 +19488,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='2afbd5e2b3';let dismissed=null;
+(function(){const V='6d070a47b9';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
