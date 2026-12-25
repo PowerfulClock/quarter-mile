@@ -444,6 +444,10 @@ summary::before{color:var(--amber)}
 .slip.show{animation:qxRise .5s var(--ease) both}
 .cluster{transition:transform .3s var(--ease)}
 .card-head{border-bottom-color:var(--line)}
+/* a long name in a dropdown must shorten, never push the card wider than its column and off the page */
+.cars>*,.card fieldset,.card .grid>*,.card .grid,.card-head>*{min-width:0}
+.card .grid .qs{display:block;width:100%;min-width:0!important}
+.card .grid select,.card .grid input{max-width:100%}
 .readback{border-radius:8px}
 footer{border-top-color:var(--line);font-size:14px;color:var(--dim)}
 /* ---------- lineup ---------- */
@@ -19997,7 +20001,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='ac0fe64516';let dismissed=null;
+(function(){const V='66788114e9';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -20290,7 +20294,9 @@ document.querySelectorAll('.card-empty').forEach((n,i)=>{const L=LANES[i];if(!L|
 
 /* ---------- boot ---------- */
 scanSelects();drawSlots();drawHyb();
-document.querySelectorAll('.qx-lineup,.qx-sec-h,.setup,.strip,.clusters,.cars,details.mp').forEach((n,i)=>{n.classList.add('qx-in');n.style.animationDelay=(i*60)+'ms';});
+document.querySelectorAll('.qx-lineup,.qx-sec-h,.setup,.strip,.clusters,.cars,details.mp').forEach((n,i)=>{n.classList.add('qx-in');n.style.animationDelay=(i*60)+'ms';
+  // once it has played, let go of it: a finished animation keeps these tall sections on their own graphics layer, which can draw black
+  const off=()=>{n.classList.remove('qx-in');n.style.animationDelay='';};n.addEventListener('animationend',e=>{if(e.target===n)off();});setTimeout(off,3000);});
 window.qxOpenGarage=gxOpen;
 }
 </script>
