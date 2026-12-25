@@ -1258,6 +1258,14 @@ function combinedHp(c){
   if(!(c.hybHp>0)||((IND[c.ind]||{}).electric))return c.hp;
   let m=0;for(let r=1000;r<=c.redline;r+=50){const p=torqueAt(c,r)*r/5252;if(p>m)m=p;}
   return Math.max(c.hp,m);}
+/* the horsepower to show when picking a car: the maker's published figure. The engine model behind a few cars runs on
+   another number (dyno-proven output of understated engines, net power of 1960s gross ratings), which is not what
+   anyone knows the car by. Hybrids show the whole system. */
+const HP_PUBLISHED={"2019 Ferrari F8 Tributo":710,"2020 Ferrari F8 Spider":710,"2020 Lamborghini Huracán Performante":631,"2020 Lamborghini Huracán Performante Spyder":631,
+  "2024 Kawasaki Ninja ZX-4R":76,"2018 Kawasaki Ninja 400":47};
+function shownHp(p){const g=/\((\d+) hp\)/.exec(p.name||'');if(g)return g[1]+' hp gross ('+Math.round(p.hp)+' net)';
+  if(p.sysHp>p.hp)return Math.round(p.sysHp)+' hp total';return (HP_PUBLISHED[p.name]||(p.rated?+p.rated[0]:+p.hp)||0)+' hp';}
+function shownTq(p){return p.sysTq?p.sysTq+' lb-ft total':(p.rated?p.rated[1]:p.tq)+' lb-ft'+(p.sysHp>p.hp?' engine':'');}
 function torqueAt(c,rpm){
   let t=torqueAtRaw(c,rpm);
   if(c.hybHp&&c.trans!=='ecvt'){
@@ -7683,7 +7691,7 @@ function refresh(lane){
   const c=readCar(lane);
   {const ef=document.getElementById('eff'+lane);if(ef&&c.eff)ef.value=c.eff.toFixed(3);}
   drawCurve(lane);precomputeShift(lane);
-  hybRow(lane,c);
+  hybRow(lane,c);if(window.qxSlotStats)try{qxSlotStats(lane);}catch(e){}
   const I=IND[c.ind]||IND.na,bi=boostInfo(c);
   const ind=document.getElementById('indNote'+lane);
   if(ind&&!isNaN(c.hp)){
@@ -7696,7 +7704,7 @@ function refresh(lane){
     else if(c.hybHp>0){
       ind.innerHTML='Petrol-electric hybrid: <b>'+Math.round(c.hp)+' hp</b> engine plus a <b>'+
         Math.round(c.hybHp)+' hp</b> motor filling in below '+Math.round(5252*c.hybHp/c.hybTq)+
-        ' rpm — <b>'+Math.round(combinedHp(c))+' hp</b> combined system output.';
+        ' rpm — <b>'+(c.trans==='ecvt'&&c.sysHp?Math.round(Math.max(c.hp,c.sysHp)):Math.round(combinedHp(c)))+' hp</b> combined system output.';
     }
     else if(I.boosted)ind.innerHTML='Implied peak boost <b>'+bi.psi.toFixed(1)+' psi</b> · NA baseline '+
       Math.round(bi.naHp)+' hp from '+c.disp.toFixed(1)+' L · specific output '+bi.specific.toFixed(0)+' hp/L';
@@ -20037,7 +20045,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='3bcb0c7c6d';let dismissed=null;
+(function(){const V='f81541be62';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -20153,9 +20161,13 @@ function catOf(v){const n=(v.name||'').toLowerCase(),yr=parseInt(v.name,10)||202
   return 'Sports cars';}
 function shortName(v){let s=(v.name||'').replace(/^\d{4}(?:\s*[-–]\s*\d{2,4})?\s+/,'');const m=v.mfr||'';if(m&&s.toLowerCase().startsWith(m.toLowerCase()+' '))s=s.slice(m.length+1);return s;}
 function yearOf(v){const m=(v.name||'').match(/^\d{4}/);return m?m[0]:'';}
-function statsOf(v){const hp=v.rated&&!v.sysHp?+v.rated[0]:Math.max(+v.hp||0,+v.sysHp||0),bike=typeof bikeKind==='function'&&bikeKind(v.name);
+/* what a car makes in all; the battery, not the motor's size, sets a power-split car's total. For display only */
+function totalHp(c){return Math.round(c.trans==='ecvt'&&c.sysHp?Math.max(c.hp,c.sysHp):combinedHp(c));}
+/* a car whose power has been changed shows what it makes now */
+function ownHp(v){const c=Object.assign({},v);if(c.hybPct!=null&&c.hybK==null)hybApply(c);return totalHp(c)+' hp';}
+function statsOf(v){const p0=PBN[v.name],own=p0&&(Math.abs((+v.hp||0)-p0.hp)>0.6||(v.hybPct!=null&&v.hybPct!==100)),hp=!v.hp&&!v.sysHp?'':own?ownHp(v):shownHp(p0?Object.assign({},v,{name:p0.name,rated:p0.rated}):v),bike=typeof bikeKind==='function'&&bikeKind(v.name);
   const tr={manual:'Manual',auto:'Auto',dct:'DCT',amt:'AMT',ecvt:'e-CVT',cvt:'CVT'}[v.trans]||'';
-  return [hp?hp+' hp':'',bike?'':(v.drive||'').toUpperCase(),tr,v.weight?Number(v.weight).toLocaleString()+' lb':''].filter(Boolean);}
+  return [hp,bike?'':(v.drive||'').toUpperCase(),tr,v.weight?Number(v.weight).toLocaleString()+' lb':''].filter(Boolean);}
 const PAINTS=['#c8202a','#1f5fbf','#e9e9ea','#1a1c20','#b9bdc3','#f2c21a','#f06a1a','#1e7a4c','#5a5f66','#7a1f2b','#2a8fd6','#ffffff'];
 function paintOf(k){let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PAINTS[h%PAINTS.length];}
 function catalogue(){const out=[];
@@ -20303,12 +20315,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gx.hidden&&!QS.ope
 const PBN={};Object.values(PRESETS).forEach(v=>{if(v&&v.name)PBN[v.name]=v;});
 function laneCar(L){const nm=($('#name'+L+'f')||{}).value||'';if(EMPTY[L]||!nm)return null;
   const g=(garageList()||[]).find(e=>e.car.name===nm);return PBN[nm]||(g&&g.car)||{name:nm,body:BODYOF[L]};}
+function laneStats(L,v){const c=readCar(L,true);return statsOf(Object.assign({},v,{hp:c.hp||v.hp,tq:c.tq||v.tq,redline:c.redline||v.redline,hybPct:c.hybPct})).join(' · ');}
+function slotStats(L){const n=document.querySelector('.qx-slot[data-l="'+L+'"]:not(.empty) .qx-sn span'),v=n&&laneCar(L);if(v&&n.parentNode.querySelector('b').textContent===v.name){const t=laneStats(L,v);if(n.textContent!==t)n.textContent=t;}}
+window.qxSlotStats=slotStats;
 function drawSlots(){const box=$('#qxSlots');if(!box)return;const ls=activeLanes();box.style.setProperty('--n',ls.length);
   box.innerHTML=ls.map((L,i)=>{const v=laneCar(L),col=LANE_COLORS[L];
     if(!v)return '<button type="button" class="qx-slot empty" data-l="'+L+'" style="--lc:'+col+';animation-delay:'+i*60+'ms"><div class="qx-sth"><span class="qx-lane"><i></i>'+laneLabel(L)+'</span><span class="qx-plus">+</span></div>'+
       '<div class="qx-sb"><div class="qx-sn"><b>Empty lane</b><span>Pick a car or bike for this lane</span></div><span class="qx-sgo">Choose</span></div></button>';
     return '<button type="button" class="qx-slot" data-l="'+L+'" style="--lc:'+col+';animation-delay:'+i*60+'ms"><div class="qx-sth" data-slot="'+L+'"><span class="qx-lane"><i></i>'+laneLabel(L)+'</span></div>'+
-      '<div class="qx-sb"><div class="qx-sn"><b>'+esc(v.name)+'</b><span>'+esc(statsOf(v).join(' · '))+'</span></div><span class="qx-sgo">Change</span></div></button>';}).join('');
+      '<div class="qx-sb"><div class="qx-sn"><b>'+esc(v.name)+'</b><span>'+esc(laneStats(L,v))+'</span></div><span class="qx-sgo">Change</span></div></button>';}).join('');
   ls.forEach(L=>{const v=laneCar(L);if(!v)return;const n=box.querySelector('[data-slot="'+L+'"]');
     thumb({id:'l:'+L+':'+v.name,name:v.name,body:BODYOF[L]||v.body||'sedan',color:LANE_COLORS[L]},url=>{if(url&&n.isConnected)n.insertAdjacentHTML('beforeend','<img alt="" src="'+url+'">');},true);});}
 /* the same motor setting, close at hand under the lineup for any hybrid in it */
