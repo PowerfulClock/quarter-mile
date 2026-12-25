@@ -76,6 +76,13 @@ font-family:'Roboto Mono',monospace;font-size:13px;margin-bottom:5px}
 .stage3d:fullscreen{height:100vh;width:100vw;border:0}.stage3d:-webkit-full-screen{height:100vh;width:100vw;border:0}
 .tp-hud{position:absolute;inset:0;pointer-events:none;font-family:'Roboto Mono',monospace;color:#f2efe8}
 .tp-hud[hidden]{display:none}
+/* dragging the camera must never select text: not in the 3D view, and on touch screens not in the page around it either
+   (a long press on the picture otherwise picks the nearest words). Boxes you type in still select normally. */
+.stage3d,.stage3d *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage3d canvas{touch-action:pan-y}.stage3d:fullscreen canvas,.stage3d.qx-pfs canvas{touch-action:none}
+html.qx-phone body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none) and (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important}
 #speedfx{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 80%,rgba(0,0,0,.6) 100%)}
 .tp-set{position:absolute;right:10px;top:44px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:auto}
 .tp-set button{font:600 11px 'Roboto Mono',monospace;padding:5px 9px;background:rgba(10,12,16,.72);color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
@@ -7600,7 +7607,7 @@ function bindOrbit(el){
     if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
     else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
     orbitIdleRedraw();},{passive:true});
-  el.addEventListener('touchend',e=>{ORBIT.drag=false;if(e.touches.length<2)ORBIT.pd=0;});
+  ['touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,e=>{ORBIT.drag=false;if(e.touches.length<2)ORBIT.pd=0;}));
   // two fingers: pinch to zoom the chase / third-person camera
   const pd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   el.addEventListener('touchstart',e=>{if(e.touches.length===2){ORBIT.drag=false;ORBIT.pd=pd(e);}},{passive:true});
@@ -7734,8 +7741,21 @@ function mbTarget(w,h){
   if(gl2&&MB.rt.samples!==undefined)MB.rt.samples=4;return MB.rt;}
 /* keep the drawing buffer and the camera's aspect equal to the size the canvas is actually shown at; if the
    stage box changes height (layout, fonts, side panels, rotation) the picture is never squeezed or stretched */
+/* one redraw once the stage's size has settled, showing what was already there; a running race draws itself */
+let _rsT=0;
+function stageResized(){clearTimeout(_rsT);_rsT=setTimeout(()=>{
+  if(!rend||!stageWrap||!stageWrap.clientWidth)return;
+  if(rend._fw===stageWrap.clientWidth&&rend._fh===stageWrap.clientHeight)return;
+  ready=false;initStage();if(window.__racing)return;
+  const st={total:raceDist()},L=activeLanes();
+  if(L.length&&L.every(l=>stageState&&stageState[l])){L.forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();},130);}
 function fitStage(c){const el=rend&&rend.domElement;if(!el||!c)return;const cw=el.clientWidth,ch=el.clientHeight;if(!cw||!ch)return;
-  if(rend._fw!==cw||rend._fh!==ch){rend.setSize(cw,ch,false);rend._fw=cw;rend._fh=ch;}
+  if(rend._fw!==cw||rend._fh!==ch){
+    // leaving full screen or turning a phone sends a string of sizes; a new drawing buffer for each one stutters, so keep
+    // the old one (the browser scales it, and the camera's aspect already matches) until the size has held still
+    const now=performance.now();if(rend._pw!==cw||rend._ph!==ch){rend._pw=cw;rend._ph=ch;rend._pt=now;}
+    if(!(rend._fw>0)||now-rend._pt>=120){rend.setSize(cw,ch,false);rend._fw=cw;rend._fh=ch;}
+    else stageResized();}
   const a=cw/ch;if(Math.abs(c.aspect-a)>0.002){c.aspect=a;c.updateProjectionMatrix();}}
 /* ---- Graphics, from Back Roads ----
    Live reflections: a cube camera between the racing cars renders the surroundings - strip, sky, stands, lights - into
@@ -16520,9 +16540,7 @@ function initStage(){
   stageWrap=document.getElementById('stage3d');
   if(!stageWrap)return;
   /* the stage box can change size without the window resizing (layout, fonts, the side panel): redraw at the new size */
-  if(!stageWrap._ro&&window.ResizeObserver){let rzT=0;stageWrap._ro=new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{
-    if(!ready||!rend)return;const w=stageWrap.clientWidth,h=stageWrap.clientHeight;if(!w||!h||(w===rend._fw&&h===rend._fh))return;
-    ready=false;initStage();if(!(typeof running!=='undefined'&&running))blankStage();},60);});stageWrap._ro.observe(stageWrap);}
+  if(!stageWrap._ro&&window.ResizeObserver){stageWrap._ro=new ResizeObserver(()=>{if(ready&&rend)stageResized();});stageWrap._ro.observe(stageWrap);}
   if(!window.THREE){failed=true;
     stageWrap.innerHTML='<div class="glfail">3D view needs three.js, which loads from a CDN — '+
       'check your connection and reload.</div>';return;}
@@ -16626,7 +16644,7 @@ function initStage(){
       new TH.MeshStandardMaterial({color:0xb4432c,roughness:0.6}));
     gantry.position.y=6;scene.add(gantry);scene._gantry=gantry;
   }
-  rend.setSize(W,H,false);rend._fw=W;rend._fh=H;
+  if(rend._fw!==W||rend._fh!==H){rend.setSize(W,H,false);rend._fw=W;rend._fh=H;}
   cam.aspect=W/H;cam.updateProjectionMatrix();
   ready=true;
 }
@@ -17196,7 +17214,7 @@ function resetLanes(){
   smokePool.forEach(m=>{m.visible=false;m.material.opacity=0;});smokeUsed=0;
   resetSusp();initStage();blankStage();
 }
-window.addEventListener('resize',()=>{ready=false;initStage();blankStage();});
+window.addEventListener('resize',stageResized);
 
 /* Suspension: each car gets its own quarter-car pitch model built from real chassis numbers.
    Load transfer under acceleration/braking is m*a*h/L; each axle's springs (wheel rate set by that car's
@@ -17497,8 +17515,7 @@ try{const v=localStorage.getItem('qmGcam');if(v!=null){const e=document.getEleme
 function stageFsChanged(){const el=document.getElementById('stage3d');
   if(el&&(document.fullscreenElement||document.webkitFullscreenElement)===el&&el.classList.contains('qx-pfs')){el.classList.remove('qx-pfs');document.documentElement.classList.remove('qx-fslock');}
   if(el)el.classList.toggle('qx-fsv',stageFS());
-  tpRefreshUI();ready=false;initStage();
-  if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}else blankStage();}
+  tpRefreshUI();stageResized();}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,stageFsChanged));
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('stage3d').classList.contains('qx-pfs'))pfsSet(false);});
 // keyboard for the third-person camera (ignored while typing in a field)
@@ -19573,7 +19590,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='553af30bff';let dismissed=null;
+(function(){const V='68ffacbcac';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
