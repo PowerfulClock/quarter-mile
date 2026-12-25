@@ -1482,6 +1482,50 @@ function sndPackFor(c){
   if((c.ind==='roots'||c.ind==='centri')&&near(6.2))return 'hellcat';
   if(c.ind==='na'){if(near(6.4))return 'hemi64';if(near(5.7))return 'hemi57';if(near(3.6))return 'pentastar';}
   return v8x;}
+/* Hyundai Elantra N shift burbles, synthesised. A 2.0 turbo four through an open valved exhaust pops short and sharp, more
+   gunshot than the deep "blub" of a six: one hard bang as the dual-clutch box cuts the spark on an upshift, with a ragged
+   crackle behind it; two or three spaced pops on a rev-matched downshift; a run of crackle when the throttle closes from high
+   revs. Pops land on the engine's own firing beats, so they tighten up as the revs rise. Louder and longer in Sport and N. */
+const NPOP={bank:null,n:0};
+function isNPop(c){return /elantra n\b/i.test(c&&c.name||'');}
+function nPopBank(ctx){const sr=ctx.sampleRate;if(NPOP.bank&&NPOP.bank.sr===sr)return NPOP.bank;const R=Math.random;
+  const lpN=fc=>{let y=0;const k=1-Math.exp(-2*Math.PI*fc/sr);return v=>y+=(v-y)*k;};
+  // one blast: pressure pulse, noise burst, bright crack, then the pipe's damped reflections
+  const mk=(len,T1,body,tb,crack,tc,tail,tt)=>{const n=Math.floor(sr*len),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
+    const a1=lpN(1500+R()*900),a2=lpN(2600),h=lpN(170),c1=lpN(7500),c2=lpN(1500),t1=lpN(520),t2=lpN(520);
+    for(let i=0;i<n;i++){const t=i/sr,w=R()*2-1,at=Math.min(1,t/0.0003),m=a2(a1(w)),cw=c1(w);
+      const p=t<T1?Math.sin(Math.PI*t/T1):t<T1*3?-0.5*Math.sin(Math.PI*(t-T1)/(2*T1)):0;
+      d[i]=0.85*p+at*(body*2.6*(m-h(m))*Math.exp(-t/tb)+crack*1.5*(cw-c2(cw))*Math.exp(-t/tc)+tail*5*t2(t1(w))*Math.exp(-t/tt)*Math.min(1,t/0.004));}
+    const D1=Math.floor(sr*(0.0032+R()*0.0012)),D2=Math.floor(sr*(0.0086+R()*0.003)),f1=lpN(1300),f2=lpN(700);
+    for(let i=0;i<n;i++){if(i>=D1)d[i]-=0.34*f1(d[i-D1]);if(i>=D2)d[i]+=0.24*f2(d[i-D2]);}
+    let y=0,px=0,mx=0;const k=Math.exp(-2*Math.PI*75/sr);for(let i=0;i<n;i++){const x=d[i];y=k*(y+x-px);px=x;d[i]=y;mx=Math.max(mx,Math.abs(y));}
+    for(let i=0;i<n;i++)d[i]=Math.tanh(1.7*d[i]/(mx||1))/Math.tanh(1.7);for(let i=0;i<Math.min(n,400);i++)d[n-1-i]*=i/400;return b;};
+  const L=(n,f)=>Array.from({length:n},f);
+  return NPOP.bank={sr,bang:L(6,()=>mk(0.19,0.0022+R()*0.0009,1,0.02+R()*0.008,1.05,0.0035,0.5,0.045)),
+    pop:L(10,()=>mk(0.075,0.0014+R()*0.0009,0.95,0.008+R()*0.006,0.95,0.002,0.22,0.018)),
+    crack:L(8,()=>mk(0.03,0.0007+R()*0.0005,0.6,0.003+R()*0.002,1,0.0014,0.05,0.008))};}
+function nPop(ctx,dest,t,type,amp,rpm){const L=nPopBank(ctx)[type],s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];
+  s.playbackRate.value=(0.86+(rpm||4500)/32000)*(0.92+Math.random()*0.16);g.gain.value=amp;s.connect(g);g.connect(dest);s.start(t);NPOP.n++;}
+/* kind: 'up' | 'down' | 'lift'. str: about 0.5 in Normal, 0.8 Sport, 0.95 N. Returns the run's own gain, so getting back on
+   the throttle can cut it short. */
+function nBurble(ctx,out,kind,str,rpm,red){if(!(str>0))return null;const R=Math.random,dest=ctx.createGain();dest.connect(out);
+  let t=ctx.currentTime+0.012;const beat=30/Math.max(2000,rpm||4500),k=Math.max(0,Math.min(1,((rpm||4500)-2200)/((red||6700)-2200))),A=NPOP_GAIN*str;
+  if(kind==='up'){
+    nPop(ctx,dest,t,'bang',A*(0.8+0.2*k),rpm);if(str>0.6)nPop(ctx,dest,t+0.0015,'crack',A*0.4,rpm);
+    const n=Math.round((3+R()*3)*(0.45+0.7*str));t+=beat*(5+R()*2);
+    for(let i=0;i<n;i++){nPop(ctx,dest,t,i<2&&R()<0.7?'pop':'crack',A*(0.62-0.4*i/(n+1))*(0.65+0.5*R()),rpm);t+=beat*(2+Math.floor(R()*4))*(0.92+R()*0.16);}
+  }else if(kind==='down'){
+    const n=2+(R()<str?1:0);t+=0.03;
+    for(let i=0;i<n;i++){nPop(ctx,dest,t,i===0&&R()<0.5*str+0.1?'bang':'pop',A*(0.7-0.13*i)*(0.8+0.3*R()),rpm);if(R()<0.5*str)nPop(ctx,dest,t+beat*(1+R()),'crack',A*0.35,rpm);t+=0.055+R()*0.075;}
+  }else{
+    const end=t+(0.35+1.25*k)*(0.45+0.65*str);let first=true;const t0=t+0.05;t=t0;
+    while(t<end){const f=1-0.65*(t-t0)/Math.max(0.1,end-t0),r=R(),slow=1+0.6*(t-t0);
+      nPop(ctx,dest,t,first||r<0.1*str?'bang':r<0.6?'pop':'crack',A*(first?0.7:0.5*(0.55+0.7*R()))*f,rpm);first=false;
+      // little clusters on consecutive beats, then a gap
+      t+=slow*(R()<0.62?beat*(1+Math.floor(R()*3)):0.06+R()*0.13);}
+  }
+  return dest;}
+const NPOP_GAIN=0.7;
 /* Recorded shift burbles (from the Burble Library): Audi six-cylinder cars use the BeamNG inline-5 2.0 L stock
    crackle set; BMW M cars use the BeamNG M2 afterfire set, played the way Back Roads plays it on the M2. */
 const BURBX={p:null,sets:null};
@@ -1497,7 +1541,9 @@ function burbxLoad(ctx){if(BURBX.p||!ctx)return BURBX.p;const v=window.QM_VER?'?
 function burbxPlay(vo,L,t,amp,rate){const b=L[Math.floor(Math.random()*L.length)],ctx=vo.ctx,s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate;
   const g=ctx.createGain();g.gain.value=Math.min(4,amp);s.connect(g);g.connect(vo.panner||audioOut(ctx));s.start(t);return b.duration/rate;}
 /* returns true when it played the recorded set (so the synthesised pops are skipped) */
-function burbxShift(vo,c,up,str,rpm,red){const k=burbxKind(c);if(!k||!vo||vo.dead||vo.electric)return false;
+function burbxShift(vo,c,up,str,rpm,red){
+  if(isNPop(c)){if(!vo||vo.dead||vo.electric)return false;nBurble(vo.ctx,vo.panner||audioOut(vo.ctx),up?'up':'down',up?str:str*1.7,rpm,red);return true;}
+  const k=burbxKind(c);if(!k||!vo||vo.dead||vo.electric)return false;
   const S=BURBX.sets&&BURBX.sets[k];if(!S){burbxLoad(vo.ctx);return false;}
   const ctx=vo.ctx,t0=ctx.currentTime+0.015,rt=()=>Math.max(0.92,Math.min(1.1,0.92+(rpm||5000)/40000))*(0.96+Math.random()*0.08),amp=2.0*str;
   if(k==='i5stock'){const amp=3.6*str;const n=up?6+Math.floor(Math.random()*5):3+Math.floor(Math.random()*3);let t=t0;
@@ -2023,6 +2069,7 @@ function startVoicesN(cars,lanes){
     const pan=(n===1)?0:(-0.6+1.2*i/(n-1));   // spread across the stereo field
     const c=cars[l];
     voices[l]=new EngineVoice(ctx,ENGINES[c.engSound]||ENGINES.i4,pan,(IND[c.ind]||IND.na).boosted,c.ind,sndLoad(sndPackFor(c)));
+    if(isNPop(c))nPopBank(ctx);
     if(burbxKind(c))burbxLoad(ctx);
   });
 }
@@ -2093,7 +2140,7 @@ const PRESETS={
  camaro16v6:Object.assign({},P0,{engSound:"v6",modes:['normal','sport','track'],mode:'normal',body:'camaro',name:"2016 Camaro V6",hp:335,hpRpm:6800,tq:284,tqRpm:5300,redline:7000,
   ind:"na",disp:3.6,gears:[4.62,3.04,2.07,1.66,1.26,1.00,0.85,0.67],fd:3.27,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:3615,dist:52,tireD:26.8,cda:7.4,wb:110.7,cg:19.5}),
- elantraN:Object.assign({},P0,{engSound:"i4",modes:['normal','sport','track'],mode:'normal',name:"2024 Elantra N (DCT)",hp:276,hpRpm:5500,tq:289,tqRpm:2100,redline:6500,
+ elantraN:Object.assign({},P0,{burble:0.95,engSound:"i4",modes:['normal','sport','track'],mode:'normal',name:"2024 Elantra N (DCT)",hp:276,hpRpm:5500,tq:289,tqRpm:2100,redline:6500,
   ind:"single",disp:2.0,gears:[3.714,2.261,1.691,1.261,0.927,0.767,0.683,0.543],fd:4.643,drive:"fwd",trans:"dct",
   layout:"front",tire:"summer",weight:3476,dist:60,tireD:25.6,cda:7.0,gripAdj:1.10,wb:107.1,cg:21,launchRpm:3500}),
  sq5:Object.assign({},P0,{burble:1.0,engSound:"v6",modes:['normal','sport'],mode:'normal',name:"2017 Audi SQ5",hp:354,hpRpm:6000,tq:346,tqRpm:2900,redline:6800,
@@ -19187,7 +19234,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         {const vo=voices[l];if(vo){
           if(P.pop!=null&&P.pop>=0&&P.pop!==stage[l]._pop){stage[l]._pop=P.pop;
             const st=P.style;vo.cutBlat(st==='soft'?0.3:(c.bike?0.32:0.42)*(0.8+0.4*hash01(P.pop)),rpm);}
-          if((P.style==='steady'||P.style==='loaded')&&(c.burble||0)>0&&Math.random()<dtF*1.6)vo.burble(0.1*c.burble);}}
+          if((P.style==='steady'||P.style==='loaded')&&(c.burble||0)>0&&!isNPop(c)&&Math.random()<dtF*1.6)vo.burble(0.1*c.burble);}}
         setTyreReadout(l,PRE.tyreAt(l,el),c.tire);
       }
       ['','-2','-3'].forEach(k=>{const led=document.getElementById('nd-rpm-'+l+k);if(led){led._shift=0;led._st=null;}});   // staging: shift lights sweep to the redline
@@ -19284,7 +19331,8 @@ document.getElementById('runBtn').addEventListener('click',()=>{
             }
             lastGear[l]=s.gear;}
           // overrun crackle while braking, for the cars that do it
-          if(t>r.et+0.3&&(r.car.burble||0)>0.5&&mph>12&&Math.random()<0.012*r.car.burble)vo.burble(0.35*r.car.burble);
+          if(isNPop(r.car)){if(t>r.et+0.05&&!vo._nLift&&mph>25){vo._nLift=1;nBurble(vo.ctx,vo.panner||audioOut(vo.ctx),'lift',(r.car.burble||0)*(({normal:0.55,sport:0.85})[r.car.mode]||1),s.rpm,r.car.redline);}}
+          else if(t>r.et+0.3&&(r.car.burble||0)>0.5&&mph>12&&Math.random()<0.012*r.car.burble)vo.burble(0.35*r.car.burble);
           let load=s.tl?1:Math.max(0.25,Math.min(1,Math.abs(s.a)/6+0.35)),rpmA=s.rpm,cut=0;
           // through an upshift: the revs fall the way this gearbox drops them and the power is cut for as long as it lasts
           const sw=t<r.et+0.05?shiftAt(r,t):null;
@@ -19900,7 +19948,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='3f164932c1';let dismissed=null;
+(function(){const V='725abcb68d';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
