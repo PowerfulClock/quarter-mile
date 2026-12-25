@@ -12243,7 +12243,7 @@ function buildDailyBP(colorHex,name,key){
     if(!nz&&!wb){
       f([[0,13.9],[10.2,13.8],[11.9,12.9],[12.9,9.6],[11.9,7.6],[0,7.5]],M.gloss,0.12,{cell:0.5});f([[0,13.3],[9.9,13.2],[11.3,12.5],[12.2,9.6],[11.4,8.1],[0,8]],M.dark,0.18,{cell:0.5});[9.2,10.4,11.6,12.6].forEach(y=>symL('F',[[0,y],[11.4,y]],0.22,M.satin,0.24));[2.6,6.6].forEach(q=>symL('F',[[q,13.2],[q,8.1]],0.18,M.satin,0.25));
       symL('F',curve([[0,15.2],[10,15.1],[13.2,13.8],[14,10.4],[14.2,7.2]]),0.16,M.crease,0.1);
-      sf([[18.6,12.9],[17,12.7],[16.6,8.4],[18.2,8]],M.gloss,0.12);sf([[18.1,12.5],[17.5,12.4],[17.1,8.7],[17.7,8.6]],M.drl,0.2);lf([[0,6.8],[13,6.8],[20.8,8.4]]);split(19.6,5,0.5,M.gloss);
+      sf([[18.6,12.9],[17,12.7],[16.6,8.4],[18.2,8]],M.gloss,0.12);sf([[18.1,12.5],[17.5,12.4],[17.1,8.7],[17.7,8.6]],M.drl,0.2);lf([[0,6.8],[13,6.8],[20.8,8.4]]);if(/sport/.test(n))split(19.6,5,0.5,M.gloss);
     }else if(nz){
       f([[0,13.2],[9.8,13.1],[11.4,12.4],[12.5,9.8],[14.2,6],[0,5.8]],M.gloss,0.12,{cell:0.5});f([[0,11.7],[11.2,11.6],[12.2,9.4],[13.2,6.8],[0,6.7]],M.dark,0.18,{cell:0.5});f([[0,11.4],[11,11.3],[12,9],[12.8,7],[0,6.9]],M.hex,0.22,{uv:0.6});symL('F',[[4.7,11.6],[4.7,6.8]],0.2,M.satin,0.27);
       sf([[20.6,11.8],[15.1,11.4],[14.3,10.8],[15,10.2],[20.8,10.1]],M.gloss,0.13);sf([[20.2,11.4],[15.6,11.1],[15,10.8],[15.5,10.5],[20.2,10.5]],M.drl,0.21);sd([[51,11.8],[45.6,11.4],[46.4,10],[51,10]],M.gloss,0.13);
@@ -12262,7 +12262,7 @@ function buildDailyBP(colorHex,name,key){
     badge('B',20.9,1.3,0.1);word('B','370',11.6,17.2,0.75,0.8,0.32,0.16,M.chrome,0.2);line('B',[[14.9,18],[15.8,18],[14.9,17.2],[15.8,17.2]],0.17,M.chrome,0.2);
     b(rr(0,5.6,24.1,24.6,0.1),M.redL,0.16);lb([[0,22.4],[12.4,22.2]]);lb(curve([[0,18.6],[6.6,18.5],[8.4,16.8],[9.6,12.6]]));lb([[0,12.6],[9.6,12.6]]);plate(15.6);lb([[0,11.1],[17,10.9],[21.4,9.4]]);if(!nz)sd([[-43.6,14.2],[-46.8,14],[-46.8,13.2],[-43.6,13.4]],M.refl,0.13);
     if(!nz&&!wb){b([[0,10.2],[12,10.2],[14.4,9],[15.6,7.2],[15,5.6],[0,5.5]],M.gloss,0.12);b([[0,9.6],[7.4,9.6],[6.6,6.2],[0,6.2]],M.satin,0.17);[2.4,4.8].forEach(q=>symL('B',[[q,9.5],[q,6.3]],0.3,M.dark,0.22));b(rr(0,1.5,8.6,10.6,0.2),M.redL,0.24);tips(11,7.6,3.4,3.4);
-      if(!/coupe\b/.test(n))lip(-44.4,-49.4,16,25.5,26.6,0.5,an?two:M.paint,1.6);}
+      if(/sport/.test(n))lip(-44.4,-49.4,16,25.5,26.6,0.5,M.paint,1.6);}
     if(nz){
       b([[0,10.8],[11.4,10.8],[14.6,9.4],[21,7.4],[21,6.2],[0,5]],M.gloss,0.12);b([[0,10.2],[11,10.1],[13.6,8.9],[13.6,6.2],[0,5.8]],M.satin,0.17);[3.6,6.8].forEach(q=>symL('B',[[q,10],[q,5.6]],0.34,M.dark,0.24));b([[0,9.8],[1.7,9.8],[1.3,7.4],[0,7.4]],M.redL,0.26);symL('B',[[0,5.5],[13,5.7],[21,6.6]],0.4,acc,0.25);sb([[20.4,15.8],[19.6,15.8],[21,7.8],[21.6,7.8]],M.gloss,0.12);tips(11.2,7.4,3.8,3.8);
       both([[22.6,4.4],[-22,4.4],[-22,5.4],[22.6,5.2]],M.gloss,0.7,{cell:0.7});bothL([[22.6,5.6],[-22,5.8]],0.4,acc,0.3);word('B','NISMO',-15.6,17.2,0.95,0.75,0.35,0.17,M.redL,0.2);
@@ -19724,7 +19724,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='13f1262c69';let dismissed=null;
+(function(){const V='fa9bb3d512';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
