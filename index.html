@@ -1258,14 +1258,11 @@ function combinedHp(c){
   if(!(c.hybHp>0)||((IND[c.ind]||{}).electric))return c.hp;
   let m=0;for(let r=1000;r<=c.redline;r+=50){const p=torqueAt(c,r)*r/5252;if(p>m)m=p;}
   return Math.max(c.hp,m);}
-/* the horsepower to show when picking a car: the maker's published figure. The engine model behind a few cars runs on
-   another number (dyno-proven output of understated engines, net power of 1960s gross ratings), which is not what
-   anyone knows the car by. Hybrids show the whole system. */
-const HP_PUBLISHED={"2019 Ferrari F8 Tributo":710,"2020 Ferrari F8 Spider":710,"2020 Lamborghini Huracán Performante":631,"2020 Lamborghini Huracán Performante Spyder":631,
-  "2024 Kawasaki Ninja ZX-4R":76,"2018 Kawasaki Ninja 400":47};
-function shownHp(p){const g=/\((\d+) hp\)/.exec(p.name||'');if(g)return g[1]+' hp gross ('+Math.round(p.hp)+' net)';
-  if(p.sysHp>p.hp)return Math.round(p.sysHp)+' hp total';return (HP_PUBLISHED[p.name]||(p.rated?+p.rated[0]:+p.hp)||0)+' hp';}
-function shownTq(p){return p.sysTq?p.sysTq+' lb-ft total':(p.rated?p.rated[1]:p.tq)+' lb-ft'+(p.sysHp>p.hp?' engine':'');}
+/* the horsepower shown when picking a car is the Peak horsepower from its specs, the number the engine model runs on.
+   Hybrids add the whole system's total; 1960s cars carry a gross rating in their name, so theirs is marked net. */
+function shownHp(p){const hp=+p.hp||0;if(p.sysHp>hp)return Math.round(p.sysHp)+' hp total ('+Math.round(hp)+' engine)';
+  return hp+' hp'+(/\(\d+ hp\)/.test(p.name||'')?' net':'');}
+function shownTq(p){return p.tq+' lb-ft'+(p.sysHp>p.hp?' engine':'');}
 function torqueAt(c,rpm){
   let t=torqueAtRaw(c,rpm);
   if(c.hybHp&&c.trans!=='ecvt'){
@@ -20045,7 +20042,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='f81541be62';let dismissed=null;
+(function(){const V='19af5557a5';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -20164,8 +20161,8 @@ function yearOf(v){const m=(v.name||'').match(/^\d{4}/);return m?m[0]:'';}
 /* what a car makes in all; the battery, not the motor's size, sets a power-split car's total. For display only */
 function totalHp(c){return Math.round(c.trans==='ecvt'&&c.sysHp?Math.max(c.hp,c.sysHp):combinedHp(c));}
 /* a car whose power has been changed shows what it makes now */
-function ownHp(v){const c=Object.assign({},v);if(c.hybPct!=null&&c.hybK==null)hybApply(c);return totalHp(c)+' hp';}
-function statsOf(v){const p0=PBN[v.name],own=p0&&(Math.abs((+v.hp||0)-p0.hp)>0.6||(v.hybPct!=null&&v.hybPct!==100)),hp=!v.hp&&!v.sysHp?'':own?ownHp(v):shownHp(p0?Object.assign({},v,{name:p0.name,rated:p0.rated}):v),bike=typeof bikeKind==='function'&&bikeKind(v.name);
+function ownHp(v){const c=Object.assign({},v);if(c.hybPct!=null&&c.hybK==null)hybApply(c);return shownHp({name:v.name,hp:c.hp,sysHp:c.hybHp>0?totalHp(c):0});}
+function statsOf(v){const p0=PBN[v.name],own=p0&&(Math.abs((+v.hp||0)-p0.hp)>0.6||(v.hybPct!=null&&v.hybPct!==100)),hp=!v.hp&&!v.sysHp?'':own?ownHp(v):shownHp(v),bike=typeof bikeKind==='function'&&bikeKind(v.name);
   const tr={manual:'Manual',auto:'Auto',dct:'DCT',amt:'AMT',ecvt:'e-CVT',cvt:'CVT'}[v.trans]||'';
   return [hp,bike?'':(v.drive||'').toUpperCase(),tr,v.weight?Number(v.weight).toLocaleString()+' lb':''].filter(Boolean);}
 const PAINTS=['#c8202a','#1f5fbf','#e9e9ea','#1a1c20','#b9bdc3','#f2c21a','#f06a1a','#1e7a4c','#5a5f66','#7a1f2b','#2a8fd6','#ffffff'];
