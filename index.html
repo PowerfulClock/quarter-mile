@@ -101,6 +101,23 @@ input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:
 .tp-fs{position:absolute;right:10px;top:10px;pointer-events:auto;font:600 11px 'Roboto Mono',monospace;padding:6px 10px;background:rgba(10,12,16,.72);
   color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer}
 @media (max-width:600px){.tp-hint{display:none}.tp-read b{font-size:20px}}
+/* free camera */
+.fc-hud{position:absolute;inset:0;pointer-events:none;font-family:'Roboto Mono',monospace;color:#f2efe8}.fc-hud[hidden],.fc-hud [hidden]{display:none!important}
+.fc-hud button{font:600 11px 'Roboto Mono',monospace;padding:6px 10px;background:rgba(10,12,16,.72);color:#e9e4da;border:1px solid rgba(255,255,255,.3);cursor:pointer;pointer-events:auto;white-space:nowrap}
+.fc-hud button.on{background:rgba(255,170,40,.92);color:#111;border-color:#ffb340}.fc-hud button:disabled{opacity:.4}
+.fc-top{position:absolute;left:10px;top:10px;right:120px;display:flex;gap:6px;flex-wrap:wrap}
+.fc-side{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.fc-hud .fc-runs{display:none;gap:6px}.stage3d.qx-fsv .fc-runs{display:flex}
+.fc-hud button.go{background:#28c76f;color:#06140c;border-color:#2bc46f}
+.fc-hint{position:absolute;left:10px;bottom:10px;font-size:10.5px;opacity:.8;line-height:1.5;background:rgba(10,12,16,.5);padding:5px 8px;max-width:70%}
+.fc-pad{display:none;position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:rgba(10,12,16,.4);border:1px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}
+.fc-pad i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
+.fc-ud{display:none;position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));flex-direction:column;gap:8px}
+.fc-hud .fc-ud button{width:50px;height:46px;font-size:18px;padding:0;border-radius:10px;touch-action:none}
+.fc-touch .fc-pad{display:block}.fc-touch .fc-ud{display:flex}.fc-touch .fc-hint{display:none}
+.fc-touch .fc-top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.fc-touch .fc-top button{flex:none}
+.fc-clean .fc-top,.fc-clean .fc-pad,.fc-clean .fc-ud,.fc-clean .fc-hint,.fc-clean .fc-side>:not(#fcHide){display:none!important}.fc-clean #fcHide{opacity:.45}
+.stage3d.fc-move canvas{touch-action:none}
 .glfail{padding:26px;font-family:'Roboto Mono',monospace;font-size:13px;color:var(--dim);line-height:1.7}
 .viewbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;
 padding-top:10px;border-top:1px solid var(--line)}
@@ -802,7 +819,18 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
       <div class="tp-read" id="tpRead"></div>
       <div class="tp-act"><button type="button" class="go" id="tpRun">Run</button><button type="button" id="tpReset">Reset</button></div>
       <div class="tp-rot">Turn your phone sideways for the full view</div>
-      <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · G: g-force · V: speed fx · B: blur · F: full screen</div></div></div>
+      <div class="tp-hint">drag: orbit · wheel / + −: zoom · 1–4: switch car · arrows: rotate · R: reset · G: g-force · V: speed fx · B: blur · F: full screen</div></div>
+    <div class="fc-hud" id="fcHud" hidden>
+      <div class="fc-top" id="fcSpots"><button type="button" data-fc="launch">Launch</button><button type="button" data-fc="behind">Behind</button><button type="button" data-fc="mid">Flyby</button><button type="button" data-fc="finish">Finish</button><button type="button" data-fc="above">Above</button></div>
+      <div class="fc-side"><button type="button" id="fcFs">Full screen</button>
+        <button type="button" id="fcLock" title="Keep the camera exactly where it is (L)">Lock camera</button>
+        <button type="button" id="fcAim" title="The camera stays in place but turns to keep the car in view (T)">Follow car: Off</button>
+        <button type="button" id="fcHide" title="Hide these buttons (H)">Hide buttons</button>
+        <div class="fc-runs"><button type="button" id="fcReset">Reset</button><button type="button" class="go" id="fcRun">Run</button></div></div>
+      <div class="fc-hint" id="fcHint"></div>
+      <div class="fc-pad" id="fcPad"><i></i></div>
+      <div class="fc-ud" id="fcUd"><button type="button" data-ud="1" aria-label="Camera up">▲</button><button type="button" data-ud="-1" aria-label="Camera down">▼</button></div>
+    </div></div>
   <div id="dynoPanel" class="dyno-panel" hidden><canvas id="dynoCanvas" width="1100" height="470"></canvas></div>
   <div id="rcPanel" class="rc-panel" hidden>
     <div class="rc-tabs" id="rcTabs"><button type="button" data-t="mech" class="on">Mechanical</button><button type="button" data-t="tune">Tuning</button><button type="button" data-t="dyno">Dyno</button><button type="button" data-t="perf">Performance</button></div>
@@ -816,6 +844,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
       <option value="wide">Wide (whole strip)</option>
       <option value="crowd">Spectator (start line)</option>
       <option value="tp">Third person (pick a car)</option>
+      <option value="free">Free camera (move anywhere)</option>
     </select>
     <label for="tpCar" id="tpCarLbl" hidden>CAR</label>
     <select id="tpCar" hidden></select>
@@ -842,7 +871,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
       <option value="auto" selected>Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option>
     </select>
     <label class="qx-chk" for="gfxFps"><input type="checkbox" id="gfxFps"> FPS</label>
-    <button type="button" id="fsBtn" title="Full-screen third-person view">Full screen</button>
+    <button type="button" id="fsBtn" title="Full-screen view">Full screen</button>
     <label for="followMode" id="followLbl">FOLLOW</label>
     <select id="followMode">
       <option value="leader">The leader</option>
@@ -1430,6 +1459,17 @@ function volGain(v){const f=v/100;return f*f;}      // squared: slider steps sou
 function audioOut(ctx){return (ctx&&ctx.master)||ctx.destination;}
 function setAP(p,v,t){if(p&&p.setTargetAtTime)p.setTargetAtTime(v,t,0.03);}
 /* Put the listener at the camera and each engine at its car, every frame. */
+/* Free camera only: the sound takes as long to arrive as it would through real air. A car coming at the camera is heard
+   pitched up and one leaving pitched down, so a flyby gets its proper "neeeow". Delay is ramped through one point per
+   frame on a smoothed clock, because a jittery delay would warble. A jump (new camera spot) is set at once instead. */
+const AIR={clk:0,pt:0};
+function airTick(t){const n=performance.now()/1000,dt=Math.min(0.25,n-AIR.pt);AIR.pt=n;const e=AIR.clk+dt;AIR.clk=Math.abs(t-e)>0.12?t:e+(t-e)*0.03;}
+function airDelay(v,d,t){const P=v.air.delayTime,at=AIR.clk+0.12,o=v.airL;
+  if(!o&&!d)return;
+  if(!o||at-o.at>0.4||Math.abs(d-o.d)>Math.max(0.004,(at-o.at)*0.7)){try{P.cancelScheduledValues(t);P.setValueAtTime(d,t);}catch(_){}
+    v.airL=d||o?{d,at:Math.max(at-0.05,t)}:null;return;}
+  if(at<=o.at+0.002)return;
+  try{P.linearRampToValueAtTime(d,at);}catch(_){}v.airL={d,at};}
 function audio3D(){
   if(typeof AC==='undefined'||!AC||typeof cam==='undefined'||!cam||typeof TH==='undefined')return;
   const dy=window.__dynoMode&&DYNO.cam,CAM=dy?DYNO.cam:cam;
@@ -1438,8 +1478,10 @@ function audio3D(){
   if(L.positionX){setAP(L.positionX,p.x,t);setAP(L.positionY,p.y,t);setAP(L.positionZ,p.z,t);
     setAP(L.forwardX,f.x,t);setAP(L.forwardY,f.y,t);setAP(L.forwardZ,f.z,t);setAP(L.upX,u.x,t);setAP(L.upY,u.y,t);setAP(L.upZ,u.z,t);}
   else if(L.setPosition){L.setPosition(p.x,p.y,p.z);L.setOrientation(f.x,f.y,f.z,u.x,u.y,u.z);}
+  airTick(t);const air=!dy&&viewMode()==='free';
   for(const l in voices){const v=voices[l],o=dy?(l==='A'?DYNO.car:null):(typeof carObj!=='undefined'?carObj[l]:null);
-    if(!v||!v.is3d||!o||!o.grp)continue;const P=v.panner,q=o.grp.position;
+    if(!v||!v.is3d||!o||!o.grp)continue;const P=v.pan3||v.panner,q=o.grp.position;
+    if(v.air)airDelay(v,air?Math.min(5.5,Math.hypot(q.x-p.x,q.y+0.6-p.y,q.z-p.z)/343):0,t);
     if(P.positionX){setAP(P.positionX,q.x,t);setAP(P.positionY,q.y+0.6,t);setAP(P.positionZ,q.z,t);}
     else if(P.setPosition)P.setPosition(q.x,q.y+0.6,q.z);}
 }
@@ -1749,9 +1791,10 @@ class EngineVoice{
        from the side it's on relative to the camera (the listener). */
     this.is3d=!!ctx.createPanner;
     if(this.is3d){const P=ctx.createPanner();P.panningModel='HRTF';P.distanceModel='inverse';
-      P.refDistance=14;P.rolloffFactor=1.0;P.maxDistance=5000;this.panner=P;}
+      P.refDistance=14;P.rolloffFactor=1.0;P.maxDistance=5000;this.panner=P;
+      if(ctx.createDelay){this.pan3=P;this.air=this.panner=ctx.createDelay(6);this.air.delayTime.value=0;this.air.connect(P);}}
     else this.panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
-    if(this.panner){if(!this.is3d)this.panner.pan.value=pan;this.out.connect(this.panner);this.panner.connect(audioOut(ctx));}
+    if(this.panner){if(!this.is3d)this.panner.pan.value=pan;this.out.connect(this.panner);(this.pan3||this.panner).connect(audioOut(ctx));}
     else this.out.connect(audioOut(ctx));
     this.eg=ctx.createGain();this.eg.gain.value=1;this.eg.connect(this.out);   // the engine alone: a hybrid can shut it off while the tyres and motor go on
     this.lp=ctx.createBiquadFilter();this.lp.type='lowpass';
@@ -7940,7 +7983,7 @@ function orbitIdleRedraw(){
   if(performance.now()-lastStageDraw<80||orbitPending)return;
   orbitPending=true;
   requestAnimationFrame(()=>{orbitPending=false;
-    const vs=document.getElementById('viewMode');if(vs&&vs.value!=='chase'&&vs.value!=='tp'){vs.value='chase';}
+    const vs=document.getElementById('viewMode');if(vs&&vs.value!=='chase'&&vs.value!=='tp'&&vs.value!=='free'){vs.value='chase';}
     const st={total:raceDist()};
     if(typeof stageState!=='undefined'&&stageState)activeLanes().forEach(l=>{if(stageState[l])st[l]=stageState[l];});
     if(Object.keys(st).length>1)drawStage(st);else if(typeof blankStage==='function')blankStage();
@@ -7950,10 +7993,11 @@ function bindOrbit(el){
   el.addEventListener('mousedown',e=>{if(e.button!==0)return;ORBIT.drag=true;ORBIT.px=e.clientX;ORBIT.py=e.clientY;e.preventDefault();});
   window.addEventListener('mousemove',e=>{if(!ORBIT.drag)return;
     const dx=e.clientX-ORBIT.px,dy=e.clientY-ORBIT.py;ORBIT.px=e.clientX;ORBIT.py=e.clientY;
+    if(viewMode()==='free'){fcLook(dx,dy);return;}
     if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
     else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
     orbitIdleRedraw();});
-  el.addEventListener('wheel',e=>{const vm=viewMode();if(vm!=='tp'&&vm!=='chase')return;e.preventDefault();
+  el.addEventListener('wheel',e=>{const vm=viewMode();if(vm==='free'){if(!FREE.lock){e.preventDefault();fcZoom(Math.exp(e.deltaY*0.001));}return;}if(vm!=='tp'&&vm!=='chase')return;e.preventDefault();
     const k=Math.exp(e.deltaY*0.0012);if(vm==='tp')TP.dist=Math.max(3,Math.min(45,TP.dist*k));else ORBIT.dist=Math.max(6,Math.min(60,(ORBIT.dist||17)*k));
     orbitIdleRedraw();},{passive:false});
   el.addEventListener('dblclick',()=>{if(viewMode()==='tp'){TP.yaw=0;TP.pitch=0.2;TP.dist=8.5;orbitIdleRedraw();}});
@@ -7962,6 +8006,7 @@ function bindOrbit(el){
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;ORBIT.drag=true;ORBIT.px=e.touches[0].clientX;ORBIT.py=e.touches[0].clientY;},{passive:true});
   el.addEventListener('touchmove',e=>{if(!ORBIT.drag||e.touches.length!==1)return;
     const dx=e.touches[0].clientX-ORBIT.px,dy=e.touches[0].clientY-ORBIT.py;ORBIT.px=e.touches[0].clientX;ORBIT.py=e.touches[0].clientY;
+    if(viewMode()==='free'){fcLook(dx,dy);return;}
     if(viewMode()==='tp'){TP.yaw-=dx*0.008;TP.pitch=Math.max(-0.08,Math.min(1.35,TP.pitch+dy*0.006));}
     else{ORBIT.yaw+=dx*0.008;ORBIT.pitch=Math.max(-0.15,Math.min(1.2,ORBIT.pitch+dy*0.006));}
     orbitIdleRedraw();},{passive:true});
@@ -7969,10 +8014,84 @@ function bindOrbit(el){
   // two fingers: pinch to zoom the chase / third-person camera
   const pd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
   el.addEventListener('touchstart',e=>{if(e.touches.length===2){ORBIT.drag=false;ORBIT.pd=pd(e);}},{passive:true});
-  el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!ORBIT.pd)return;const vm=viewMode();if(vm!=='tp'&&vm!=='chase')return;
+  el.addEventListener('touchmove',e=>{if(e.touches.length!==2||!ORBIT.pd)return;const vm=viewMode();if(vm==='free'){const d=pd(e);fcZoom(ORBIT.pd/Math.max(1,d));ORBIT.pd=d;return;}if(vm!=='tp'&&vm!=='chase')return;
     const d=pd(e),k=ORBIT.pd/Math.max(1,d);ORBIT.pd=d;
     if(vm==='tp')TP.dist=Math.max(3,Math.min(45,TP.dist*k));else ORBIT.dist=Math.max(6,Math.min(60,(ORBIT.dist||17)*k));orbitIdleRedraw();},{passive:true});
 }
+/* Free camera: put it anywhere around the strip and leave it there. Lock keeps it from being nudged; Follow car leaves
+   the camera in place but turns it like someone filming from a tripod. yaw 0 looks down the track, + turns right.
+   The last position is remembered on this device. */
+const FREE={x:7,y:1.2,z:12,yaw:-2,pitch:-0.05,fov:46,lock:false,aim:0,keys:{},jx:0,jy:0,ud:0,raf:0,last:0,hide:false};
+try{const o=JSON.parse(localStorage.getItem('qmFree')||'null');if(o)['x','y','z','yaw','pitch','fov'].forEach(k=>{if(isFinite(o[k])&&o[k]!==null)FREE[k]=+o[k];});if(o){FREE.sp=o.sp||'';FREE.lock=!!o.lock;FREE.aim=o.aim===1||o.aim===2?o.aim:0;}else FREE.sp='launch';}catch(_){}
+let _fcSaveT=0;
+function fcSave(){clearTimeout(_fcSaveT);_fcSaveT=setTimeout(()=>{try{const o={};['x','y','z','yaw','pitch','fov','lock','aim','sp'].forEach(k=>o[k]=FREE[k]);localStorage.setItem('qmFree',JSON.stringify(o));}catch(_){}},400);}
+function fcClamp(){const D=raceDist()*FT_M;FREE.x=Math.max(-90,Math.min(D+600,FREE.x));FREE.y=Math.max(0.3,Math.min(90,FREE.y));FREE.z=Math.max(-90,Math.min(90,FREE.z));
+  FREE.pitch=Math.max(-1.5,Math.min(1.5,FREE.pitch));FREE.fov=Math.max(10,Math.min(85,FREE.fov));}
+function fcLook(dx,dy){if(FREE.lock||FREE.aim)return;FREE.sp='';const k=0.005*FREE.fov/46;FREE.yaw+=dx*k;FREE.pitch-=dy*k;fcClamp();fcSave();orbitIdleRedraw();}
+function fcZoom(k){if(FREE.lock)return;FREE.fov*=k;fcClamp();fcSave();orbitIdleRedraw();}
+function fcSig(){return currentVenue()+raceDist()+activeLanes().length;}
+function fcSpot(k,quiet){const D=raceDist()*FT_M,W=currentVenue()==='strip'&&activeLanes().length===2,S={launch:[7,1.2,12,-1,0.7],behind:[-13,2,0,20,0.6],mid:[D*0.6,1.1,10.5,D*0.6-14,0.9],finish:[D+16,1.6,10,D-8,0.8],above:[-16,15,13,12,0]}[k];if(!S)return;
+  if(W&&S[2]>8&&S[1]<5){S[1]=2.5;S[2]=8.8;}   // the drag strip has a wall: stand right behind it and look over the top
+  FREE.x=S[0];FREE.y=S[1];FREE.z=S[2];FREE.fov=46;fcPoint(S[3],S[4],0);FREE.sp=k;FREE.sg=fcSig();if(!quiet){fcSave();fcUI();orbitIdleRedraw();}}
+function fcPoint(x,y,z){const dx=x-FREE.x,dy=y-FREE.y,dz=z-FREE.z;FREE.yaw=Math.atan2(dz,dx);FREE.pitch=Math.atan2(dy,Math.max(0.01,Math.hypot(dx,dz)));}
+// one step of flying: W/S along the view, A/D sideways, E/Q up and down, Shift faster
+function fcMoving(){const k=FREE.keys;return !FREE.lock&&!!(k.w||k.s||k.a||k.d||k.e||k.q||k.al||k.ar||k.au||k.ad||FREE.jx||FREE.jy||FREE.ud);}
+function fcTick(){FREE.raf=0;if(viewMode()!=='free'||!fcMoving()){FREE.last=0;return;}
+  const n=performance.now(),dt=FREE.last?Math.min(0.05,(n-FREE.last)/1000):0.016;FREE.last=n;FREE.sp='';const k=FREE.keys,b=(p,m)=>(p?1:0)-(m?1:0);
+  const v=(k.sh?38:11)*dt,f=clampN(b(k.w,k.s)-FREE.jy,-1,1),r=clampN(b(k.d,k.a)+FREE.jx,-1,1),u=clampN(b(k.e,k.q)+FREE.ud,-1,1);
+  const cy=Math.cos(FREE.yaw),sy=Math.sin(FREE.yaw),j=(FREE.jx||FREE.jy)&&Math.hypot(FREE.jx,FREE.jy)>0.92?2:1;
+  FREE.x+=(cy*f-sy*r)*v*j;FREE.z+=(sy*f+cy*r)*v*j;FREE.y+=u*v*0.6;
+  if(!FREE.aim){const t=1.5*dt*FREE.fov/46;FREE.yaw+=b(k.ar,k.al)*t;FREE.pitch+=b(k.au,k.ad)*t;}
+  fcClamp();fcSave();orbitIdleRedraw();FREE.raf=requestAnimationFrame(fcTick);}
+function fcGo(){if(!FREE.raf&&fcMoving())FREE.raf=requestAnimationFrame(fcTick);}
+function fcStop(){FREE.keys={};FREE.jx=FREE.jy=FREE.ud=0;const n=document.querySelector('#fcPad i');if(n)n.style.transform='';}
+function fcUI(){const $=id=>document.getElementById(id),on=viewMode()==='free',h=$('fcHud');if(!h)return;if(!on||window.__dynoMode){h.hidden=true;fcStop();}
+  const touch=!!window.QX_PHONE||matchMedia('(hover:none) and (pointer:coarse)').matches;
+  h.classList.toggle('fc-touch',touch);h.classList.toggle('fc-clean',FREE.hide);$('stage3d').classList.toggle('fc-move',on&&!FREE.lock);
+  $('fcLock').textContent=FREE.lock?'Camera locked':'Lock camera';$('fcLock').classList.toggle('on',FREE.lock);
+  $('fcAim').textContent='Follow car: '+['Off','Leader','Trailing'][FREE.aim];$('fcAim').classList.toggle('on',!!FREE.aim);
+  $('fcHide').textContent=FREE.hide?'Show':'Hide buttons';$('fcFs').textContent=stageFS()?'Exit full screen':'Full screen';
+  $('fcPad').hidden=$('fcUd').hidden=FREE.lock;
+  $('fcHint').textContent=FREE.lock?'Camera locked · L: unlock · T: follow car · H: hide buttons':'drag: look · WASD: move · Q/E: down/up · Shift: faster · wheel: zoom · 1–5: spots · L: lock · T: follow car · H: hide · F: full screen';}
+function fcLock(){FREE.lock=!FREE.lock;if(FREE.lock)fcStop();fcSave();fcUI();}
+function fcAim(){FREE.aim=(FREE.aim+1)%3;fcSave();fcUI();orbitIdleRedraw();}
+function fcHide(){FREE.hide=!FREE.hide;fcUI();}
+function fcBind(){const $=id=>document.getElementById(id),clk=(id,f)=>$(id).addEventListener('click',e=>{e.stopPropagation();f();e.currentTarget.blur();});
+  clk('fcLock',fcLock);clk('fcAim',fcAim);clk('fcHide',fcHide);clk('fcFs',tpFullscreen);clk('fcRun',()=>$('runBtn').click());clk('fcReset',()=>$('resetBtn').click());
+  document.querySelectorAll('[data-fc]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();FREE.lock=false;fcSpot(b.dataset.fc);b.blur();}));
+  const syn=()=>{$('fcRun').disabled=$('runBtn').disabled;$('fcReset').disabled=$('resetBtn').disabled;};
+  ['runBtn','resetBtn'].forEach(i=>new MutationObserver(syn).observe($(i),{attributes:true,attributeFilter:['disabled']}));syn();
+  const pad=$('fcPad'),nub=pad.firstElementChild,mv=e=>{const q=pad.getBoundingClientRect(),R=q.width/2;let x=(e.clientX-q.left-R)/(R*0.75),y=(e.clientY-q.top-R)/(R*0.75);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}
+    FREE.jx=x;FREE.jy=y;nub.style.transform='translate('+x*R*0.6+'px,'+y*R*0.6+'px)';fcGo();};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();FREE.pid=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch(_){}mv(e);});
+  pad.addEventListener('pointermove',e=>{if(FREE.pid===e.pointerId)mv(e);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,()=>{FREE.pid=null;FREE.jx=FREE.jy=0;nub.style.transform='';}));
+  document.querySelectorAll('[data-ud]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}FREE.ud=+b.dataset.ud;fcGo();});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{FREE.ud=0;}));});
+  const MAP={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyQ:'q',KeyE:'e',ShiftLeft:'sh',ShiftRight:'sh',ArrowLeft:'al',ArrowRight:'ar',ArrowUp:'au',ArrowDown:'ad'},SP=['launch','behind','mid','finish','above'];
+  window.addEventListener('keydown',e=>{if(viewMode()!=='free'||window.__dynoMode||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
+    if(t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable))return;
+    const q=$('stage3d').getBoundingClientRect();if(q.bottom<60||q.top>innerHeight-60||document.querySelector('.gx:not([hidden]),#gx:not([hidden])'))return;   // only while the picture is on screen
+    const m=MAP[e.code];if(m){if(FREE.lock&&m[0]==='a'&&m.length>1)return;FREE.keys[m]=true;if(m!=='sh')e.preventDefault();fcGo();return;}
+    if(e.repeat)return;const d=/^Digit([1-5])$/.exec(e.code);
+    if(d){if(!FREE.lock)fcSpot(SP[d[1]-1]);}else if(e.code==='KeyL')fcLock();else if(e.code==='KeyT')fcAim();else if(e.code==='KeyH')fcHide();else if(e.code==='KeyF')tpFullscreen();else return;
+    e.preventDefault();});
+  window.addEventListener('keyup',e=>{const m=MAP[e.code];if(m)delete FREE.keys[m];});
+  window.addEventListener('blur',fcStop);}
+// called for every drawn frame while the free camera is picked
+function fcFrame(lanes,st){
+  if(FREE.sp&&FREE.sg!==fcSig()){const f=FREE.fov;fcSpot(FREE.sp,true);FREE.fov=f;}   // still on a preset spot: keep it right for this venue and distance
+  SFX.vig=0;MB.amt=0;MB.want=0;const el=document.getElementById('speedfx');if(el)el.style.opacity='0';
+  if(FREE.aim&&lanes.length){let l=lanes[0];lanes.forEach(k=>{if(FREE.aim===1?st[k].ft>st[l].ft:st[k].ft<st[l].ft)l=k;});
+    const g=carObj[l]&&carObj[l].grp.position;if(g){const y0=FREE.yaw,p0=FREE.pitch;fcPoint(g.x,g.y+0.7,g.z);
+      // swing over to a different car instead of snapping
+      if(FREE.al!==l||FREE.ak!==FREE.aim){FREE.oy=Math.atan2(Math.sin(y0-FREE.yaw),Math.cos(y0-FREE.yaw));FREE.op=p0-FREE.pitch;FREE.al=l;FREE.ak=FREE.aim;}
+      const k=Math.pow(0.86,FRK);FREE.oy*=k;FREE.op*=k;FREE.yaw+=FREE.oy;FREE.pitch+=FREE.op;if(Math.abs(FREE.oy)>0.004)setTimeout(orbitIdleRedraw,90);}}
+  else FREE.al=null;
+  fcClamp();const c=Math.cos(FREE.pitch);cam.position.set(FREE.x,FREE.y,FREE.z);
+  cam.lookAt(FREE.x+c*Math.cos(FREE.yaw),FREE.y+Math.sin(FREE.pitch),FREE.z+c*Math.sin(FREE.yaw));
+  if(Math.abs(cam.fov-FREE.fov)>0.01){cam.fov=FREE.fov;cam.updateProjectionMatrix();}
+  const h=document.getElementById('fcHud');if(h&&h.hidden){h.hidden=false;fcUI();}}
 let _nightState=null,_todState=null;
 /* Time of day is independent of the track and the number of racers. Night and
    sunset switch on the street lights, the strip's stadium lights and the cars'
@@ -8305,7 +8424,7 @@ function tpSelect(l){TP.lane=l;_tpSig='';orbitIdleRedraw();}
 function tpRefreshUI(){const tp=viewMode()==='tp';
   ['tpCar','tpCarLbl'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!tp;});
   const h=document.getElementById('tpHud');if(h&&!tp)h.hidden=true;
-  if(!tp||!stageFS())tpClRestore();
+  if(!tp||!stageFS())tpClRestore();fcUI();
   const gb=document.getElementById('tpG');if(gb)gb.textContent='G-force cam: '+gcamLabel();
   const lab=id=>{const e=document.getElementById(id);return e?e.options[e.selectedIndex].text:'';};
   const sb=document.getElementById('tpSfx');if(sb)sb.textContent='Speed effects: '+lab('sfxSel');
@@ -8315,7 +8434,7 @@ function tpFullscreen(){const el=document.getElementById('stage3d');if(!el)retur
   if(el.classList.contains('qx-pfs')){pfsSet(false);return;}
   const cur=document.fullscreenElement||document.webkitFullscreenElement;
   if(cur){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-  const vs=document.getElementById('viewMode');if(vs&&vs.value!=='tp'){vs.value='tp';vs.dispatchEvent(new Event('change'));}
+  const vs=document.getElementById('viewMode');if(vs&&vs.value!=='tp'&&vs.value!=='free'){vs.value='tp';vs.dispatchEvent(new Event('change'));}
   const f=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!window.QX_PHONE){if(f)f.call(el);return;}
   // phones: real full screen where the browser allows it (Android), turned sideways; otherwise fill the whole window
@@ -17720,7 +17839,7 @@ function stripBoard(l,et,mph,win){
 let lastTotal=-1;
 function drawStage(st){
   lastStageDraw=performance.now();
-  if(window.__dynoMode){if(!(DYNO.anim))dynoRender(0);return;}
+  if(window.__dynoMode){const h=document.getElementById('fcHud');if(h)h.hidden=true;if(!(DYNO.anim))dynoRender(0);return;}
   if(!ready){initStage();if(!ready)return;}
   ensureCars(st);
   const lanes=Object.keys(st).filter(k=>k!=='total');
@@ -17839,7 +17958,8 @@ function drawStage(st){
   const fts=lanes.map(l=>st[l].ft);
   const lead=Math.max(...fts),trail=Math.min(...fts);
   const mode=viewMode();
-  if(mode==='crowd'){
+  if(mode==='free'){fcFrame(lanes,st);}
+  else if(mode==='crowd'){
     /* Sitting in the grandstand at the start line (or standing at the roadside),
        turning your head to follow the cars down the track. */
     const strip2=!!scene._strip;
@@ -17904,8 +18024,10 @@ function drawStage(st){
     }
   }
   if(scene._sky)scene._sky.position.set(cam.position.x,0,0);
-  if(scene._sun){scene._sun.position.set(cam.position.x-60,_todState==='dusk'?16:90,40);
-    scene._sun.target.position.set(cam.position.x,0,0);
+  // the shadows are drawn around one spot: normally level with the camera, but a free camera can look far down the track
+  const shX=mode==='free'?cam.position.x+Math.cos(FREE.yaw)*Math.min(150,FREE.pitch<-0.02?Math.cos(FREE.pitch)*FREE.y/Math.sin(-FREE.pitch):25,Math.abs(Math.sin(FREE.yaw))>0.05?Math.abs(FREE.z/Math.sin(FREE.yaw)):150):cam.position.x;
+  if(scene._sun){scene._sun.position.set(shX-60,_todState==='dusk'?16:90,40);
+    scene._sun.target.position.set(shX,0,0);
     scene._sun.target.updateMatrixWorld();}
   smkStep(suspDt,cam,scene,scene._sun,scene._hemi);   // drift, billow and thin out the live puffs
   renderMain();
@@ -18210,7 +18332,7 @@ document.getElementById('racerCount').addEventListener('change',e=>{
   syncVenue();reset();refreshAll();
 });
 syncVenue();
-document.getElementById('fsBtn').addEventListener('click',tpFullscreen);
+document.getElementById('fsBtn').addEventListener('click',tpFullscreen);fcBind();
 document.getElementById('tpFs').addEventListener('click',e=>{e.stopPropagation();tpFullscreen();});
 document.getElementById('tpCar').addEventListener('change',e=>tpSelect(e.target.value));
 document.getElementById('tpG').addEventListener('click',e=>{e.stopPropagation();gcamCycle();});
@@ -18247,8 +18369,8 @@ window.addEventListener('keydown',e=>{
 ['viewMode','followMode'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
   tpRefreshUI();
   document.getElementById('followLbl').style.opacity=
-    document.getElementById('viewMode').value==='wide'?'0.35':'1';
-  document.getElementById('followMode').disabled=/wide|tp/.test(document.getElementById('viewMode').value);
+    document.getElementById('viewMode').value==='wide'||viewMode()==='free'?'0.35':'1';
+  document.getElementById('followMode').disabled=/wide|tp|free/.test(document.getElementById('viewMode').value);
   if(stageState&&stageState.A){const st={total:raceDist()};activeLanes().forEach(l=>st[l]=stageState[l]);drawStage(st);}
   else blankStage();
 }));
@@ -20301,7 +20423,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='4ce5889093';let dismissed=null;
+(function(){const V='c605bd1e97';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
