@@ -1287,7 +1287,7 @@ function torqueAtRaw(c,rpm){
     // Real single-speed motors can't hold that to the top: back-EMF eats the voltage headroom, so past about 1.3x the
     // corner speed the power fades (a Model 3 Performance is down about a quarter by 110 mph). The newest high-speed
     // motors (20,000 rpm and up: carbon-sleeved Plaid, Lucid, the hypercars) hold theirs.
-    const x=rpm/corner,fade=c.redline>=20000?1:Math.max(0.5,1-0.16*Math.max(0,x-1.3));
+    const x=rpm/corner,fade=Math.max(0.5,1-0.16*Math.min(1,Math.max(0,(20000-c.redline)/1000))*Math.max(0,x-1.3));
     return rpm<=corner?c.tq:5252*c.hp/Math.max(1,rpm)*fade;
   }
   const redFrac=c.redFrac||I.redFrac;
@@ -2398,25 +2398,25 @@ Object.assign(PRESETS,{
  /* --- Tesla, 2020 --- */
  m3_srp:Object.assign({},PEV,{name:"2020 Tesla Model 3 Standard Range+",mfr:"Tesla",hp:300,tq:322,rated:[283,302],
   tqRpm:4893,hpRpm:4893,redline:17600,fd:9.00,drive:"rwd",layout:"mid",tire:"allseason",
-  weight:3627,dist:47,tireD:26.0,cda:5.8,wb:113.2,cg:19.5,disp:0}),
+  weight:3627,dist:47,tireD:26.0,cda:5.8,wb:113.2,cg:19.5,disp:0,vmax:140}),
  m3_lr:Object.assign({},PEV,{name:"2020 Tesla Model 3 Long Range AWD",mfr:"Tesla",hp:430,tq:452,rated:[346,389],
   tqRpm:4996,hpRpm:4996,redline:17600,fd:9.00,drive:"awd",layout:"mid",tire:"allseason",
-  weight:4065,dist:48,tireD:26.0,cda:5.8,wb:113.2,cg:19.5,disp:0}),
+  weight:4065,dist:48,tireD:26.0,cda:5.8,wb:113.2,cg:19.5,disp:0,vmax:145}),
  m3_perf:Object.assign({},PEV,{name:"2020 Tesla Model 3 Performance",mfr:"Tesla",hp:487,tq:487,
   tqRpm:5252,hpRpm:5252,redline:17600,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
-  weight:4080,dist:48,tireD:26.3,cda:5.8,wb:113.2,cg:19.0,disp:0}),
+  weight:4080,dist:48,tireD:26.3,cda:5.8,wb:113.2,cg:19.0,disp:0,vmax:162}),
  ms_lr:Object.assign({},PEV,{name:"2020 Tesla Model S Long Range",mfr:"Tesla",hp:552,tq:560,rated:[478,510],
   tqRpm:5177,hpRpm:5177,redline:17900,fd:9.34,drive:"awd",layout:"mid",tire:"allseason",
-  weight:4940,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0}),
+  weight:4940,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0,vmax:155}),
  ms_perf:Object.assign({},PEV,{name:"2020 Tesla Model S Performance",mfr:"Tesla",hp:778,tq:841,
   tqRpm:4859,hpRpm:4859,redline:17900,fd:9.34,drive:"awd",layout:"mid",tire:"summer",
-  weight:4941,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0,launch:'lc'}),
+  weight:4941,dist:49,tireD:27.6,cda:6.2,wb:116.5,cg:19.0,disp:0,launch:'lc',vmax:163}),
  mx_perf:Object.assign({},PEV,{name:"2020 Tesla Model X Performance",mfr:"Tesla",hp:778,tq:841,
   tqRpm:4859,hpRpm:4859,redline:17900,fd:9.34,drive:"awd",layout:"mid",tire:"allseason",
-  weight:5421,dist:50,tireD:29.0,cda:8.6,wb:116.7,cg:25.0,disp:0,launch:'lc'}),
+  weight:5421,dist:50,tireD:29.0,cda:8.6,wb:116.7,cg:25.0,disp:0,launch:'lc',vmax:163}),
  my_perf:Object.assign({},PEV,{name:"2020 Tesla Model Y Performance",mfr:"Tesla",hp:497,tq:527,
   tqRpm:4953,hpRpm:4953,redline:17600,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
-  weight:4416,dist:48,tireD:27.5,cda:7.2,wb:113.8,cg:23.0,disp:0}),
+  weight:4416,dist:48,tireD:27.5,cda:7.2,wb:113.8,cg:23.0,disp:0,vmax:155}),
  /* --- Porsche 911 (992), 2020 --- */
  p911_carrera:Object.assign({},P1,{name:"2020 Porsche 911 Carrera",mfr:"Porsche",hp:379,hpRpm:6500,tq:331,tqRpm:1950,redline:7500,
   ind:"twin",disp:3.0,engSound:"i6",gears:[5.12,3.20,2.19,1.60,1.28,1.00,0.81,0.67],fd:3.44,drive:"rwd",trans:"dct",
@@ -3259,12 +3259,12 @@ Object.assign(PRESETS,{
   weight:4946,dist:49,tireD:27.6,cda:5.3,wb:116.5,cg:18.5,disp:0,gripAdj:1.20,launch:'lc'}),
  mx_plaid:Object.assign({},PEV,{name:"2022 Tesla Model X Plaid",mfr:"Tesla",hp:1020,tq:1050,
   tqRpm:6152,hpRpm:6152,redline:20500,fd:9.00,drive:"awd",layout:"mid",tire:"summer",
-  weight:5570,dist:49,tireD:29.5,cda:7.8,wb:116.7,cg:23,disp:0,gripAdj:1.25,launch:'lc'}),
+  weight:5570,dist:49,tireD:29.5,cda:7.8,wb:116.7,cg:23,disp:0,gripAdj:1.25,launch:'lc',vmax:163}),
  /* Lucid Air Dream Edition Performance: 1,111 hp, 1,025 lb-ft, two motors.
     DragTimes on street tyres: 0-60 2.88-2.93 s, quarter 10.04-10.21 s at ~143 mph. */
  lucidDreamP:Object.assign({},PEV,{name:"2022 Lucid Air Dream Edition P",mfr:"Lucid",hp:1111,tq:1025,
   tqRpm:5693,hpRpm:5693,redline:20000,fd:9.00,drive:"awd",layout:"mid",tire:"allseason",
-  weight:5416,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:19,disp:0,gripAdj:0.85,launch:'lc'}),
+  weight:5416,dist:48,tireD:28.3,cda:6.6,wb:116.5,cg:19,disp:0,gripAdj:0.85,launch:'lc',vmax:168}),
  /* Mustang Dark Horse, 10R80 10-speed automatic (the manual is not modelled). */
  mustangDarkHorse:Object.assign({},P1,{name:"2024 Mustang Dark Horse",mfr:"Ford",body:'mustang',hp:500,hpRpm:7250,tq:418,tqRpm:4900,redline:7500,
   ind:"na",disp:5.0,engSound:"v8x",gears:[4.70,2.99,2.15,1.80,1.52,1.28,1.00,0.85,0.69,0.64],fd:3.73,drive:"rwd",trans:"auto",
@@ -3330,22 +3330,22 @@ Object.assign(PRESETS,{
     the Plaids, that trap needs more than the badge power, so the effective output is
     set to what the car delivers. */
  zeekr001_rwd:Object.assign({},PEV,{name:"2021 Zeekr 001 Long Range RWD",mfr:"Zeekr",hp:268,tq:283,
-  tqRpm:4974,hpRpm:4974,redline:19000,fd:11.60,drive:"rwd",layout:"mid",tire:"summer",vmax:124,
+  tqRpm:4974,hpRpm:4974,redline:19700,fd:12.8,drive:"rwd",layout:"mid",tire:"summer",vmax:124,
   weight:4905,dist:48,tireD:30.0,cda:6.4,wb:118.1,cg:21.5,disp:0,gripAdj:1.0}),
  zeekr001_awd:Object.assign({},PEV,{name:"2021 Zeekr 001 AWD",mfr:"Zeekr",hp:536,tq:566,
-  tqRpm:4974,hpRpm:4974,redline:19000,fd:10.50,drive:"awd",layout:"mid",tire:"summer",vmax:124,
+  tqRpm:4974,hpRpm:4974,redline:19300,fd:11.4,drive:"awd",layout:"mid",tire:"summer",vmax:124,
   weight:5148,dist:50,tireD:30.0,cda:6.4,wb:118.1,cg:21.5,disp:0,gripAdj:1.0,launch:'lc'}),
  zeekr001_fr:Object.assign({},PEV,{name:"2023 Zeekr 001 FR",mfr:"Zeekr",hp:1247,tq:944,
   tqRpm:6938,hpRpm:6938,redline:20000,fd:10.00,drive:"awd",layout:"mid",tire:"summer",vmax:174,
   weight:5567,dist:50,tireD:29.7,cda:7.2,wb:118.1,cg:20.5,disp:0,gripAdj:1.25,launch:'lc'}),
  nio_ep9:Object.assign({},PEV,{name:"2017 NIO EP9",mfr:"NIO",hp:1341,tq:1092,
-  tqRpm:6450,hpRpm:6450,redline:20000,fd:8.00,drive:"awd",layout:"mid",tire:"summer",vmax:195,
-  weight:3825,dist:47,tireD:28.0,cda:9.6,wb:115.8,cg:14.5,disp:0,gripAdj:0.85,launch:'lc'}),
+  tqRpm:6450,hpRpm:6450,redline:19000,fd:8.00,drive:"awd",layout:"mid",tire:"summer",vmax:195,
+  weight:3825,dist:47,tireD:28.0,cda:13.2,wb:115.8,cg:14.5,disp:0,gripAdj:0.85,launch:'lc'}),
  su7:Object.assign({},PEV,{name:"2024 Xiaomi SU7",mfr:"Xiaomi",hp:295,tq:295,
-  tqRpm:5252,hpRpm:5252,redline:19000,fd:12.40,drive:"rwd",layout:"mid",tire:"summer",vmax:130,
+  tqRpm:5252,hpRpm:5252,redline:21000,fd:13.1,drive:"rwd",layout:"mid",tire:"summer",vmax:130,
   weight:4365,dist:48,tireD:27.7,cda:5.1,wb:118.1,cg:20.0,disp:0,gripAdj:1.0}),
  su7_pro:Object.assign({},PEV,{name:"2024 Xiaomi SU7 Pro",mfr:"Xiaomi",hp:295,tq:295,
-  tqRpm:5252,hpRpm:5252,redline:19000,fd:12.40,drive:"rwd",layout:"mid",tire:"summer",vmax:130,
+  tqRpm:5252,hpRpm:5252,redline:21000,fd:13.1,drive:"rwd",layout:"mid",tire:"summer",vmax:130,
   weight:4608,dist:48,tireD:27.7,cda:5.1,wb:118.1,cg:20.0,disp:0,gripAdj:1.0}),
  su7_max:Object.assign({},PEV,{name:"2024 Xiaomi SU7 Max",mfr:"Xiaomi",hp:664,tq:618,
   tqRpm:5643,hpRpm:5643,redline:20000,fd:10.00,drive:"awd",layout:"mid",tire:"summer",vmax:165,
@@ -20301,7 +20301,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='cdc01b97c6';let dismissed=null;
+(function(){const V='4ce5889093';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
