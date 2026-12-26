@@ -2210,7 +2210,7 @@ const PRESETS={
  hellcat23:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track'],mode:'normal',body:'challenger',name:"2023 Challenger Hellcat",hp:717,hpRpm:6000,tq:656,tqRpm:4800,redline:6800,
   ind:"roots",disp:6.2,gears:[4.71,3.14,2.10,1.67,1.29,1.00,0.84,0.67],fd:2.62,drive:"rwd",trans:"auto",
   layout:"front",tire:"summer",weight:4595,dist:56,tireD:28.5,cda:8.9,wb:116,cg:21.5}),
- demon170:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track','drag'],mode:'normal',body:'challenger',name:"2023 Challenger Demon 170",hp:1025,hpRpm:6500,tq:945,tqRpm:4200,redline:6800,
+ demon170:Object.assign({},P0,{engSound:"v8h",modes:['normal','sport','track','drag'],mode:'drag',body:'challenger',name:"2023 Challenger Demon 170",hp:1025,hpRpm:6500,tq:945,tqRpm:4200,redline:6800,
   ind:"roots",disp:6.2,gears:[4.71,3.14,2.10,1.67,1.28,1.00,0.84,0.67],fd:3.09,drive:"rwd",trans:"auto",
   layout:"front",tire:"drag",weight:4455,dist:56,tireD:29.5,cda:8.9,wb:116,cg:21.5,stall:2.4,launchRpm:3400}),
  z06:Object.assign({},P0,{engSound:"v8f",modes:['normal','sport','track','corsa'],mode:'normal',name:"2023 Corvette Z06 (C8)",hp:670,hpRpm:8400,tq:460,tqRpm:6300,redline:8600,
@@ -4358,10 +4358,12 @@ function simulate(c){
   /* what the tyres should take, as the launch computer (or an experienced driver) expects it: the tyre's normal
      grip with the load that will shift onto the driven axle — not knowing how well this surface is prepped */
   let ffCap=1,ffSet=false,ecuI=0,drvS=0,drvCap=1,drvSpin=false;
+  // Drag mode on drag radials is the exception: that launch map is written for a glued starting line, so it counts on the prep
+  const ffPrep=c.mode==='drag'&&c.tire==='drag'?prepAt(c,0):1;
   const ffAccel=(()=>{const wt=c.drive==='rwd'?rf:c.drive==='fwd'?ff:1,dir=c.drive==='fwd'?-1:c.drive==='rwd'?1:0;
-    const mu0=mu*tyreGripFactor(c.tire,tyreT,c.temp);return G*mu0*wt/Math.max(0.3,1-dir*mu0*h/wb);})();
+    const mu0=mu*ffPrep*tyreGripFactor(c.tire,tyreT,c.temp);return G*mu0*wt/Math.max(0.3,1-dir*mu0*h/wb);})();
   // until the car squats onto its driven tyres (a few tenths), they only have their static load to work with
-  const ffK0=(()=>{const dir=c.drive==='fwd'?-1:c.drive==='rwd'?1:0,mu0=mu*tyreGripFactor(c.tire,tyreT,c.temp);return Math.min(1,Math.max(0.3,1-dir*mu0*h/wb));})();
+  const ffK0=(()=>{const dir=c.drive==='fwd'?-1:c.drive==='rwd'?1:0,mu0=mu*ffPrep*tyreGripFactor(c.tire,tyreT,c.temp);return Math.min(1,Math.max(0.3,1-dir*mu0*h/wb));})();
   const ffRamp=()=>ffK0+(1-ffK0)*Math.min(1,t/0.3);
   const ffIn=1.25*ffAccel*m*r/(c.gears[0]*c.fd*c.eff*1.35582);   // gearbox-input torque that should just hook
   const SRH=new Float32Array(512);let srI=0;
@@ -20660,7 +20662,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='063b1978c9';let dismissed=null;
+(function(){const V='73be6534c1';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
