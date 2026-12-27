@@ -1205,6 +1205,10 @@ const SHOCK_T=0.19;   // seconds of driveline slam after an upshift
    mass unloads into the driveline — close to doubling crank torque for an instant. */
 const SLAM_IE=2.8;   // flywheel/converter/input-shaft mass on top of the bare crank
 
+/* Nissan's recent belt CVTs (2013 on) lose far less than the early ones EFFS describes: shorter oil churn, a smaller pump and
+   a wider ratio spread. The factors come from tested quarter-mile speeds. */
+function cvt8K(c){const n=(c.name||'').toLowerCase();if(c.trans!=='cvt'||!/\b(altima|maxima|murano)\b/.test(n))return 1;const a=c.drive==='awd';
+  return /murano/.test(n)?(a?1.2:1.14):/maxima/.test(n)?1.18:/vc-turbo/.test(n)?1.28:(a?1.24:1.2);}
 const EFFS={manual:{rwd:0.87,fwd:0.89,awd:0.82},amt:{rwd:0.87,fwd:0.89,awd:0.82},dct:{rwd:0.88,fwd:0.90,awd:0.83},
  auto:{rwd:0.83,fwd:0.85,awd:0.80},
  /* a belt/chain CVT loses more than a geared box: the pump has to hold enough
@@ -3143,6 +3147,72 @@ Object.assign(PRESETS,{
  wrxsti15l:Object.assign({},P1,{name:"2015 Subaru WRX STI Limited",mfr:"Subaru",hp:305,hpRpm:6000,tq:290,tqRpm:4000,redline:6700,
   ind:"single",disp:2.5,engSound:"i4",gears:[3.636,2.235,1.590,1.137,0.971,0.756],fd:3.900,drive:"awd",trans:"manual",
   layout:"front",tire:"summer",weight:3444,dist:59,tireD:25.7,cda:7.8,wb:104.3,cg:20.4,launch:"lc",launchRpm:5000,gripAdj:1.12,awdLoss:0.03,modes:['normal','sport'],mode:"normal"}),
+ murano19_s:Object.assign({},P1,{name:"2019 Nissan Murano S",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3823,dist:60,tireD:30.0,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_sa:Object.assign({},P1,{name:"2019 Nissan Murano S AWD",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3968,dist:58,tireD:30.0,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_sv:Object.assign({},P1,{name:"2019 Nissan Murano SV",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3857,dist:60,tireD:30.0,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_sva:Object.assign({},P1,{name:"2019 Nissan Murano SV AWD",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:4002,dist:58,tireD:30.0,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_sl:Object.assign({},P1,{name:"2019 Nissan Murano SL",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3962,dist:60,tireD:30.2,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_sla:Object.assign({},P1,{name:"2019 Nissan Murano SL AWD",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:4107,dist:58,tireD:30.2,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_pl:Object.assign({},P1,{name:"2019 Nissan Murano Platinum",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3992,dist:60,tireD:30.2,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ murano19_pla:Object.assign({},P1,{name:"2019 Nissan Murano Platinum AWD",mfr:"Nissan",hp:260,hpRpm:6000,tq:240,tqRpm:4400,redline:6400,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.677,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:4137,dist:58,tireD:30.2,cda:9.2,wb:111.2,cg:25.2,launch:"bb",launchRpm:1800,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ maxima19_s:Object.assign({},P1,{name:"2019 Nissan Maxima S",mfr:"Nissan",hp:300,hpRpm:6400,tq:261,tqRpm:4400,redline:6600,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3552,dist:61,tireD:26.7,cda:7.0,wb:109.3,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ maxima19_sv:Object.assign({},P1,{name:"2019 Nissan Maxima SV",mfr:"Nissan",hp:300,hpRpm:6400,tq:261,tqRpm:4400,redline:6600,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3564,dist:61,tireD:26.7,cda:7.0,wb:109.3,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ maxima19_sl:Object.assign({},P1,{name:"2019 Nissan Maxima SL",mfr:"Nissan",hp:300,hpRpm:6400,tq:261,tqRpm:4400,redline:6600,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3648,dist:61,tireD:26.7,cda:7.0,wb:109.3,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ maxima19_sr:Object.assign({},P1,{name:"2019 Nissan Maxima SR",mfr:"Nissan",hp:300,hpRpm:6400,tq:261,tqRpm:4400,redline:6600,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3582,dist:61,tireD:26.7,cda:7.0,wb:109.3,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ maxima19_pl:Object.assign({},P1,{name:"2019 Nissan Maxima Platinum",mfr:"Nissan",hp:300,hpRpm:6400,tq:261,tqRpm:4400,redline:6600,
+  ind:"na",disp:3.5,engSound:"v6",gears:[2.413,0.383],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3676,dist:61,tireD:26.7,cda:7.0,wb:109.3,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_s:Object.assign({},P1,{name:"2023 Nissan Altima S",mfr:"Nissan",hp:188,hpRpm:6000,tq:180,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3244,dist:61,tireD:26.2,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sa:Object.assign({},P1,{name:"2023 Nissan Altima S AWD",mfr:"Nissan",hp:182,hpRpm:6000,tq:178,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3374,dist:59,tireD:26.2,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sv:Object.assign({},P1,{name:"2023 Nissan Altima SV",mfr:"Nissan",hp:188,hpRpm:6000,tq:180,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3284,dist:61,tireD:26.3,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sva:Object.assign({},P1,{name:"2023 Nissan Altima SV AWD",mfr:"Nissan",hp:182,hpRpm:6000,tq:178,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3414,dist:59,tireD:26.3,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sr:Object.assign({},P1,{name:"2023 Nissan Altima SR",mfr:"Nissan",hp:188,hpRpm:6000,tq:180,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3328,dist:61,tireD:26.4,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sra:Object.assign({},P1,{name:"2023 Nissan Altima SR AWD",mfr:"Nissan",hp:182,hpRpm:6000,tq:178,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3458,dist:59,tireD:26.4,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sl:Object.assign({},P1,{name:"2023 Nissan Altima SL",mfr:"Nissan",hp:188,hpRpm:6000,tq:180,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3325,dist:61,tireD:26.4,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_sla:Object.assign({},P1,{name:"2023 Nissan Altima SL AWD",mfr:"Nissan",hp:182,hpRpm:6000,tq:178,tqRpm:3600,redline:6500,
+  ind:"na",disp:2.5,engSound:"i4",gears:[2.631,0.378],fd:4.828,drive:"awd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3455,dist:59,tireD:26.4,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:1900,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
+ altima23_vct:Object.assign({},P1,{name:"2023 Nissan Altima SR VC-Turbo",mfr:"Nissan",hp:248,hpRpm:5600,tq:273,tqRpm:1600,redline:6200,
+  ind:"single",disp:2.0,engSound:"i4",gears:[2.413,0.383],fd:4.677,drive:"fwd",trans:"cvt",
+  layout:"front",tire:"allseason",weight:3472,dist:61,tireD:26.4,cda:6.4,wb:111.2,cg:21,launch:"bb",launchRpm:2000,gripAdj:1.0,modes:['normal','sport'],mode:"normal"}),
  z370_20:Object.assign({},P1,{name:"2020 Nissan 370Z Coupe",mfr:"Nissan",hp:332,hpRpm:7000,tq:270,tqRpm:5200,redline:7500,
   ind:"na",disp:3.7,engSound:"v6",gears:[3.794,2.324,1.624,1.271,1.0,0.794],fd:3.692,drive:"rwd",trans:"manual",
   layout:"front",tire:"summer",weight:3333,dist:53,tireD:26.8,cda:6.4,wb:100.4,cg:19.4,launch:"lc",launchRpm:3400,gripAdj:1.0,modes:['normal'],mode:"normal",curve:[[1000,190],[2000,214],[3000,234],[4000,252],[5200,270],[6000,265],[7000,249],[7500,228]]}),
@@ -3769,7 +3839,7 @@ function hasCustomModel(body,name){
 function hasCustomCluster(body,name){
   const nm=name||'',yr=parseInt(nm,10)||0;
   if(['challenger','camaro','mustang'].indexOf(body)>=0)return true;
-  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|370z|zeekr|nio ep9|xiaomi su7|battista|evija|sonata|\bwrx\b|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr|cbr600rr|cbr1000rr/i.test(nm))return true;
+  if(/porsche|\baudi\b|\bbmw\b|durango|lamborghini|\baccord\b|mclaren|elantra n\b|\b(golf|gti)\b|lincoln|\bfusion\b|viper|crown victoria|marauder|impala|venom|focus rs|agera|jesko|regera|lucid|tesla|taurus|mazda ?3\b|miata|mx-5|volvo|genesis g[78]0|infiniti|ferrari|nissan gt-?r|370z|\b(altima|maxima|murano)\b|zeekr|nio ep9|xiaomi su7|battista|evija|sonata|\bwrx\b|skyline|supra|toyota camry|ford explorer|mercedes|cadillac|nascar|formula 1|bugatti|cbr300r|ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr|cbr600rr|cbr1000rr/i.test(nm))return true;
   if(/charger/i.test(nm)&&yr>=2024)return true;
   if(/corvette/i.test(nm)&&/\bC[678]\b/.test(nm))return true;
   if(/mustang|shelby/i.test(nm)&&yr>=2005)return true;
@@ -3912,7 +3982,7 @@ function applyDynoEff(c){
   if(!c.empty&&!((IND[c.ind]||{}).electric)&&c.hp>0&&c.gears.length&&typeof dynoSim==='function'){
     const w=dynoWheel(c);
     if(w&&w.hp>0){const MD=MODES[c.mode]||MODES.normal;const crank=combinedHp(c)*(MD.powerMul||1);
-      c.eff=+Math.max(0.6,Math.min(0.97,w.hp/crank)).toFixed(4);}}
+      c.eff=+Math.max(0.6,Math.min(0.97,w.hp/crank*cvt8K(c))).toFixed(4);}}
   return c;}
 function readCarRaw(lane){
   const n=id=>parseFloat(document.getElementById(id+lane).value);
@@ -5809,6 +5879,35 @@ function displayEvija(l,c,tk,rf){
     '<path d="M70 14 H122 Q134 14 144 24 L160 38 Q170 46 184 46 H256 Q270 46 280 38 L296 24 Q306 14 318 14 H370 Q384 14 394 24 L432 78 Q440 92 432 104 L394 156 Q384 168 370 168 H318 Q306 168 296 158 L282 146 H158 L144 158 Q134 168 122 168 H70 Q56 168 46 156 L8 104 Q0 92 8 78 L46 24 Q56 14 70 14 Z" fill="#070708" stroke="#33363b" stroke-width="2"/><path d="M160 14 H280 L262 46 H178 Z M160 168 H280 L262 140 H178 Z" fill="#070708"/>');
 }
 
+/* Nissan Altima, Maxima and Murano: two black dials in bright rings with white needles, tachometer left with the coolant gauge
+   in its foot, speedometer right with km/h inside and the fuel gauge in its foot, a colour screen with blue bands between. */
+function displayNissan(l,c,tk,rf){
+  const o=[],wh='#f4f6f8',cy=92,g='nsg'+l;
+  // dark panel with the bright trim line arching over the screen
+  o.push('<path d="M112 40 Q128 14 150 13 L290 13 Q312 14 328 40" fill="none" stroke="url(#nsr'+l+')" stroke-width="3.4"/><path d="M146 48 L152 41 L288 41 L294 48 L294 151 L146 151 Z" fill="#0c0d10" stroke="#24272c"/>');
+  // screen
+  o.push('<rect x="150" y="60" width="140" height="18" fill="url(#nsb'+l+')"/><rect x="150" y="100" width="140" height="18" fill="url(#nsb'+l+')"/><path d="M150 60 H290 M150 138 H290" stroke="#3f7be0" stroke-width="1"/>');
+  o.push(T(184,55,({day:'11:52 AM',dusk:'7:31 PM',night:'10:48 PM'})[timeOfDay()]||'11:52 AM',8.4,wh,{w:500}),T(254,55,Math.round(ambient())+'°F',8.4,wh,{w:500}));
+  o.push(T(214,99,'<tspan id="cl-mph-'+l+'">0</tspan>',25,'#fff',{w:500,anchor:'end'}),T(219,99,'MPH',9,wh,{anchor:'start',w:500}));
+  o.push(T(156,113,modeTxt(c,{normal:'Drive',sport:'Sport'}),7.4,wh,{anchor:'start',w:500}),T(284,113,'<tspan id="cl-g-'+l+'">0.00</tspan> g',7.4,wh,{anchor:'end',w:500}));
+  o.push(T(156,129,'Trip A',7,'#c9ced6',{anchor:'start',w:500}),T(284,129,'217 miles',7,'#c9ced6',{anchor:'end',w:500}));
+  o.push(T(152,148,'88879 miles',6.6,wh,{anchor:'start',w:500}),'<rect x="'+(c.trans==='manual'?212:209)+'" y="139" width="22" height="12" rx="1.5" fill="none" stroke="'+wh+'" stroke-width="1"/>',T(220,149,'D',10,'#fff',{id:'cl-gear2-'+l,w:500,extra:' data-pre=""'+(/cvt/.test(c.trans)?' data-cvt="1"':'')}),T(288,148,'28 MPG',6.6,wh,{anchor:'end',w:500}));
+  const dial=cx=>o.push('<circle cx="'+cx+'" cy="'+cy+'" r="74" fill="url(#nsr'+l+')"/><circle cx="'+cx+'" cy="'+cy+'" r="70.5" fill="url(#nsf'+l+')"/><circle cx="'+cx+'" cy="'+cy+'" r="33" fill="#0b0c0e" stroke="#1c1e22"/>');
+  dial(82);dial(358);
+  // the small gauges low in each dial
+  const mini=(cx,p,a,b)=>{const y=cy+31,n=pol(cx,y,21,235-110*p);o.push('<path d="'+arcD(cx,y,23,235,125)+'" fill="none" stroke="'+wh+'" stroke-width="1.1"/>');
+    for(let i=0;i<=4;i++){const u=pol(cx,y,23,235-27.5*i),v=pol(cx,y,i%2?20:18,235-27.5*i);o.push('<path d="M'+u.map(k=>k.toFixed(1)).join(' ')+' L'+v.map(k=>k.toFixed(1)).join(' ')+'" stroke="'+(b==='1'&&i===0?'#ff5a1f':wh)+'" stroke-width="1.6"/>');}
+    o.push(T(cx-18,y+6,a,5.6,wh),T(cx+18,y+6,b,5.6,wh),'<path d="M'+cx+' '+y+' L'+n.map(k=>k.toFixed(1)).join(' ')+'" stroke="#fff" stroke-width="1.4"/><circle cx="'+cx+'" cy="'+y+'" r="7" fill="#17181b" stroke="#33363b" stroke-width="0.8"/>');};
+  mini(82,0.5,'C','H');mini(358,0.62,'0','1');
+  const nd=id=>({id,col:'#fff',r0:-10,r1:63,w:2.8,tw:1.2,hub:{r:10,fill:'#17181b',stroke:'#3a3d42',w:1.2}});
+  o.push(gDial({cx:82,cy,R:69,a0:-124,span:248,redFrac:rf,scale:uniScale(tk,1,i=>i),red:{r:66,col:'#c8242a',w:3.4},ticks:{lM:9,wM:2.4,lm:9,wm:1.2,cm:wh,cM:wh},lab:{r:51,sz:13,w:500,col:wh},needle:nd('nd-rpm-'+l)}));
+  o.push(T(82,56,'RPMx1000',5.6,wh));
+  o.push(gDial({cx:358,cy,R:69,a0:-124,span:248,scale:uniScale(8,3,i=>i*20),ticks:{lM:9,wM:2.4,lm:5.5,wm:1,cm:wh,cM:wh},lab:{r:51,sz:10.4,w:500,col:wh},needle:nd('nd-spd-'+l)}));
+  o.push(T(358,51.5,'MPH',5.2,wh));for(let k=0;k<=240;k+=20){const p=pol(358,cy,35.5,-124+248*(k/1.609)/160);o.push(T(p[0],p[1]+1.5,String(k),4.2,'#d5d9de'));}
+  return svgWrap(o.join(''),'<linearGradient id="nsr'+l+'" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f3f4f5"/><stop offset="0.5" stop-color="#a9adb2"/><stop offset="1" stop-color="#e2e4e6"/></linearGradient><radialGradient id="nsf'+l+'"><stop offset="0" stop-color="#1a1b1e"/><stop offset="1" stop-color="#08090a"/></radialGradient><linearGradient id="nsb'+l+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1a38"/><stop offset="0.5" stop-color="#2f63c8"/><stop offset="1" stop-color="#0d1a38"/></linearGradient>',
+    '<path d="M12 60 Q26 14 82 8 L132 6 L308 6 L358 8 Q414 14 428 60 L436 124 Q438 174 392 174 L48 174 Q2 174 4 124 Z" fill="#15171b" stroke="#2b2e34" stroke-width="2"/>');
+}
+
 /* Nissan 370Z (2009-20): a tall tachometer in the middle under its own hood, 0-9 with a wide red band and white bar ticks on a
    fine red-lit ring; the speedometer lower on the right with km/h in amber inside it; on the left an amber dot-matrix trip
    screen between rows of LEDs for fuel and coolant. */
@@ -7568,7 +7667,7 @@ function buildClusters(){
       e.innerHTML='<h3>Nothing Selected</h3><div class="sub">LANE '+(LANES.indexOf(l)+1)+' · LOAD A CAR TO RACE</div>';view.appendChild(e);return;}
     const c=readCar(l);
     const rl=(!isNaN(c.redline)&&c.redline>1200)?c.redline:7000;
-    const tachMax=/infiniti|\b370z\b/i.test(c.name||'')?Math.max(9000,Math.ceil((rl+400)/1000)*1000):/sonata|\bwrx\b/i.test(c.name||'')?8000:Math.ceil((rl+400)/1000)*1000;
+    const tachMax=/infiniti|\b370z\b/i.test(c.name||'')?Math.max(9000,Math.ceil((rl+400)/1000)*1000):/sonata|\bwrx\b|\b(altima|maxima|murano)\b/i.test(c.name||'')?8000:Math.ceil((rl+400)/1000)*1000;
     clusterMeta[l]={tachMax,spdMax:220,boosted:(IND[c.ind]||IND.na).boosted,psi:boostInfo(c).psi};
     // a saved car can pick its cluster; otherwise it follows the body / make
     const cs=(c.cluster&&c.cluster!=='auto')?c.cluster:null;
@@ -7585,7 +7684,7 @@ function buildClusters(){
     const lambo=cs?cs==='lambo':/lamborghini/i.test(nm);
     const yr=parseInt(nm,10)||0;
     const isAcc=/\baccord\b/i.test(nm);
-    const NEWC={revuelto:/lamborghini revuelto/i,cbr300:/cbr300r/i,ninja400:/ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,z370:/\b370z\b/i,zeekr:/zeekr/i,ep9:/nio ep9/i,su7:/xiaomi su7/i,battista:/battista/i,evija:/evija/i,sonata:/sonata/i,wrx:/\bwrx\b/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
+    const NEWC={revuelto:/lamborghini revuelto/i,cbr300:/cbr300r/i,ninja400:/ninja (400|500|650|zx-(4|6|10)r)|gsx-r|yzf-r7|s ?1000 ?rr/i,fireblade:/cbr(600|1000)rr/i,veyron:/bugatti veyron/i,chiron:/bugatti chiron/i,mb205:/mercedes.*\bc ?(300|43|63)\b/i,cadillac:/cadillac (escalade|ct4|ct5)/i,explorer6:/\b20(19|2[0-4]) ford explorer\b/i,nascar:/nascar/i,f1:/\bc38\b|formula 1/i,camry13:/\b201[2-4] toyota camry\b/i,camry21:/\b20(1[89]|2[0-4]) toyota camry\b/i,charger26:/\b20(2[4-9]|3\d) dodge charger\b/i,gtr35:/nissan gt-?r\b/i,r34:/skyline/i,z370:/\b370z\b/i,nissan:/\b(altima|maxima|murano)\b/i,zeekr:/zeekr/i,ep9:/nio ep9/i,su7:/xiaomi su7/i,battista:/battista/i,evija:/evija/i,sonata:/sonata/i,wrx:/\bwrx\b/i,grsupra:/\bgr supra\b/i,supra4:/toyota supra\b/i,ferrari:/ferrari/i,r8:/\baudi\b.*\bR8\b/i,mclaren:/mclaren/i,elantran:/elantra n\b/i,golf:/\b(golf|gti)\b/i,c6:/corvette.*\bC6\b/i,lincoln:/lincoln|\bfusion\b/i,viper:/viper/i,crownvic:/crown victoria|marauder/i,impala:/impala/i,
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
@@ -7657,7 +7756,7 @@ function buildClusters(){
       '</div>';
     if(nstyle){
       const tk=tachMax/1000,rf=rl/tachMax;
-      const F={revuelto:displayRevuelto,cbr300:displayCBR300,ninja400:displayNinja400,fireblade:displayFireblade,veyron:displayVeyron,chiron:displayChiron,mb205:displayMB205,cadillac:displayCadillac,explorer6:displayExplorer6,nascar:displayNascar,f1:displayF1,camry13:displayCamry13,camry21:displayCamry21,charger26:displayCharger26,gtr35:displayGTR35,r34:displayR34,z370:display370Z,zeekr:displayZeekr,ep9:displayEP9,su7:displaySU7,battista:displayBattista,evija:displayEvija,sonata:displaySonata,wrx:displayWRX,grsupra:displayGRSupra,supra4:displaySupraMk4,ferrari:displayFerrari,r8:displayR8,mclaren:displayMcLaren,accord:displayAccord10,accord9:displayAccord9,elantran:displayElantraN,s650:displayS650,
+      const F={revuelto:displayRevuelto,cbr300:displayCBR300,ninja400:displayNinja400,fireblade:displayFireblade,veyron:displayVeyron,chiron:displayChiron,mb205:displayMB205,cadillac:displayCadillac,explorer6:displayExplorer6,nascar:displayNascar,f1:displayF1,camry13:displayCamry13,camry21:displayCamry21,charger26:displayCharger26,gtr35:displayGTR35,r34:displayR34,z370:display370Z,nissan:displayNissan,zeekr:displayZeekr,ep9:displayEP9,su7:displaySU7,battista:displayBattista,evija:displayEvija,sonata:displaySonata,wrx:displayWRX,grsupra:displayGRSupra,supra4:displaySupraMk4,ferrari:displayFerrari,r8:displayR8,mclaren:displayMcLaren,accord:displayAccord10,accord9:displayAccord9,elantran:displayElantraN,s650:displayS650,
         golf:displayGolf,c6:displayC6,lincoln:displayLincoln,mazda3:displayMazda3,miata:displayMiata,volvo:displayVolvo,infiniti:displayInfiniti,g70:displayG70,g80:displayG80,
         mustangD:displayMustangDigital,mustang6:displayMustangS550,mustang5:displayMustangS197,camaro6:(a,b,cc,dd)=>displayCamaro6(a,b,cc,dd,clusterMeta[l].boosted),
         camaro5:displayCamaro5,viper:displayViper,charger11:displayCharger11,charger15:displayCharger15,chall15:displayChall15,crownvic:displayCrownVic,impala:displayImpala,chall11:displayChall11,
@@ -7777,7 +7876,7 @@ function setTyreReadout(l,T,tire){
   a.style.color=T<opt-45?'#6fb3ff':T>opt+45?'#ff6a5a':'#5fdc8f';
 }
 function setGear(l,v){const g=document.getElementById('cl-gear-'+l);if(g)g.textContent=v;
-  const g2=document.getElementById('cl-gear2-'+l);if(g2)g2.textContent=(g2.dataset.pre||'')+v;}
+  const g2=document.getElementById('cl-gear2-'+l);if(g2)g2.textContent=g2.dataset.cvt&&+v>0?'D':(g2.dataset.pre||'')+v;}
 /* Newer digital clusters drive their elements in a few ways, chosen per element:
    data-a0/data-span  a needle rotating about (data-cx,data-cy)
    data-arc           a stroke with pathLength=1000 filled to the value
@@ -9031,6 +9130,9 @@ function wheelSpec(body,name){
   }else if(body==='ep9'){f=r=ty(19,320,35);style='split6';finish='silver';cal='black';
   }else if(body==='battista'){f=ty(20,275,35);r=ty(20,315,35);style=/reversario/.test(n)?'split5':'ten';finish=/reversario/.test(n)?'gunmetal':'silver';cal=/reversario/.test(n)?'blue':'black';
   }else if(body==='evija'){f=ty(20,265,35);r=ty(21,325,30);style='multi';finish='silver';cal='black';
+  }else if(body==='murano'){if(/\bsl\b|platinum/.test(n)){f=r=ty(20,235,55);style='split5';finish='silver';cal='silver';}else{f=r=ty(18,235,65);style='five';finish='silver';cal='silver';}
+  }else if(body==='maxima'){if(/\bsr\b/.test(n)){f=r=ty(19,245,40);style='split5';finish='black';cal='black';}else if(/platinum/.test(n)){f=r=ty(19,245,40);style='ten';finish='silver';cal='silver';}else{f=r=ty(18,245,45);style='split5';finish='silver';cal='silver';}
+  }else if(body==='altima'){if(/\bsr\b/.test(n)){f=r=ty(19,235,40);style='split5';finish='black';cal='black';}else if(/\bsl\b/.test(n)){f=r=ty(19,235,40);style='split5';finish='gunmetal';cal='silver';}else if(/\bsv\b/.test(n)){f=r=ty(17,215,55);style='split5';finish='silver';cal='silver';}else{f=r=ty(16,215,60);style='five';finish='silver';cal='silver';}
   }else if(body==='elantran'){f=r=ty(19,245,35);style='split5';finish='gunmetal';cal='red';
   }else if(body==='mazda3'){f=r=ty(18,215,45);style='multi';finish='black';
   }else if(body==='mx5'){f=r=ty(17,205,45);style='ten';finish='gunmetal';
@@ -12578,6 +12680,39 @@ evi:{k:'evija',hl:1,W:25.4,wx:33.27,wr:8.9,AR:9.9,cn:0.5,nm:1,fl:4,mx:17,my:21,m
   cuts:[[[25,19],[25.6,14.4],[24.6,13.8]],[[-9.8,25],[-10.2,19.6],[-7,11.4],[-3.8,3.6]]],hd:[],
   cr:[[[24.6,18.4],[18,15.4],[0,18],[-12,20.6],[-30,22.4]],[[21.4,13],[6,11],[-8,9.8],[-12,10.4],[-17,14.4],[-21.6,20]]],
   hood:[[53,14],[52,16.4],[44,16.2],[34,15.4]],hc:[[52.6,13.4],[44,9.6],[34,17.4]]},
+mur:{k:'murano',W:24.2,wx:35.86,wr:9.65,AR:11.3,cn:0.7,mx:16.8,my:31.2,mz:25.3,cy:[16,21],yS:24,b0:6.2,b1:7,rb:8.8,fx:[28,63.2],rx:[-44,-62.3],sc:[31,24.6,1,11],rs:[-39,-44,-52,-57],ym:47,fl:7.6,X1:53,X2:-51,
+  top:[[63.1,6],[63,14],[61.8,18.4],[60,21.4],[57.6,24],[55.6,25.6],[52.6,27.2],[48.2,28.7],[42.2,29.8],[36.2,30.7],[32.5,31.1],[29.4,31.5],[23.6,34.4],[16.9,37.6],[10.5,40.1],[5,41.4],[-2.5,42.1],[-10,42.3],[-20,42.1],[-28,41.5],[-36,40.8],[-43,40],[-45.6,38.8],[-48.5,37],[-54,33.4],[-57.6,31.2],[-59,29.6],[-59.6,26],[-60,20],[-61.8,17],[-62.2,9]],
+  nose:[[5,58.4],[6.6,60.4],[9,61.6],[12,63],[15,63],[17,62.6],[18.8,61.8],[21.8,59.6],[24.4,57.4],[28,50]],tail:[[8,-54],[9.4,-58.4],[11,-60.4],[13.6,-61.8],[16.6,-62.2],[18.6,-61.4],[20.3,-59.9],[27,-59.4],[30,-58.8],[33,-55.4],[37.4,-48.4],[41,-43]],
+  CF:[[0,0],[4,0.1],[8,0.5],[11,1.4],[14,3],[16,4.7],[18,6.9],[20,9.6],[22,13.5],[23.4,18.5],[28,42]],CR:[[0,0],[8,0.3],[12,0.9],[16,2.2],[18,3.5],[20,5.6],[22,9.5],[23.4,14],[28,40]],
+  u:[[6,-1.2],[9,-0.3],[13,0],[22,0],[24,-0.3],[26,-0.9],[28,-1.6],[30,-2.4],[32,-3.4],[34,-4.6],[36,-5.7],[38,-6.8],[40,-8],[41.4,-9.6],[42.6,-11.5],[44,-18]],pw:[[56,22],[50,23.6],[40,24.2],[30,23.9],[20,23.5],[0,23.4],[-16,23.6],[-28,24.2],[-40,24.3],[-48,23.6],[-56,21.5]],
+  door:[[23.92,29.09],[20.57,31.47],[16.85,33.71],[10.9,37.13],[4.95,39.36],[-2.49,40.62],[-9.93,41.07],[-17.37,40.85],[-28.53,39.96],[-37.46,38.76],[-40.59,38.02]],doorE:[[-39.69,34.82],[-35.23,35.19],[-31.51,33.71],[-28.53,32.22],[-14.4,31.32],[0.48,30.36],[12.39,29.46]],
+  g:[[[15.96,29.39],[16.11,31.62],[10.9,35.04],[4.95,37.87],[-1.75,39.51],[-7.4,40.18],[-5.32,30.58]],[[-10.08,40.4],[-17.37,40.18],[-26.75,39.36],[-27.05,32.66],[-9.19,31.18]],[[-30.32,38.62],[-37.17,37.8],[-32.4,34.6]]],
+  ws:[31.4,26.4,19.6,11,8.8,16.4],wg:[29.4,25.2,18.4,12.4,10.2,15.4],rf:[],rp:[],
+  cuts:[[[20.94,31.32],[22.95,25.37],[23.1,18.82],[21.69,9]],[[-7.11,30.28],[-5.84,21.06],[-5.69,13.62],[-6.58,7.66]],[[-31.36,33.56],[-31.81,28.5],[-31.51,23.29],[-24.81,16.59],[-22.21,9]],[[21.69,9],[-6.58,9.6],[-15.14,11.38],[-22.21,9]]],hd:[[-2.49,25.3],[-26.45,27.68]],
+  cr:[[[32.48,28.87],[22.81,27.38],[12.39,25.52],[-5.47,27.38],[-27.05,30.73],[-43.42,32.51]],[[9.26,19.2],[-2.49,22.54],[-17.37,25.37],[-27.05,26.86]],[[9.26,19.2],[-5.47,20.61],[-27.79,22.54]],[[-42.67,20.31],[-50.11,27.01]]],
+  hood:[[56.5,12],[50,16.5],[42,19.2],[31,20.6]],hc:[[55.5,8],[46,12],[34,15.5]],fuel:[1,[-43,26.3],0,2.1],fin:[-37.5,1.4]},
+mxm:{k:'maxima',W:23.6,wx:35.25,wr:8.62,AR:9.7,cn:0.7,mx:15.6,my:26.2,mz:24.4,cy:[14.2,18],yS:19.4,b0:4.7,b1:4.5,rb:6.2,fx:[28,61.6],rx:[-42,-63.8],sc:[29.4,23,-3,9.4],rs:[-32,-39,-51,-56],X1:52,X2:-54,
+  top:[[61.5,5],[61.3,14],[60.4,17.4],[59,19.4]].concat([[56.1,20.96],[50.15,22.9],[42.71,24.56],[35.27,25.28],[29.32,25.5],[26.34,26.29],[21.88,28.81],[18.9,30.47],[15.18,32.12],[11.46,33.49],[6.99,34.79],[0.3,35.94],[-7.14,36.44],[-14.58,36.52],[-22.02,36.16],[-29.46,35.29],[-33.18,34.28],[-40.62,31.91],[-48.07,29.6],[-52.53,28.09],[-56.99,27.3],[-60.86,26.72]]).concat([[-61.8,24],[-62.2,20],[-63.6,16],[-63.8,8]]),
+  nose:[[4.6,57],[6,60.6],[8,60.8],[12,60.8],[16,60.2],[19,59.2],[21,56],[25,46]],tail:[[5.4,-54],[7,-60],[9,-61.4],[12,-63],[14,-63.8],[17,-63.4],[19.4,-62],[22.4,-61],[25,-61.4],[27,-60],[31,-46]],
+  CF:[[0,0],[4,0.1],[8,0.7],[11,1.6],[14,3],[16,4.3],[18,5.9],[20,7.8],[21.4,9.7],[22.6,13],[23.4,17.5],[28,42]],CR:[[0,0],[8,0.3],[11,0.6],[14,1.3],[16,1.9],[18,2.8],[20,4.6],[21.6,7.4],[22.6,11],[23.4,15],[28,40]],
+  u:[[4.6,-0.9],[8,-0.2],[12,0],[19.5,0],[21,-0.2],[22.6,-0.8],[24,-1.7],[26,-2.8],[28,-3.8],[30,-4.9],[32,-6],[34,-7.2],[35.4,-8.6],[36.6,-10],[38,-17]],pw:[[55,20.6],[50,22.2],[44,23.2],[35,23.6],[24,23.2],[0,22.9],[-17,23],[-30,23.5],[-42,23.5],[-50,22.8],[-58,20.6]],
+  door:[[21.43,25.06],[15.18,28.74],[9.97,31.4],[4.02,33.27],[-1.93,34],[-10.86,34.07],[-18.3,33.71],[-24.26,32.84],[-29.46,31.62],[-33.18,30.32]],doorE:[[-32.44,28.59],[-27.6,26.43],[-18.3,25.64],[-6.4,25.14],[6.99,24.78],[15.92,24.63]],
+  g:[[[13.84,24.92],[13.54,28.02],[9.23,30.9],[4.02,32.55],[-1.93,33.27],[-7.51,33.49],[-5.65,25.42]],[[-10.86,33.35],[-18.3,33.06],[-25.74,32.12],[-25.37,26.43],[-9.38,25.57]],[[-26.86,31.91],[-30.95,30.83],[-32.14,28.88],[-26.86,26.86]]],
+  ws:[29.6,23.6,19.4,9.6,6.8,16],wg:[27.4,22.4,18,11,8.4,15],rf:[[[-32,0],[-32.6,14.2],[-49,15],[-52,11],[-53.4,0]]],rp:[[[-34.6,0],[-34.6,13],[-48.2,13.4],[-50,10],[-50.8,0]]],
+  cuts:[[[21.88,24.85],[23.36,21.1],[23.66,14.62],[23.36,7.42]],[[-7.14,25.06],[-6.03,17.5],[-6.25,11.74],[-6.77,7.42]],[[-33.18,30.03],[-35.27,26.14],[-32.44,21.1],[-26.49,15.34],[-24.26,8.86],[-23.51,7.56]],[[23.36,7.42],[-23.51,7.56]]],hd:[[-2.08,20.89],[-26.79,22.26]],
+  cr:[[[44.2,21.68],[35.27,22.54],[23.36,21.1],[11.46,18.22],[-6.4,18.58],[-26.86,20.02]],[[-11.61,22.69],[-22.02,24.56],[-33.18,25.42],[-45.83,25.71]]],
+  hood:[[54.6,12.3],[45,16],[35.6,18.8],[27.6,20.2]],hc:[[53,1.6],[40,2.4],[34,4.4],[30.5,7.6]],fuel:[1,[[-43.68,20.89]][0],0,2.5],fin:[-31.3,1]},
+alt:{k:'altima',W:23.5,wx:35.86,wr:8.5,AR:9.6,cn:0.7,mx:15.4,my:26.2,mz:24.3,cy:[14,18],yS:19.6,b0:4.6,b1:4.7,rb:6,fx:[28,60.6],rx:[-42,-64.8],sc:[28.8,22.6,-3,9.8],rs:[-30,-37,-48,-54],X1:52,X2:-54,
+  top:[[60.4,5],[60.3,13.6],[59.6,16.6],[58.8,18.6]].concat([[56.21,20.31],[49.67,22.4],[42.22,23.74],[34.78,24.55],[28.83,25],[25.48,25.74],[18.42,29.54],[12.46,32.29],[8,34.15],[3.53,35.57],[-3.91,36.38],[-9.86,36.68],[-17.3,36.53],[-24.74,36.01],[-32.92,34.52],[-41.11,31.92],[-48.55,29.17],[-51.15,28.35],[-55.99,27.68],[-60.08,27.16]]).concat([[-61.2,25.6],[-62,20],[-63.6,16],[-64.7,14],[-64.8,8]]),
+  nose:[[4.4,57],[6,60.2],[10,60.4],[14,60.2],[16.4,59.6],[18.6,58.4],[20.4,55.6],[25,45]],tail:[[5.4,-54],[7,-60],[8.4,-63.4],[11,-64.6],[14,-64.7],[16.4,-63.3],[20,-62.2],[24,-62],[25.8,-60.8],[27.4,-58],[31,-45]],
+  CF:[[0,0],[4,0.1],[8,0.5],[11,1.2],[14,2.4],[16,3.7],[18,5.4],[20,7.4],[21.4,9.4],[22.6,12.6],[23.4,17],[28,42]],CR:[[0,0],[8,0.4],[11,0.8],[14,1.5],[16,2.2],[18,3.3],[20,5],[21.6,7.4],[22.6,11],[23.4,15],[28,40]],
+  u:[[4.6,-0.9],[8,-0.2],[12,0],[19.6,0],[21,-0.2],[22.6,-0.8],[24,-1.7],[26,-3],[28,-4.1],[30,-5.2],[32,-6.3],[34,-7.4],[35.6,-8.8],[36.8,-10.4],[38.2,-17]],pw:[[55,20.8],[50,22.3],[44,23.1],[35,23.5],[24,23],[0,22.6],[-17,22.8],[-30,23.4],[-42,23.4],[-50,22.6],[-58,20.6]],
+  door:[[22.14,23.88],[18.42,26.93],[13.95,29.84],[8.74,32.44],[3.53,33.93],[-2.42,34.52],[-9.86,34.9],[-17.3,34.6],[-24.74,33.78],[-31.44,32.44],[-34.56,31.03]],doorE:[[-33.67,30.13],[-29.58,26.64],[-18.79,25.89],[-9.86,25.37],[3.53,24.78],[12.46,24.33]],
+  g:[[[12.46,24.7],[13.65,28.2],[9.49,31.18],[4.28,33.18],[-2.42,34],[-7.11,34.23],[-4.8,25.52]],[[-10.23,34.23],[-17.3,33.93],[-25.78,32.89],[-25.26,26.41],[-9.49,25.67]],[[-26.67,32.59],[-32.03,31.47],[-32.78,29.99],[-28.83,27.23],[-26.45,26.56]]],
+  ws:[29.6,23,19.6,10.4,6.6,16],wg:[26.4,21.4,18,11,7.6,14.9],rf:[[[-30.4,0],[-31.2,14.2],[-47.4,15],[-50.2,11],[-51.2,0]]],rp:[[[-32.6,0],[-32.9,13.2],[-46.2,13.6],[-48,10],[-48.8,0]]],
+  cuts:[[[22.28,23.59],[23.18,18.82],[23.47,12.13],[22.88,8.26]],[[-7.48,25.15],[-5.77,18.08],[-6.14,12.13],[-6.73,7.81]],[[-34.56,30.73],[-36.27,26.64],[-35.9,23.88],[-30.69,19.2],[-26.6,12.87],[-23.25,7.66]],[[22.88,8.26],[14.69,7.81],[-23.25,7.66]]],hd:[[-1.67,21.06],[-28.61,23.14]],
+  cr:[[[57.11,18.82],[42.22,22.1],[22.88,22.69]],[[23.25,17.49],[-1.67,20.91],[-28.46,23.66],[-47.06,25.97]],[[23.03,17.34],[19.16,12.87],[14.69,8.41]],[[14.69,8.41],[-6.88,8.63],[-18.04,8.85],[-22.51,7.81]]],
+  hood:[[54.6,14.4],[44.4,18.4],[34,20],[27.6,20.6]],hc:[[55.6,9.9],[42.6,12.3],[29.6,13.2]],fuel:[1,[[-44.31,21.58]][0],2.7,2.1],fin:[-28.4,1]},
 };
 // the NISMO's longer nose and tail, and the wide-arch car's flares
 DAILY_BP.z3n=Object.assign({},DAILY_BP.z34,{b0:4.5,b1:4.4,nose:[[4.4,53],[6,54.2],[8,53.7],[12,53.5],[14,53.3],[15,52.8],[16,52.2],[18,49.8],[23,42]],top:[[54.5,5],[54,12],[53.3,14.6]].concat(DAILY_BP.z34.top.slice(2)),fx:[26,54.2],CF:[[0,0],[4,0.2],[8,0.7],[11,1.5],[14,2.8],[16,3.9],[18,5.3],[20,7.3],[22,9.8],[23.4,11.6],[28,37]]});
@@ -12585,7 +12720,7 @@ DAILY_BP.z3w=Object.assign({},DAILY_BP.z34,{W:23.6,b0:4.4,b1:4.2,AR:9.95});
 // which of them a car name means (null for anything else)
 function dailyKey(name){const n=(name||'').toLowerCase(),yr=parseInt(name,10)||2018;
   return /volvo s60/.test(n)?'a':/lincoln mkz/.test(n)?'b':/honda accord/.test(n)?(yr<2018?'c':'d'):/mx-5|miata/.test(n)?'e':/mazda3/.test(n)?'f':/lucid/.test(n)?'g':/impala/.test(n)?(yr>=2014?'i':'h'):/focus rs/.test(n)?'frs':/ford fusion/.test(n)?'j':/ford explorer/.test(n)?'k':/taurus/.test(n)?'l':
-    /genesis g70/.test(n)?'m':/genesis g80/.test(n)?'n':/crown vic|marauder/.test(n)?'o':/cadillac ct4/.test(n)?'ct4':/cadillac ct5/.test(n)?'ct5':/cadillac escalade/.test(n)?'esc':/infiniti g37/.test(n)?'g37':/infiniti q50/.test(n)?'q50':/infiniti q60/.test(n)?'q60':/\b(golf|gti)\b/.test(n)?'glf':/corvette/.test(n)?(/\bc6\b/.test(n)?'c6'+(/convertible/.test(n)?'c':'')+(/z06|zr1|grand sport|\b427\b/.test(n)?'w':'n'):/c8/.test(n)||yr>=2020?'c8'+(/z06|zr1|grand sport|e-ray/.test(n)?'w':'n'):'c7'+(/z06|zr1|grand sport/.test(n)?'w':'n')):/zeekr/.test(n)?'zkr':/xiaomi su7/.test(n)?'xsu':/nio ep9/.test(n)?'ep9':/battista/.test(n)?'bat':/evija/.test(n)?'evi':/sonata/.test(n)?'son':/\bwrx\b/.test(n)?'wrx':/\b370z\b/.test(n)?(/widebody/.test(n)?'z3w':/nismo/.test(n)?'z3n':'z34'):/skyline|r34/.test(n)?(/z-tune/.test(n)?'r34z':'r34'):/audi r8/.test(n)?'r8':/sq5/.test(n)?'sq5':/\baudi\b/.test(n)&&/\b(a7|s7|rs ?7)\b/.test(n)?(yr<=2018?'a7':'rs7'):/supra/.test(n)?(yr>=2019||/\bgr\b/.test(n)?'gsu':'su4'):/camry/.test(n)?(yr<=2017?'cam13':'cam21'):/venom/.test(n)?'ven':/chiron/.test(n)?(/super sport/.test(n)?'chs':'chi'):/veyron/.test(n)?'vey':/ferrari/.test(n)&&/\b458\b/.test(n)?(/spider/.test(n)?'f45s':'f458'):/ferrari f8\b/.test(n)?(/spider/.test(n)?'f8s':'f8'):/ferrari 812/.test(n)?(/competizione/.test(n)?'f81c':/gts/.test(n)?'f81g':'f812'):/720s/.test(n)?'mc7':/765/.test(n)?'mc6':/mclaren p1/.test(n)?'p1m':/\burus\b/.test(n)?'uru':/aventador/.test(n)?(/svj/.test(n)?'avj':'ave'):/hurac[aá]n/.test(n)?(/spyder/.test(n)?'huo':'hue'):/revuelto/.test(n)?'rev':/regera/.test(n)?'reg':/agera/.test(n)?'aga':/jesko/.test(n)?'jes':/\bbmw\b/.test(n)?(/x5/.test(n)?'bx5':/x7/.test(n)?'bx7':/x3/.test(n)?'bx3':/\bm2\b/.test(n)?'b2w':/\bm?2\d\di/.test(n)?'b2n':/\bm3\b/.test(n)?'b3w':/\bm?3\d\di/.test(n)?'b3n':/\bm4\b/.test(n)?'b4w':/\bm?4\d\di/.test(n)?'b4n':/\b7\d\di/.test(n)?'b7':/\bm8\b|\bm?8\d\di/.test(n)?(/convertible/.test(n)?'b8c':'b8'):'b5'):/viper srt10/.test(n)?'v08':/viper/.test(n)?'vip':/718|cayman/.test(n)?'cay':/porsche|\b911\b/.test(n)?'p11':/gt-?r\b/.test(n)?'gtr':
+    /genesis g70/.test(n)?'m':/genesis g80/.test(n)?'n':/crown vic|marauder/.test(n)?'o':/cadillac ct4/.test(n)?'ct4':/cadillac ct5/.test(n)?'ct5':/cadillac escalade/.test(n)?'esc':/infiniti g37/.test(n)?'g37':/infiniti q50/.test(n)?'q50':/infiniti q60/.test(n)?'q60':/\b(golf|gti)\b/.test(n)?'glf':/corvette/.test(n)?(/\bc6\b/.test(n)?'c6'+(/convertible/.test(n)?'c':'')+(/z06|zr1|grand sport|\b427\b/.test(n)?'w':'n'):/c8/.test(n)||yr>=2020?'c8'+(/z06|zr1|grand sport|e-ray/.test(n)?'w':'n'):'c7'+(/z06|zr1|grand sport/.test(n)?'w':'n')):/\bmurano\b/.test(n)?'mur':/\bmaxima\b/.test(n)?'mxm':/\baltima\b/.test(n)?'alt':/zeekr/.test(n)?'zkr':/xiaomi su7/.test(n)?'xsu':/nio ep9/.test(n)?'ep9':/battista/.test(n)?'bat':/evija/.test(n)?'evi':/sonata/.test(n)?'son':/\bwrx\b/.test(n)?'wrx':/\b370z\b/.test(n)?(/widebody/.test(n)?'z3w':/nismo/.test(n)?'z3n':'z34'):/skyline|r34/.test(n)?(/z-tune/.test(n)?'r34z':'r34'):/audi r8/.test(n)?'r8':/sq5/.test(n)?'sq5':/\baudi\b/.test(n)&&/\b(a7|s7|rs ?7)\b/.test(n)?(yr<=2018?'a7':'rs7'):/supra/.test(n)?(yr>=2019||/\bgr\b/.test(n)?'gsu':'su4'):/camry/.test(n)?(yr<=2017?'cam13':'cam21'):/venom/.test(n)?'ven':/chiron/.test(n)?(/super sport/.test(n)?'chs':'chi'):/veyron/.test(n)?'vey':/ferrari/.test(n)&&/\b458\b/.test(n)?(/spider/.test(n)?'f45s':'f458'):/ferrari f8\b/.test(n)?(/spider/.test(n)?'f8s':'f8'):/ferrari 812/.test(n)?(/competizione/.test(n)?'f81c':/gts/.test(n)?'f81g':'f812'):/720s/.test(n)?'mc7':/765/.test(n)?'mc6':/mclaren p1/.test(n)?'p1m':/\burus\b/.test(n)?'uru':/aventador/.test(n)?(/svj/.test(n)?'avj':'ave'):/hurac[aá]n/.test(n)?(/spyder/.test(n)?'huo':'hue'):/revuelto/.test(n)?'rev':/regera/.test(n)?'reg':/agera/.test(n)?'aga':/jesko/.test(n)?'jes':/\bbmw\b/.test(n)?(/x5/.test(n)?'bx5':/x7/.test(n)?'bx7':/x3/.test(n)?'bx3':/\bm2\b/.test(n)?'b2w':/\bm?2\d\di/.test(n)?'b2n':/\bm3\b/.test(n)?'b3w':/\bm?3\d\di/.test(n)?'b3n':/\bm4\b/.test(n)?'b4w':/\bm?4\d\di/.test(n)?'b4n':/\b7\d\di/.test(n)?'b7':/\bm8\b|\bm?8\d\di/.test(n)?(/convertible/.test(n)?'b8c':'b8'):'b5'):/viper srt10/.test(n)?'v08':/viper/.test(n)?'vip':/718|cayman/.test(n)?'cay':/porsche|\b911\b/.test(n)?'p11':/gt-?r\b/.test(n)?'gtr':
     null;}
 function buildDailyBP(colorHex,name,key){
   const n=(name||'').toLowerCase(),yr=parseInt(name,10)||2018,G=key||dailyKey(name)||'d',D=DAILY_BP[G];
@@ -13260,6 +13395,69 @@ function buildDailyBP(colorHex,name,key){
     const lp=rnd([[19.6,17.7],[8.6,16.4],[7.8,15.2],[9,13.3],[19.4,9.5],[21.2,9.9],[21,14.6]],1.4),lc=lp.concat([lp[0]]);sb(lp,M.dark,0.14);sb([[15.8,16.8],[14.6,16.6],[14.4,12.6],[15.6,12.4]],M.paint,0.2);symL('B',lc,1.15,M.gloss,0.18);symL('B',lc,0.8,M.tail,0.24);symL('B',lc,0.32,M.redL,0.3);
     word('B','LOTUS',-5,14.8,0.8,0.68,1.3,0.15,M.gloss,0.16);b([[0,13.9],[5,13.9],[6.4,12],[0,11.9]],M.crease,0.13);sb([[2.4,13.3],[0.9,13.3],[0.9,12.6],[2.4,12.6]],M.rev,0.2);lb(curve([[23.4,7],[14,8.8],[7,11],[0,11.4]]));
     b([[0,10.8],[9,10],[14.6,8],[19,5.2],[21.6,2.9],[0,2.7]],M.dark,0.14);b([[0,9.2],[6.6,9.2],[6.6,6.6],[0,6.5]],M.gloss,0.2);symL('B',[[8.4,6.6],[16.4,6.6]],0.4,M.redL,0.26);line('B',[[0,6.3],[0,2.9]],0.6,M.redL,0.26);[1,-1].forEach(s=>[7.6,12.4,17].forEach(z=>box(7,5-z*0.13,0.45,M.gloss,rear(4.6,z)+1.6,4.6,s*z)));lip(-46,-53.4,19,20.7,21,0.45,M.paint,3.6);
+    }else if(G==='mur'||G==='mxm'||G==='alt'){
+    const nis=(vw,y,r,dk)=>{const m=dk?M.satin:M.chrome,h=r*0.2;circ(vw,0,y,r*1.06,M.gloss,0.3);ring(vw,0,y,r*0.92,r*0.15,m,0.36);fill(vw,[[-r*1.12,y-h],[-r*1.12,y+h],[r*1.12,y+h],[r*1.12,y-h]],m,0.4,{cell:0.4});word(vw,'NISSAN',(vw==='F'?1:-1)*r*0.8,y-h*0.55,r*0.2,h*1.1,r*0.08,0.09,dk?M.chrome:M.gloss,0.46);},dens=p=>{const q=[];p.forEach((a,i)=>{const c=p[(i+1)%p.length],k=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/0.5);for(let j=0;j<k;j++)q.push([a[0]+(c[0]-a[0])*j/k,a[1]+(c[1]-a[1])*j/k]);});return q;},pil=(p,x0,x1,zi)=>{both(dens(p).map(q=>[q[0],Math.min(q[1],edge(q[0])-0.03)]),M.gloss,0.26,{cell:0.45});if(x1==null)return;const o=[],n=[];for(let i=0;i<=24;i++){const x=x0+(x1-x0)*i/24,z=S(x,edge(x))-0.02;const t=i/24,e=z-(z-zi)*sm(0.55,1.05,t);o.push([x,e]);n.push([x,Math.min(e,z-(z-zi)*sm(0,0.6,t))]);}[1,-1].forEach(e=>fill('T',o.concat(n.slice().reverse()).map(q=>[q[0],e*q[1]]),M.gloss,0.12,{cell:0.5}));};
+    if(G==='mur'){
+    // Nissan Murano (2019): V-shaped chrome grille, boomerang lamps front and rear, floating roof, dark lower cladding
+    const sl=/\bsl\b|platinum/.test(n),pt=/platinum/.test(n);
+    pil([[-34.49,35.19],[-39.69,38.62],[-42.67,40.7],[-48.03,39.66],[-58.3,31.18],[-54.58,32.07],[-47.14,33.71],[-39.69,34.9]]);bothL([[-31.51,33.71],[-35.23,35.19],[-39.69,34.82],[-47.14,33.56],[-54.58,31.92]],0.2,M.chrome,0.3);
+    f([[0,24.59],[14.22,24.59],[10.3,19.03],[8.41,16.81],[8.53,12.07],[0,12.07]],M.gloss,0.12,{cell:0.5});f([[0,24.21],[8.53,24.21],[4.61,18.84],[3.35,18.52],[0,18.46]],M.hex,0.2,{uv:0.62});
+    symL('F',[[0,17.95],[5.5,18.08],[6.89,18.9],[10.3,23.96]],1.35,M.chrome,0.3);nis('F',21.8,1.9);f([[0,16.62],[8.15,16.62],[8.28,12.33],[0,12.33]],M.satin,0.19);fill('F',rr(-4.1,4.1,12.7,16.1,0.3),M.plate,0.3,{cell:0.7});
+    f([[0,11.95],[8.66,11.95],[8.66,8.66],[0,8.66]],M.hex,0.16,{uv:0.6});f([[0,8.53],[11.69,8.53],[21.18,7.27],[20.54,4.8],[0,4.36]],M.satin,0.14);
+    lampF([[19.03,27.37],[17.26,25.6],[11.95,22.19],[10.3,19.03],[15.49,20.16],[20.29,22.06],[21.18,24.59],[19.15,24.84]],[[18.77,26.61],[17.26,24.97],[12.33,21.81],[11.06,19.66],[15.23,20.73],[19.79,22.44],[20.54,24.21],[18.77,24.34]],[[45.87,24.93],[52.57,21.06],[58.67,19.42],[57.33,23.14],[54.06,25.22]]);
+    symL('F',curve([[18.77,26.49],[17.38,24.91],[12.45,21.81],[11.19,19.79]]),0.34,M.drl,0.27);[[118,975,126,1000],[140,978,150,1010],[165,988,176,1018],[190,1000,200,1026]].forEach(([a,b,c,d])=>sf([[Math.abs(a-425)/15.82,(1351-b)/15.82],[Math.abs(a+17-425)/15.82,(1351-b-5)/15.82],[Math.abs(c+17-425)/15.82,(1351-d-3)/15.82],[Math.abs(c-425)/15.82,(1351-d)/15.82]],a<160?M.lens:M.head,0.26));
+    sd([[46.76,24.48],[52.57,21.65],[57.78,20.01],[56.73,22.84],[53.91,24.63]],M.lens,0.17);bothL([[46.61,24.63],[53.91,24.78],[56.73,23.14]],0.3,M.drl,0.24);
+    sf([[20.23,17.26],[17.7,17.51],[16.25,12.71],[17.89,10.18],[20.42,10.18]],M.gloss,0.13);sf([[19.41,16.75],[17.95,16.88],[16.88,12.96],[18.27,10.81],[19.66,10.94]],M.hex,0.18,{uv:0.5});dots([[18.2,13.1,0.75]]);sd([[56.44,16.74],[54.95,17.04],[53.01,10.19],[56.73,12.87]],M.gloss,0.12);
+    symL('F',curve([[21.55,7.9],[18.96,7.77],[16.12,8.15],[12.2,10.3],[8.79,12.01]]),0.5,M.chrome,0.26);bothL([[61.5,10.94],[58.52,8.56],[55.69,7.96],[48.25,8.11]],0.42,M.chrome,0.2);
+    [wx,-wx].forEach(ax=>both(arch(ax,12.6),M.clad,0.16,{cell:0.9}));both([[23.92,6.55],[21.32,8.56],[-6.96,9],[-15.51,11.24],[-24.07,8.71],[-24.07,6.77]],M.clad,0.24,{cell:0.8});if(sl)bothL([[20.94,8.71],[-6.96,9.23],[-15.51,11.46],[-21.84,9.9]],0.26,M.chrome,0.3);
+    // tail: boomerang lamps, black band round the glass, deep cladding with the pipes tucked in
+    b([[0,40.77],[17.51,40.39],[18.9,34.58],[12.83,31.16],[0,31.54]],M.gloss,0.14,{cell:0.45});b([[0,37.86],[13.97,37.74],[14.22,33.44],[12.58,32.17],[0,31.92]],M.glass,0.36,{cell:0.45});b([[0,40.39],[2.84,40.39],[2.84,39.38],[0,39.38]],M.tail,0.42);
+    sb([[18.77,34.45],[19.66,32.93],[20.54,31.29],[21.3,30.4]],M.gloss,0.13);sb([[18.9,34.7],[20.54,31.42],[15.36,31.04],[12.96,30.91]],M.gloss,0.12);sb([[18.77,34.32],[12.96,30.91],[15.36,27.75],[21.3,28.51],[21.43,30.4],[15.36,31.04]],M.gloss,0.13);symL('B',[[18.52,33.82],[13.59,30.78],[15.74,28.26],[20.92,29.01]],0.62,M.tail,0.22);sb([[21.05,30.53],[15.99,30.66],[16.37,29.77],[21.05,29.77]],M.rev,0.2);symL('B',[[21.05,29.46],[15.99,29.39]],0.3,M.tail,0.21);
+    sd([[-43.86,29.91],[-48.62,30.88],[-56.21,31.03],[-56.66,28.94],[-51.3,27.6]],M.gloss,0.13);sd([[-45.65,29.76],[-49.37,30.43],[-55.77,30.43],[-55.77,29.84],[-49.37,29.54]],M.tail,0.2);sd([[-48.62,29.09],[-55.92,29.39],[-55.92,28.79],[-51.3,28.05]],M.tail,0.2);
+    lb([[12.83,31.04],[16.62,28.13],[16.62,20.04],[14.35,18.77],[0,18.65]]);b([[0,28.76],[6.26,28.76],[11.82,23.2],[9.67,22.06],[0,21.93]],M.crease,0.05);plate(24.4);nis('B',30,1.35);
+    word('B','MURANO',-15.8,26.6,0.8,0.7,0.4,0.14,M.chrome,0.18);word('B',pt?'PLATINUM':sl?'SL':/\bsv\b/.test(n)?'SV':'S',pt?8.6:13,26.6,0.6,0.6,0.32,0.12,M.chrome,0.18);if(/awd/.test(n))word('B','AWD',13,24.8,0.6,0.55,0.32,0.12,M.chrome,0.18);
+    sb([[21.05,20.54],[16.5,20.54],[16.5,19.6],[21.05,19.6]],M.refl,0.18);b([[0,16.37],[17.89,16.5],[23.45,10.81],[22.57,8.91],[0,8.79]],M.clad,0.15);b([[0,14.22],[9.67,14.22],[11.31,12.58],[11.31,9.04],[0,9.04]],M.satin,0.2);symL('B',[[17.51,16.25],[23.2,10.56]],0.3,M.gloss,0.22);
+    sd([[-47.28,8.85],[-61.27,16.44],[-62.02,15.7],[-61.27,12.72],[-57.55,9.15]],M.clad,0.15);tips(15.6,10.2,4.6,1.9);
+    lip(-43.4,-50.6,15.6,40.4,39.9,0.5,M.gloss,2);rail(8,-39,14.6,M.silver);if(sl)fill('T',pan([[4.6,0],[4,11.2],[-26.6,11.2],[-27.2,0]],0.8,0.8),M.glass,0.1);
+    }else if(G==='mxm'){
+    // Nissan Maxima (2019): deep V grille, zigzag lamps, floating roof, chrome bar between the tail lamps; the SR is blacked out with a spoiler
+    const sr=/\bsr\b/.test(n),pt=/platinum/.test(n),top=sr||pt||/\bsl\b/.test(n),ch=sr?M.smoke:M.chrome;if(sr)M.two=M.gloss;
+    pil([[-32.14,31.91],[-36.16,31.47],[-44.35,30.18],[-50.67,28.31],[-46.58,28.67],[-35.79,29.46],[-33.04,30.03]],-38,-52,14);
+    f([[0,17.81],[11.06,17.81],[12.33,14.75],[8.66,11.08],[0,11.08]],M.gloss,0.12,{cell:0.5});sf([[9.17,17.44],[11.06,17.44],[11.95,15.11],[7.27,14.99]],M.hex,0.18,{uv:0.5});f([[0,17.56],[7.02,17.56],[3.86,13.16],[0,13.03]],M.hex,0.2,{uv:0.5});
+    symL('F',[[0,12.36],[4.11,12.42],[5.12,13.16],[8.03,17.56]],0.95,ch,0.3);nis('F',15.7,1.85,sr);f([[0,11.69],[4.74,11.75],[6.13,14.62],[11.95,14.62],[8.53,11.2],[0,11.2]],M.satin,0.18);
+    f([[0,11.08],[8.66,11.08],[10.05,9.48],[8.53,7.16],[0,7.16]],M.hex,0.16,{uv:0.55});f([[0,7.04],[8.03,6.91],[11.19,5.69],[20.67,5.32],[20.04,3.98],[0,3.98]],M.satin,0.13);symL('F',[[16.88,6.3],[11.44,6.67],[6.76,6.91]],0.24,M.silver,0.24);
+    lampF([[21.93,19.4],[18.02,19.27],[17.51,20.25],[15.36,19.64],[10.43,17.56],[12.07,14.87],[16.88,15.73],[20.42,16.46],[21.68,17.32]],[[20.29,18.91],[17.76,18.85],[17.32,19.83],[15.49,19.21],[11.19,17.44],[12.45,15.36],[16.88,16.28],[19.91,17.07]],[[43.75,19.88],[49.26,20.24],[55.21,18.58],[57.14,15.63],[50.15,16.78],[46.28,18.08]]);
+    symL('F',[[20.16,18.85],[17.7,18.78],[17.26,19.7],[15.36,19.09],[11.44,17.44]],0.36,M.drl,0.27);symL('F',[[18.77,16.95],[16.25,16.46],[12.71,15.73]],0.3,M.drl,0.26);dots([[15.6,17.4,0.85],[13,16.6,0.7]]);sf([[21.55,19.03],[20.54,19.03],[20.16,17.32],[21.18,17.44]],M.amber,0.22);
+    sd([[44.05,19.81],[48.07,18.87],[50.15,17.07],[46.28,18.22]],M.amber,0.18);sd([[48.66,19.95],[55.06,18.37],[56.7,16.06],[50.74,17.07],[48.36,18.8]],M.lens,0.17);bothL([[49.26,19.95],[55.06,18.37],[56.4,17.07]],0.3,M.drl,0.24);
+    sf([[21.43,12.3],[18.77,12.48],[15.99,9.73],[18.02,7.28],[21.3,7.04]],M.gloss,0.13);sf([[20.8,11.81],[18.9,11.93],[16.88,9.73],[18.39,7.89],[20.8,7.65]],M.hex,0.18,{uv:0.5});if(top)dots([[19.3,9.6,0.75]]);sd([[52.68,12.32],[55.51,7.99],[54.17,7.27],[51.49,7.42]],M.gloss,0.12);split(21.8,4.7,0.7,M.gloss);
+    both([[24.85,5.11],[21.88,5.83],[-24.26,5.98],[-25.74,4.97]],sr?M.gloss:M.satin,0.24,{cell:0.7});
+    // tail: twin-element lamps with a chrome bar over the plate, two wide outlets in the lower bumper
+    sb([[21.62,24.29],[15.3,23.99],[9.17,23.68],[11.06,20.87],[16.25,21.05],[20.99,20.07],[21.55,22.46]],M.gloss,0.12);sb([[20.99,23.25],[15.3,23.07],[11.06,23.01],[11.95,21.54],[16.25,21.66],[20.67,20.93]],sr?M.smoke:M.rev,0.17);symL('B',[[21.3,23.8],[15.3,23.56],[9.67,23.31]],0.52,M.tail,0.22);symL('B',[[9.8,23.25],[11.44,21.17],[16.25,21.35],[20.8,20.5]],0.42,M.tail,0.22);sb([[15.61,23.86],[14.98,23.86],[15.87,21.05],[16.5,21.17]],M.chrome,0.24);
+    sd([[-46.73,24.56],[-50.3,24.42],[-61.16,24.13],[-61.01,20.38],[-51.93,19.81],[-53.57,21.82],[-48.21,23.26]],M.gloss,0.13);sd([[-47.62,24.27],[-54.02,24.13],[-61.01,23.84],[-61.01,23.12],[-54.76,22.83],[-48.96,23.55]],M.tail,0.2);sd([[-53.42,20.67],[-60.86,21.25],[-60.86,20.67],[-52.68,20.09]],M.tail,0.2);sd([[-55.21,22.54],[-60.86,22.83],[-60.86,21.54],[-54.32,21.25]],sr?M.smoke:M.rev,0.18);
+    symL('B',[[0,23.99],[6.51,23.99],[9.29,22.88]],0.8,ch,0.2);lb([[14.85,20.93],[12.96,18.11],[10.56,17.32],[0,17.19]]);b([[0,22.64],[4.24,22.64],[4.24,18.78],[0,18.78]],M.seam,0.06);plate(20.8);nis('B',25.6,1.15,sr);
+    word('B','MAXIMA',-15.6,19.2,0.8,0.66,0.4,0.14,sr?M.gloss:M.chrome,0.18);word('B',pt?'PLATINUM':sr?'SR':/\bsl\b/.test(n)?'SL':/\bsv\b/.test(n)?'SV':'S',pt?9:13,19.2,0.6,0.6,0.32,0.12,sr?M.redL:M.chrome,0.18);
+    lb([[0,15.54],[18.14,15.3],[22.44,13.95]],M.crease,0.15);sb([[18.02,14.99],[14.48,14.99],[14.22,14.2],[18.27,14.2]],M.refl,0.18);b([[0,11.87],[17.51,11.87],[19.91,9.67],[19.53,6.49],[0,6.36]],M.gloss,0.13);b([[0,11.14],[9.92,11.14],[12.07,7.46],[11.06,7.46],[9.54,9.06],[0,9.06]],M.paint,0.24);sd([[-63.1,11.74],[-59.97,11.16],[-57.74,7.71],[-60.86,7.56]],M.gloss,0.13);tips(15.4,9,4.6,2.3);
+    lip(-54.6,-61.6,15,27.4,sr?28.6:27.5,0.45,sr?M.gloss:M.paint,2.2);if(pt||sr)fill('T',pan([[4,0],[3.4,12.6],[-29,12.4],[-29.6,0]],0.6,0.8),M.glass,0.09);
+    }else{
+    // Nissan Altima (2023): body-coloured nose dropping into a full-depth mesh grille, slim lamps, C-shaped corner vents; the SR is darkened with a spoiler
+    const sr=/\bsr\b/.test(n),sl=/\bsl\b/.test(n),ch=sr?M.gloss:M.chrome;if(sr)M.two=M.gloss;
+    pil([[-32.63,32.81],[-41.11,31.77],[-50.78,29.09],[-47.06,28.79],[-35.9,29.91],[-33.97,30.43]],-37,-50.4,14);
+    f([[0,17.26],[14.41,17.51],[12.01,15.87],[10.37,12.07],[9.1,7.02],[11.13,5.63],[0,5.37]],M.gloss,0.12,{cell:0.5});f([[0,16.88],[11.5,16.88],[9.99,13.97],[8.22,7.02],[0,6.76]],M.dark,0.16);
+    [1092,1108,1124,1140,1156,1172,1188,1204,1220,1236].forEach((q,i)=>{const y=(1351-q)/15.82,w=Math.max(8,11.3-(q-1084)*0.0215);for(let z=-w+(i%2)*1.25;z<w-1.2;z+=2.5)line('F',[[z,y+0.3],[z+0.3,y-0.1],[z+1.7,y-0.1],[z+2,y+0.3]],0.24,sr?M.satin:M.silver,0.22);});
+    if(!sr){symL('F',[[11.76,16.88],[10.11,13.97],[8.34,7.14]],0.4,M.chrome,0.26);}nis('F',15.1,1.8,true);if(sr)word('F','SR',-6.8,15.4,0.8,0.6,0.35,0.16,M.redL,0.34);
+    lampF([[20.99,20.29],[17.45,18.9],[13.4,17.13],[12.52,15.68],[15.55,15.55],[20.61,16.75],[22,16.88],[21.49,19.15]],[[20.1,19.6],[17.45,18.46],[13.65,16.81],[13.15,16.06],[15.55,15.99],[19.85,17.07]],[[42.52,20.68],[48.18,19.57],[55.62,18.68],[56.66,15.85],[49.67,16.44],[47.28,16.74]]);
+    symL('F',[[19.72,17],[15.55,15.93],[13.08,15.93],[13.91,16.88],[15.8,17.7]],0.38,M.drl,0.27);dots([[19,17.6,0.6],[16.8,16.8,0.6],[14.9,16.4,0.5]]);sf([[21.05,20.04],[20.35,19.66],[20.1,17.13],[21.74,17.13]],M.amber,0.22);
+    sd([[42.67,20.61],[45.5,19.42],[49.67,16.52],[47.28,16.74]],M.amber,0.18);sd([[46.24,19.35],[55.17,18.38],[56.06,16.29],[50.26,16.67]],M.lens,0.17);bothL([[50.26,16.74],[55.77,16.15]],0.32,M.drl,0.24);
+    sf([[22.12,13.08],[21.11,13.34],[17.45,11.19],[13.91,7.4],[15.55,6.64],[21.87,6.64]],M.gloss,0.13);sf([[21.37,11.69],[18.08,10.56],[16.31,9.29],[16.18,7.02],[21.24,7.02]],M.hex,0.18,{uv:0.45});sd([[51.3,13.32],[55.32,12.13],[57.85,7.37],[51.15,6.62]],M.gloss,0.13);sd([[51.6,11.68],[54.28,10.64],[55.62,7.96],[51.6,7.37]],M.hex,0.18,{uv:0.45});
+    lf([[23.01,15.87],[19.97,15.11],[15.55,12.07],[12.64,7.65]],M.crease,0.15);split(22,4.7,0.9,M.gloss);
+    // tail: arrow-head lamps, badge on the lid, dark lower panel
+    sb([[20.42,24.34],[10.18,23.96],[6.76,22.95],[11.19,20.8],[14.73,20.67],[14.85,20.42],[20.29,20.29]],M.gloss,0.12);sb([[20.1,24.02],[15.23,23.83],[15.11,22.38],[20.04,22.38]],M.tail,0.2);sb([[14.85,23.83],[10.56,23.51],[12.33,21.05],[14.6,21.18]],M.tail,0.2);sb([[20.04,21.93],[15.11,21.93],[14.85,20.67],[20.04,20.61]],M.amber,0.2);sb([[10.11,23.39],[7.52,22.88],[11.19,21.18]],M.rev,0.21);
+    sd([[-49.89,24.48],[-58.22,23.81],[-58.22,20.16],[-55.25,20.01],[-53.76,22.4]],M.gloss,0.13);sd([[-51.08,24.11],[-58.22,23.51],[-58.22,22.25],[-56.44,22.17],[-55.84,20.46],[-55.39,20.54],[-54.5,22.54]],M.tail,0.2);sd([[-56.73,21.88],[-58.22,21.95],[-58.22,20.54],[-56.14,20.46]],M.amber,0.2);
+    lb([[9.17,21.81],[12.45,18.77],[11.69,16.5],[9.8,15.99],[0,15.93]]);lb([[0,24.34],[7.27,24.21],[10.43,23.96]],M.crease,0.15);plate(19.6);nis('B',25.4,1.35,true);word('B','ALTIMA',-14.6,24.6,0.75,0.6,0.35,0.14,ch,0.18);word('B',sr?'SR':sl?'SL':/\bsv\b/.test(n)?'SV':'S',12.6,24.6,0.8,0.6,0.35,0.15,sr?M.redL:M.chrome,0.18);if(/awd/.test(n))word('B','AWD',12.2,17,0.6,0.55,0.32,0.12,M.chrome,0.18);
+    lb([[0,13.72],[20.54,13.72],[22.44,11.44]],M.crease,0.15);b([[0,11.69],[19.41,11.69],[19.91,10.3],[18.02,7.77],[15.49,6.26],[0,6.01]],sr?M.gloss:M.satin,0.13);sb([[19.15,11.25],[15.49,11.25],[14.98,10.56],[19.03,10.43]],M.refl,0.2);[1168,1244].forEach(q=>symL('B',[[(1285-q)/15.82,9.2],[(1285-q)/15.82,6.6]],0.3,M.dark,0.2));sd([[-64.62,11.68],[-60.45,10.49],[-59.71,7.66],[-62.69,7.81]],sr?M.gloss:M.satin,0.13);sd([[-62.24,11.24],[-60.16,10.94],[-60.16,10.34],[-61.94,10.49]],M.refl,0.2);
+    if(sr||sl||/\bsv\b/.test(n))tips(13.3,7.6,2.5,2.5);else tips(13.3,7.6,2.3,2.3,1);both([[26,6.18],[21.39,6.77],[-25.93,6.77],[-26.23,5.43],[26,5.13]],sr?M.gloss:M.satin,0.2,{cell:0.7});if(!sr&&sl)bothL([[14.69,8.26],[-6.88,8.56],[-19.53,8.71]],0.24,M.chrome,0.22);
+    if(sr)lip(-55.6,-63,15.4,27.4,28.4,0.5,M.gloss,2.4);if(sr||sl)fill('T',pan([[1.8,0],[1.2,9.8],[-9.4,9.8],[-10,0]],1,0.8),M.glass,0.09);
+    }
     }else if(G==='glf'){
     // Volkswagen Golf Mk8: the GTI's red line and honeycomb, the R's blue bar and blades, the plain car's small intake
     const gti=/gti/.test(n),gr=/golf r\b/.test(n);
@@ -15679,7 +15877,7 @@ function buildBMW(kind,colorHex,name){
    Accord coupe 4805 x 1849 x 1435 (2725 wb); Accord 2018 4852 x 1862 x 1450 (2830); Elantra N 4676 x 1826 x 1415 (2720);
    Mazda3 4662 x 1797 x 1445 (2725); MX-5 RF 3915 x 1735 x 1230 (2310); 911 4519 x 2024 x 1300 (2450). */
 function jpKind(name){const n=(name||'').toLowerCase(),yr=parseInt(name,10)||0;
-  if(/accord/.test(n))return yr>=2018?'accord18':'accord17';if(/elantra/.test(n))return 'elantran';if(/zeekr/.test(n))return 'zeekr001';if(/xiaomi su7/.test(n))return 'su7';if(/nio ep9/.test(n))return 'ep9';if(/battista/.test(n))return 'battista';if(/evija/.test(n))return 'evija';if(/sonata/.test(n))return 'sonata24';if(/\bwrx\b/.test(n))return 'wrx15';
+  if(/accord/.test(n))return yr>=2018?'accord18':'accord17';if(/elantra/.test(n))return 'elantran';if(/\bmurano\b/.test(n))return 'murano';if(/\bmaxima\b/.test(n))return 'maxima';if(/\baltima\b/.test(n))return 'altima';if(/zeekr/.test(n))return 'zeekr001';if(/xiaomi su7/.test(n))return 'su7';if(/nio ep9/.test(n))return 'ep9';if(/battista/.test(n))return 'battista';if(/evija/.test(n))return 'evija';if(/sonata/.test(n))return 'sonata24';if(/\bwrx\b/.test(n))return 'wrx15';
   if(/mazda3/.test(n))return 'mazda3';if(/mx-5|miata/.test(n))return 'mx5';if(/911/.test(n))return 'p911';return null;}
 function buildJP(kind,colorHex,name){
   const n=(name||'').toLowerCase();
@@ -20183,7 +20381,7 @@ function showSlip(rA,rB){
    host's presence carries the room settings, each player's carries their car.
    The physics are deterministic, so a race needs no streaming at all — every
    screen loads the same cars and conditions and computes the identical race. */
-const MP_PRICE={impala64_6:2800,impala64_283:3000,impala64_327:3300,impala64_327h:3400,impala64_409:3600,impala64_409h:3800,impala64_425:3900,riviera63:4400,riviera63_425:4500,gs300_93:37000,skylark95:14000,skylark95gs:17000,caprice78wag:6500,caprice78wag350:6700,revuelto27:608358,revuelto27sv:749667,ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,zeekr001_rwd:44000,zeekr001_awd:55000,zeekr001_fr:106000,nio_ep9:1480000,su7:29900,su7_pro:34000,su7_max:41500,battista:2200000,battista_rev:2900000,evija:2300000,sonata24_sel:27500,sonata24_awd:29000,sonata24_nl:34950,sonata24_hsel:30650,sonata24_hlim:37200,wrx15:26295,wrx15p:28495,wrx15pc:29695,wrx15l:29995,wrx15lc:31195,wrxsti15:34495,wrxsti15le:37395,wrxsti15l:38495,z370_20:30090,z370_20a:31490,z370_20s:33820,z370_20sa:35070,z370_20st:39490,z370_20an:36420,z370_20ana:37670,z370_20n:45790,z370_20na:47190,z370_20w:62000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
+const MP_PRICE={impala64_6:2800,impala64_283:3000,impala64_327:3300,impala64_327h:3400,impala64_409:3600,impala64_409h:3800,impala64_425:3900,riviera63:4400,riviera63_425:4500,gs300_93:37000,skylark95:14000,skylark95gs:17000,caprice78wag:6500,caprice78wag350:6700,revuelto27:608358,revuelto27sv:749667,ct5bw_22m:85000,ct5bw_22a:87500,c300_17:42000,c300_17_4m:44000,c43_17:57000,c63_17:67000,c63s_17:75000,esc25:90000,esc25_4wd:96000,esc25_d:100000,esc25v:155000,ct4_21:36000,ct4_21_27:43000,ct4v_21:46000,ct4v_21_awd:48600,ct4bw_22m:60000,ct4bw_22a:62000,explorer20xlt:39000,explorer20xlt4wd:41000,explorer20st:55000,explorer20plat:58000,nascar18:400000,f1c38:15000000,camry13le:24000,camry13v6:30000,camry21le:26000,camry21le_awd:27500,camry21se:27500,camry21se_awd:29000,camry21xsev6:36000,ch26rt2:49995,ch26rt4:52995,ch26sp2:59995,ch26sp4:62995,gtr23prem:115000,gtr23tspec:140000,gtr23nismo:212000,r34gtr:180000,r34vspec:220000,r34vspec2:240000,r34mspec:230000,r34vnur:400000,r34mnur:380000,r34ztune:1000000,murano19_s:31530,murano19_sa:33130,murano19_sv:34700,murano19_sva:36300,murano19_sl:39460,murano19_sla:41060,murano19_pl:43530,murano19_pla:45130,maxima19_s:33950,maxima19_sv:36090,maxima19_sl:38440,maxima19_sr:39990,maxima19_pl:41440,altima23_s:25490,altima23_sa:26990,altima23_sv:26490,altima23_sva:27990,altima23_sr:27890,altima23_sra:29390,altima23_sl:32290,altima23_sla:33790,altima23_vct:34990,zeekr001_rwd:44000,zeekr001_awd:55000,zeekr001_fr:106000,nio_ep9:1480000,su7:29900,su7_pro:34000,su7_max:41500,battista:2200000,battista_rev:2900000,evija:2300000,sonata24_sel:27500,sonata24_awd:29000,sonata24_nl:34950,sonata24_hsel:30650,sonata24_hlim:37200,wrx15:26295,wrx15p:28495,wrx15pc:29695,wrx15l:29995,wrx15lc:31195,wrxsti15:34495,wrxsti15le:37395,wrxsti15l:38495,z370_20:30090,z370_20a:31490,z370_20s:33820,z370_20sa:35070,z370_20st:39490,z370_20an:36420,z370_20ana:37670,z370_20n:45790,z370_20na:47190,z370_20w:62000,grs20_30:50000,grs20_le:56000,grs21_20:43000,grs21_30:51000,grs21_a91:56000,grs23_mt:54000,grs24_45:66000,supra4rz:90000,supra4rzs:75000,supra4szr:45000,supra4sz:35000,supra4us:110000,supra4usna:40000,f8trib:276000,f8spider:300000,f812sf:335000,f812gts:400000,f812comp:600000,f458:230000,f458spider:257000,f458spec:300000,huracanEvoRwd:208000,huracanEvoSpy:287000,huracanEvoRwdSpy:229000,huracanPerf:275000,huracanPerfSpy:308000,a7_30t:66000,a7_tdi:69000,s7_15:81000,rs7_15:105000,rs7p_16:129000,mustang25eco:32500,mustang18eco:26000,mustang25gt:43000,mustang09v6:21000,bmw230i:41000,bmwM2:63000,
  challSXT11:25000,challRT23:39000,scatpack23:47000,hellcat23:67000,demon170:100000,z06:107000,porsche911:114000,
  camaro16v6:26700,elantraN:33000,sq5:54000,durangoHC:96000,mclaren720s:285000,mclaren765LT:358000,porscheGT3:162000,
  camaroSS19:37000,camaroZL1:62000,corvetteC7Z06:80000,corvetteC8:59000,shelbyGT350:60000,shelbyGT500:73000,
@@ -20662,7 +20860,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='73be6534c1';let dismissed=null;
+(function(){const V='b7e324fe26';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -20770,7 +20968,7 @@ function catOf(v){const n=(v.name||'').toLowerCase(),yr=parseInt(v.name,10)||202
   if(yr<1990)return 'Classics';
   if((IND[v.ind]||{}).electric)return 'Electric';
   if(/veyron|chiron|agera|jesko|regera|venom|mclaren p1|revuelto|laferrari|senna/.test(n))return 'Hypercars';
-  if(/\bram\b|trx|f-150|raptor|tahoe|suburban|escalade|durango|explorer|urus|cayenne|\bx[3-7]\b|cherokee|trackhawk|bronco|silverado|tundra|g ?63|range rover|expedition|navigator|yukon|telluride|caprice.*estate|wagon/.test(n))return 'Trucks & SUVs';
+  if(/\bram\b|trx|f-150|raptor|tahoe|suburban|escalade|durango|explorer|murano|urus|cayenne|\bx[3-7]\b|cherokee|trackhawk|bronco|silverado|tundra|g ?63|range rover|expedition|navigator|yukon|telluride|caprice.*estate|wagon/.test(n))return 'Trucks & SUVs';
   if(/mustang|camaro|challenger|charger|\bgto\b|shelby|hellcat|firebird|trans am|chevelle|viper/.test(n)&&!/4-door|sedan/.test(n))return 'Muscle & pony cars';
   if(hp>=1150)return 'Hypercars';
   if((v.layout==='mid'||v.layout==='rear')&&hp>=500||/corvette/.test(n)||/mclaren|ferrari|lamborghini|huracan|aventador|\br8\b|gt-r|ford gt|nsx/.test(n))return 'Supercars';
