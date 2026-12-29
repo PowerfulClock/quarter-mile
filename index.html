@@ -4529,6 +4529,15 @@ function simulate(c){
   /* Rolling start: the downshifts happen on the approach, so the car reaches the
      line already in its chosen gear and pulls from the instant the light goes green. */
   let kickLeft=0;
+  /* load transfer through the suspension. Part of it goes straight through the links (anti-squat, anti-lift, anti-dive);
+     the rest reaches each axle's tyres only as that end's springs and dampers move. Stiff cars load their tyres at once,
+     soft ones take a few tenths, and an underdamped one overshoots and comes back. */
+  const SU=c.bike?null:suspProfile(c),fD=c.drive!=='rwd',rD=c.drive!=='fwd';
+  const sF={y:0,u:0,w:SU?2*Math.PI*SU.ff:1,out:0},sR={y:0,u:0,w:SU?2*Math.PI*SU.fr:1,out:0};
+  const sStep=(s,q,z,geo)=>{const tgt=q*(1-geo),w=s.w;s.u+=(w*w*(tgt-s.y)-2*z*w*s.u)*DT;s.y+=s.u*DT;return q*geo+s.y+2*z/w*s.u;};   // links + spring + damper
+  // a launch computer is mapped to its own car: the clutch bites no faster than the springs can put weight on the tyres
+  const tBite=SU?Math.max(0.2,3/sR.w*(rD?Math.max(0,1-SU.as):1)):0.2;
+  let dhCg=0;
   const trace=[];const maxT=200;
   let etDone=null;                 // time the finish line was crossed
   while(t<maxT){
@@ -4689,7 +4698,7 @@ function simulate(c){
       if(conv){
         // torque converter: the impeller absorbs (rpm/K)^2, the turbine multiplies it, both fading as it nears coupling
         const SRr=Math.max(0,Math.min(1,niR/Math.max(1,weR)));
-        const cap=SRr<0.7?1:Math.max(0,1-Math.pow((SRr-0.7)/0.3,2)),kc=convClutch?Math.min(1,cplT/0.2):1;
+        const cap=SRr<0.7?1:Math.max(0,1-Math.pow((SRr-0.7)/0.3,2)),kc=convClutch?Math.min(1,cplT/tBite):1;
         const TRr=c.stall-(c.stall-1)*Math.min(1,SRr/0.85);
         Tl=Math.pow(weR/Kc,2)*cap*kc;Tg=Tl*TRr;
         if(lcGoverned0&&v<15&&Te>0){
@@ -4790,15 +4799,23 @@ function simulate(c){
         slamE-=ex*Math.max(0.5,v)*DT;F+=ex;}
     }
     F+=axF;   // the electric axle never lets go through a gear change
-    const tr=(h/wb)*m*aPrev;
+    let trF,trR;                               // load leaving the front tyres and arriving at the rear ones, N
+    if(!SU)trF=trR=(h/wb)*m*aPrev;
+    else{
+      const q=((h+dhCg)/wb)*aPrev,up=q>=0;      // per kg of car; the body's own rise or squat moves its centre of gravity
+      trF=m*sStep(sF,q,sF.u>0?SU.zd.fx:SU.zd.fc,up?(fD?SU.as*0.8:SU.al*0.4):SU.ad);
+      trR=m*sStep(sR,q,sR.u>0?SU.zd.rc:SU.zd.rx,up?(rD?SU.as:0.05):SU.al);
+      const lim=SU.tr*0.0254,cl=z=>Math.max(-lim,Math.min(lim,z));
+      dhCg=ff*cl(sF.y/(ff*sF.w*sF.w))-rf*cl(sR.y/(rf*sR.w*sR.w));
+    }
     /* aerodynamics: dynamic pressure on the airspeed (road speed plus headwind); DRS opens on the F1 car past ~50 mph */
     const vAir=v+windV,qd=0.5*rho*vAir*Math.abs(vAir),drsOn=drsCar&&v>22;
     aeroDrag=qd*cda*(drsOn?0.85:1);aeroDown=qd*cla*(drsOn?0.80:1);
     const dLoad=aeroDown>0?aeroDown*0.9:aeroDown;
     let N;
-    if(c.drive==='rwd')N=Math.max(0,m*G*rf+tr+dLoad*(1-abal));
-    else if(c.drive==='fwd')N=Math.max(0,m*G*ff-tr+dLoad*abal);
-    else N=Math.max(0,m*G+dLoad);
+    if(c.drive==='rwd')N=Math.max(0,m*G*rf+trR+dLoad*(1-abal));
+    else if(c.drive==='fwd')N=Math.max(0,m*G*ff-trF+dLoad*abal);
+    else N=Math.max(0,m*G+trR-trF+dLoad);
 
     /* ---- longitudinal slip model ----
        The driven wheels carry their own angular velocity. Grip is a function of
@@ -4887,7 +4904,7 @@ function simulate(c){
     /* ---- yaw and the driver's correction (bicycle model) ---- */
     if(!c.bike){
       const vx=Math.max(v,1.0),drv=c.drive||'rwd';
-      const Ntot=m*G+Math.max(0,aeroDown||0),Nr=Math.max(0,Ntot*rf+tr),Nf=Math.max(0,Ntot*ff-tr);   // downforce included
+      const Ntot=m*G+Math.max(0,aeroDown||0),Nr=Math.max(0,Ntot*rf+trR),Nf=Math.max(0,Ntot*ff-trF);   // downforce included
       const sl=(vy,Fx,Nx,drivenX,mu_)=>{        // lateral force of an axle from its slip angle, friction-circle limited
         const al=Math.atan2(vy,vx),Cal=14*Nx*cTy;
         if(drivenX&&sr>SP){const sy=Math.tan(al),sx=sr,ss=Math.hypot(sx,sy)||1e-3;return -mu_*fOf(ss)*Nx*(sy/ss);}
@@ -19507,6 +19524,7 @@ function suspProfile(c){
     supercar:{ff:2.2,fr:2.45,z:0.42,as:0.45,ad:0.4, al:0.3, tr:2.5},
     sport:  {ff:1.85,fr:2.05,z:0.38,as:0.38,ad:0.32,al:0.25,tr:3.0},
     hot:    {ff:1.7, fr:1.85,z:0.34,as:0.3, ad:0.3, al:0.22,tr:3.3},
+    pony:   {ff:1.62,fr:1.8, z:0.34,as:0.32,ad:0.3, al:0.22,tr:3.4},   // 2005-on Mustang: firmer and lighter on its feet than the big Dodges
     muscle: {ff:1.45,fr:1.55,z:0.27,as:0.18,ad:0.22,al:0.15,tr:4.0},
     sedan:  {ff:1.3, fr:1.42,z:0.27,as:0.25,ad:0.22,al:0.2, tr:4.2},
     luxury: {ff:1.15,fr:1.25,z:0.32,as:0.3, ad:0.28,al:0.22,tr:4.2},
@@ -19518,6 +19536,8 @@ function suspProfile(c){
   let k='sedan';
   if(/nascar|cup car/.test(n))k='stock';
   else if(/formula 1|\bf1\b|c38/.test(n))k='formula';
+  else if(/mustang gtd/.test(n))k='supercar';
+  else if(/mustang/.test(n)&&!/mach-e|gt350|gt500/.test(n)&&(parseInt(n,10)||0)>=2005)k=/dark horse|mach 1|boss|cobra jet/.test(n)?'sport':'pony';
   else if(/koenigsegg|jesko|agera|regera|mclaren p1|bugatti|veyron|chiron|venom|aventador|svj|zr1|gt3 rs|senna/.test(n))k='hyper';
   else if(/mclaren|720s|765|huracan|\br8\b|c8|z06|corvette|911|gt3|turbo s|viper|gt500|ford gt|nsx|gt-r|cayman/.test(n))k='supercar';
   else if(/x[357] m\b|x3 m40|x5 m50|x7|urus|trackhawk|durango (srt|hellcat)|explorer st|sq5|model x|model y|cayenne/.test(n))k=/durango|model y|sq5/.test(n)?'suv':'perfsuv';
@@ -19548,6 +19568,9 @@ function suspProfile(c){
   if(mode==='track'){P.ff*=1.15;P.fr*=1.15;P.z*=1.22;}
   if(mode==='drag'){P.z*=0.85;P.zf=P.z*0.55;P.as*=0.7;P.ad*=0.6;P.dragLift=/demon/.test(n)?1.6:1.25;}
   P.zf=P.zf||P.z;
+  /* the dampers as they really are: what the tyres feel (the run is simulated with these). f/r = end, c/x = compressing/extending.
+     Drag valving lets the nose come up freely, then resists it dropping and the tail rising, so the load stays on the rear tyres. */
+  P.zd=mode==='drag'?{fx:P.zf,fc:Math.max(0.7,P.z),rc:Math.max(0.4,P.z),rx:Math.max(0.7,P.z)}:{fx:P.z,fc:P.z,rc:P.z,rx:P.z};
   /* settle instead of bounce: the damping ratios above are close to the real cars', but at those values the
      body visibly oscillates two or three times after every launch and shift. Damping is raised to ~0.6-0.85 so
      it squats or dives once and settles (the size of the movement is unchanged) */
@@ -19591,7 +19614,7 @@ function suspArch(c){
   else if(drv==='fwd'&&/golf(?! r)|jetta|civic(?! type)|corolla|elantra(?! n)|sentra|focus(?! rs)|cruze/.test(n))rear='beam';
   // transverse engines (FWD and FWD-based AWD) twist about the car's width, not its length
   if(drv==='fwd'||/golf|gti|focus rs|focus st|type r|elantra n|camry|accord|mazda3|tlx|mkz|impala ltz|impala ls|s60|xc|model [3sxy]|lucid|mach-e/.test(n))transverse=true;
-  if(/zl1|1le|z51|\bz06\b|zr1|grand sport|c8|corvette|gt350|gt500|dark horse|mustang gt.*(pp2|performance pack)|\br8\b|ferrari|huracan|huracán|ct[45]-v|escalade/.test(n)&&!(/corvette/.test(n)&&yr&&yr<2005))damp='mag';
+  if(/zl1|1le|z51|\bz06\b|zr1|grand sport|c8|corvette|gt350|gt500|dark horse|mustang gtd|mustang gt.*(pp2|performance pack)|\br8\b|ferrari|huracan|huracán|ct[45]-v|escalade/.test(n)&&!(/corvette/.test(n)&&yr&&yr<2005))damp='mag';
   else if(/\bm[2-8]\b|x[3-7] m\b|amg|porsche|911|cayman|cayenne|srt|hellcat|demon|redeye|scat|rs ?[3-7]\b|\bs[4-8]\b|sq5|golf r|gr supra|g70|g80|stinger|lotus|mclaren|aventador|urus|xse|n line|elantra n|type r|focus rs|viper/.test(n))damp='adaptive';
   if(/gt-r/.test(n)&&yr>=2007)damp='adaptive';
   if(/model [sx]|lucid air|town car|urus|cayenne|escalade|s-class|range rover/.test(n))damp=damp==='mag'?'mag':'air';
@@ -21871,7 +21894,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='a267bb5120';let dismissed=null;
+(function(){const V='8386666a8c';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
