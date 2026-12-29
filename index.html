@@ -4539,6 +4539,7 @@ function simulate(c){
   const tBite=SU?Math.max(0.2,3/sR.w*(rD?Math.max(0,1-SU.as):1)):0.2;
   let dhCg=0;
   const trace=[];const maxT=200;
+  const QK=c.quick||null,splits=[],gearX=[];let qi=0,gTop=gear;   // a trial race: times at these distances (ft) and where each gear came in, no recording
   let etDone=null;                 // time the finish line was crossed
   while(t<maxT){
     if(x>=target&&etDone===null)etDone=t;
@@ -5003,14 +5004,15 @@ function simulate(c){
     if(tRoll===null&&x>=0.3048)tRoll=t;      // 1 ft: the industry rollout mark
     if(sixty===null&&v*MPH_PER_MS>=60)sixty=t;
     if(hopT>0)hopT-=DT;
-    trace.push({t,x,v,rpm:disp,lim:onLim,gear,a,tl:limited,slip:sr,slipSpd:slipSpd,fric:fricKW,omega:omegaT,boost:Math.min(1,boost),hop:hopF,yaw:yawP,lat:yLat,steer,thr,
+    if(QK){while(qi<QK.length&&x*FT_PER_M>=QK[qi])splits[qi++]=t;if(gear>gTop){gTop=gear;gearX[gear]=x*FT_PER_M;}}
+    else trace.push({t,x,v,rpm:disp,lim:onLim,gear,a,tl:limited,slip:sr,slipSpd:slipSpd,fric:fricKW,omega:omegaT,boost:Math.min(1,boost),hop:hopF,yaw:yawP,lat:yLat,steer,thr,
       mk:HY?motKw:undefined,gk:HY?genKw:undefined,sc:HY?soc:undefined,eo:HY?engOn:undefined,
       ups:lastUp,hold:MD.hold,harsh,shifting,tt:tyreT,wh});
   }
   const etFinal=etDone!==null?etDone:t;
   const trapV=trace.length?trace.find(s=>s.x*FT_PER_M>=(c.raceFt||1320))||trace[trace.length-1]:{v};
   return{et:etFinal,trap:(trapV.v||v)*MPH_PER_MS,sixty,sixtyRoll:(sixty!==null&&tRoll!==null)?sixty-tRoll:null,
-    trace,car:c,tlTime:tl,tcu:TC,upAt,mu:mu*prepAt(c,0)*tyreGripFactor(c.tire,(c.tireTemp0!=null?c.tireTemp0:tBase),c.temp),
+    trace,splits,gearX,car:c,tlTime:tl,tcu:TC,upAt,mu:mu*prepAt(c,0)*tyreGripFactor(c.tire,(c.tireTemp0!=null?c.tireTemp0:tBase),c.temp),
     tyre0:(c.tireTemp0!=null?c.tireTemp0:tBase),boostPsi:bi.psi,rho,aero:trapAero||{drag:aeroDrag,down:aeroDown,roll:aeroRoll,v},aeroCla:AD.cla,
     idealEt:5.825*Math.pow(c.weight/c.hp,1/3)};
 }
@@ -5038,25 +5040,35 @@ function optimalShiftPoints(c){
 /* the search as a generator: it yields after every trial race, so the background version can
    spread the work across frames instead of freezing the page */
 function* spSearch(c){
-  const key=spKey(c);
-  const full=c.raceFt||1320;let evFt=full;
-  if(full>1320){const base=simulate(Object.assign({},c,{shiftPoints:crossoverPoints(c),noRunout:true})),tr=base.trace||[];
-    let g=tr.length?tr[0].gear:0,lastX=0;for(const s of tr){if(s.gear!==g){g=s.gear;lastX=s.x;}}
-    evFt=Math.min(full,Math.max(1320,lastX*FT_PER_M*1.25+400));}
-  const ev=p=>simulate(Object.assign({},c,{shiftPoints:p,noRunout:true,raceFt:evFt})).et;
-  let pts=crossoverPoints(c),best=ev(pts);yield;
+  const key=spKey(c),full=c.raceFt||1320,nG=c.gears.length;
+  const race=(p,ft,q)=>simulate(Object.assign({},c,{shiftPoints:p,noRunout:true,raceFt:ft,quick:q||[]}));
+  let pts=crossoverPoints(c);
+  /* a change to one gear's shift point is settled soon after the next gear up has come in, so each trial only races that far:
+     D[i] = how far to race when trying shift i, B[i] = the best run's time there */
+  const D=[],B=[];
+  {const g0=race(pts,full).gearX;
+    for(let i=0;i<nG-1;i++){const x=g0[Math.min(nG-1,i+2)]||g0[i+1];D[i]=Math.min(full,x?Math.max(660,x*1.2+300):full);}
+    for(let i=1;i<nG-1;i++)D[i]=Math.max(D[i],D[i-1]);}
+  yield;
+  const bench=()=>{const u=[...new Set(D)],R=race(pts,u[u.length-1]||full,u);for(let i=0;i<D.length;i++){const k=u.indexOf(D[i]),q=R.splits[k];B[i]=q!=null?q:R.et;}};
+  const ev=(i,p)=>{const R=race(p,D[i],[D[i]]);return R.splits[0]!=null?R.splits[0]:R.et;};
+  bench();yield;
   const floor0=Math.round(c.redline*0.40);
-  for(let R=floor0;R<=c.redline;R+=Math.round(c.redline*0.05)){
-    const t=pts.slice();t[0]=R;const e=ev(t);if(e<best-0.0005){best=e;pts=t;}yield;}
-  for(let pass=0;pass<2;pass++)for(let i=0;i<c.gears.length-1;i++){
-    const base=pts[i];
+  if(nG>1){let hit=false;
+    for(let R=floor0;R<=c.redline;R+=Math.round(c.redline*0.05)){
+      const t=pts.slice();t[0]=R;const e=ev(0,t);if(e<B[0]-0.0005){B[0]=e;pts=t;hit=true;}yield;}
+    if(hit){bench();yield;}}
+  for(let pass=0;pass<2;pass++)for(let i=0;i<nG-1;i++){
+    const base=pts[i];let hit=false;
     for(const d of (pass?[-120,120]:[-900,-450,-200,-80,80,200])){
-      const R=Math.max(floor0,Math.min(c.redline,base+d));
-      const t=pts.slice();t[i]=R;const e=ev(t);if(e<best-0.0005){best=e;pts=t;}yield;}}
+      const R=Math.max(floor0,Math.min(c.redline,base+d));if(R===pts[i])continue;   // already the one in use
+      const t=pts.slice();t[i]=R;const e=ev(i,t);if(e<B[i]-0.0005){B[i]=e;pts=t;hit=true;}yield;}
+    if(hit){bench();yield;}}
   const out=pts.map(Math.round);
   if(SP_CACHE.size>200)SP_CACHE.clear();SP_CACHE.set(key,out);return out;
 }
 function resolveShiftPoints(c){
+  if(c.trans==='cvt'||c.trans==='ecvt')return crossoverPoints(c);   // no gears to change: nothing to search for
   if(tcuActive(c))return crossoverPoints(c);   // only a preview: the TCU decides each shift live in the race
   if(c.shiftMode==='redline')return c.gears.map(()=>c.redline);
   if(c.shiftMode==='peak')return c.gears.map(()=>Math.min(c.redline,Math.round(c.hpRpm)));
@@ -7984,7 +7996,7 @@ function precomputeShift(lane){clearTimeout(SP_PRE[lane]);const tok=SP_TOK[lane]
     if(typeof laneEmpty==='function'&&laneEmpty(lane))return;
     const c=readCar(lane);if(validate(c).length)return;
     c.raceFt=raceDist();c.startMph=startMph();if(c.startMph>0)return;
-    if(['redline','peak','custom'].indexOf(c.shiftMode)>=0||tcuActive(c)||SP_CACHE.has(spKey(c)))return;
+    if(['redline','peak','custom'].indexOf(c.shiftMode)>=0||c.trans==='cvt'||c.trans==='ecvt'||tcuActive(c)||SP_CACHE.has(spKey(c)))return;
     const key=spKey(c),g=SP_GEN.get(key)||spSearch(c);SP_GEN.set(key,g);
     // one trial race per slice, paused while a race is playing; dropped if the car changes again
     const step=()=>{if(SP_TOK[lane]!==tok)return;if(window.__racing){setTimeout(step,400);return;}
@@ -21044,7 +21056,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
   const D=raceDist(),S=startMph();
   lanes.forEach(l=>{cars[l].raceFt=D;cars[l].startMph=S;});
   document.getElementById('treeMsg').textContent='Computing shift points…';
-  if(!window.__spReady){const need=lanes.some(l=>{const c=Object.assign({},cars[l]);return c.shiftMode!=='redline'&&c.shiftMode!=='peak'&&c.shiftMode!=='custom'&&!tcuActive(c)&&!SP_CACHE.has(spKey(c));});
+  if(!window.__spReady){const need=lanes.some(l=>{const c=Object.assign({},cars[l]);return c.shiftMode!=='redline'&&c.shiftMode!=='peak'&&c.shiftMode!=='custom'&&c.trans!=='cvt'&&c.trans!=='ecvt'&&!tcuActive(c)&&!SP_CACHE.has(spKey(c));});
     if(need){window.__spReady=true;const btn=document.getElementById('runBtn'),was=btn.disabled;btn.disabled=true;
       setTimeout(()=>{btn.disabled=false;btn.click();btn.disabled=was;window.__spReady=false;},30);return;}}
   window.__spReady=false;
@@ -21894,7 +21906,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='8386666a8c';let dismissed=null;
+(function(){const V='b7777705ce';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
