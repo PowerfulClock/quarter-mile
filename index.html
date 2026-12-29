@@ -18747,7 +18747,7 @@ function cabShell(o,G,K,B,A){
     if(!B.two){const E2=curve(B.cIn,20),E1=curve(B.cOut,20);
     skin(E2.map((p,i)=>{const q=E1[i];return sec([[p[0],p[1],p[2]],[p[0]*0.7+q[0]*0.3,p[1]*0.7+q[1]*0.3+0.25,p[2]*0.66+q[2]*0.34],[p[0]*0.3+q[0]*0.7,p[1]*0.3+q[1]*0.7+0.2,p[2]*0.3+q[2]*0.7-0.15],[q[0],q[1],q[2]],[q[0],q[1]+0.8,q[2]+0.5]],14).map(k=>[k[0],k[1],s*k[2]]);}),M.trim,[8,12]);}
     // black corner panel the mirror hangs from
-    {const P=[[20.2,24.9],[14.6,28.85],[14.3,28.7],[14.3,24.9]];const g=K.grid((u,v)=>{const x=20.6-6.4*u,y=24.8+(Math.max(24.85,lineY(x))-24.8)*v;return [x,y,s*(zs(y)-0.32)];},8,8,M.black);K.tube([[14.25,B.ty[0],s*(zs(B.ty[0])-0.3)],[14.25,B.ty[1],s*(zs(B.ty[1])-0.3)]],0.22,M.rubber);
+    if(!B.nc){const P=[[20.2,24.9],[14.6,28.85],[14.3,28.7],[14.3,24.9]];const g=K.grid((u,v)=>{const x=20.6-6.4*u,y=24.8+(Math.max(24.85,lineY(x))-24.8)*v;return [x,y,s*(zs(y)-0.32)];},8,8,M.black);K.tube([[14.25,B.ty[0],s*(zs(B.ty[0])-0.3)],[14.25,B.ty[1],s*(zs(B.ty[1])-0.3)]],0.22,M.rubber);
       if(!B.px)K.cyl(0.85,0.85,0.16,M.panel,G,16.3,26.1,s*(zs(26.1)-0.42),1);}
     // ---- door: one skin from the glass line over the sill and armrest down to the floor ----
     const arm=x=>Math.max(sm(14.5,11,x)*sm(-7.6,-4.5,x),sm(-13,-15,x)*sm(B.ae,B.ae+3,x)),slot=x=>-Math.max(sm(-7.2,-7.6,x)*sm(-10.6,-10.2,x),0)*0;
@@ -18767,7 +18767,7 @@ function cabShell(o,G,K,B,A){
     if(!B.px)K.tube([[-1.5,34.7,15.9],[-2,33.9,16.15],[-3.6,33.7,16.2],[-5.2,33.9,16.15],[-5.7,34.8,15.8]].map(q=>[q[0],q[1]+B.gh[0],s*(q[2]+B.gh[1])]),0.24,M.trim,null,false,8);
     // glass: barely tinted in front, privacy tint behind
     const pane=(x0,x1,m)=>{const g=K.grid((u,v)=>{const x=x0+(x1-x0)*u,a=sill(x),y=a+(Math.max(a+0.05,lineY(x)-0.1)-a)*v;return [x,y,s*(zs(y)+0.05)];},14,8,m);g.renderOrder=4;};
-    pane(14.2,B.pn[0],M.glassF);if(!B.two)pane(B.pn[1],B.pn[2],M.glassR);
+    pane(B.gx||14.2,B.pn[0],M.glassF);if(!B.two)pane(B.pn[1],B.pn[2],M.glassR);
   });
   K.box(4.6,4.2,0.7,0.5,M.trim,G,3.6,ceil(3.6)-0.4,0,Math.PI/2);[-1,1].forEach(s=>K.box(1.4,0.9,0.14,0.2,M.lens,G,3.5,ceil(3.6)-0.8,s*1.1,Math.PI/2));
   // windshield: a shaded band that fades out, and a trace of dash reflection; rear glass
@@ -19329,14 +19329,14 @@ L([-0.62,-0.46],[[-0.3,-0.86,0.3,-0.92,0.72,-0.62],[1.02,-0.36,1.14,0.04,1.06,0.
 /* ---------- Dodge / SRT Viper, fifth generation (2013-17), from the owner's photographs ----------
    Hooded oval of gauges, two round vents standing over a tall narrow stack, a padded grab bar down its right side, a big smooth
    passenger pad with the SRT badge, six-speed ball lever and a tall hand brake. Silver rims; carbon ones in the ACR and TA. */
-const VIPER5={two:1,coupe:1,px:1,nt:1,dx:-16.5,dy:-4.1,dz:0,kz:0.98,hx:11.6,xr:-11.4,rl:19,ry:34.4,rz:13.8,xt:-21.5,xb:-6.4,hb:7.5,ae:-25,my:32.1,dm:[27.9,25.3],cw:22.6,bh:-33,eye:[-4.6,30.1,-9.4],gh:[0,0],
+const VIPER5={two:1,nc:1,gx:17.4,coupe:1,px:1,nt:1,dx:-16.5,dy:-4.1,dz:0,kz:0.98,hx:11.6,xr:-11.4,rl:19,ry:34.4,rz:13.8,xt:-21.5,xb:-6.4,hb:7.5,ae:-25,my:32.1,dm:[27.9,25.3],cw:22.6,bh:-33,eye:[-4.6,30.1,-9.4],gh:[0,0],
   zs:[[22,23.2],[25.1,23],[26.1,22.4],[27.1,21.4],[28.1,20.3],[29.1,19.2],[30.1,18.2],[31.1,17.3],[32.1,16.4],[33.1,15.6],[34.1,14.8],[35,13.6]],
   top:(t=>x=>t(x-16.5)+4.1)(skinTab([[13.3,22.1],[10.7,21.9],[4,25.2],[-2.3,28.4],[-4.9,29.7],[-8.5,30.8],[-12.8,31.4],[-17.9,31.5],[-23,30.9],[-25.9,30.3],[-30.2,29.3],[-37.5,27.4],[-44.7,25.1],[-49.1,24.2]])),sill:x=>26+0.0037*Math.pow(Math.min(0,Math.max(x,-6)-14),2),
-  line:[[21,24.9],[17.6,25.3],[14.4,26],[12,28.2],[10.2,30.3],[7.2,31.7],[2.2,32.3],[-3.6,32],[-6.5,31.55],[-10,30.9],[-16,29.6],[-24,28]],
-  wsE:[[18.4,25,18.5],[15.9,28.2,17.2],[13.2,31,15.8],[10,33.5,14.1]],drE:[[14.4,25.3,22.6],[12,28.3,20],[9.6,30.6,17.7],[5.6,32,16.4]],
-  win:[[[13.9,26.15],[11.8,28.1],[10,30.05],[7.1,31.4],[2.2,32],[-4.9,31.6],[-5.3,29.5],[-5.4,27.4],[3,26.5],[10,26.15]]],
-  rail:[[14,27,0],[10.2,30.3,0],[7.2,31.7,0],[2.2,32.3,0],[-3.6,32,0],[-6.5,31.55,0],[-10,30.9,0]],
-  ty:[25.6,26],cuts:[-5.4],hand:[],pn:[-5.2],ws:[11.9,1.6,27.4,9,33.7,25.8,13.8,4.4],rg:[33.8,5,12],sh:[-14.6,23,1.4,20.5],
+  line:[[21,24.9],[18.6,25.3],[17.4,26],[15,28.3],[12.8,30.5],[10,32],[7,32.6],[2.2,32.8],[-3.6,32],[-6.5,31.55],[-10,30.9],[-16,29.6],[-24,28]],
+  wsE:[[18.4,25,20],[15.9,28.2,18.5],[13.2,31,16.9],[10,33.5,15]],drE:[[17.6,25.3,22.6],[15.1,28.3,20.1],[12.6,30.7,17.7],[9,32.3,16.3]],
+  win:[[[17,26.15],[14.8,28.2],[12.6,30.25],[9.8,31.7],[7,32.3],[2.2,32.5],[-4.9,31.6],[-5.3,29.5],[-5.4,27.4],[3,26.5],[11,26.1]]],
+  rail:[[14,29.4,0],[12.8,30.5,0],[10,32,0],[7,32.6,0],[2.2,32.8,0],[-3.6,32,0],[-6.5,31.55,0],[-10,30.9,0]],
+  ty:[25.6,26],cuts:[-5.4],hand:[],pn:[-5.2],ws:[11.9,1.6,27.4,9,33.7,25.8,14.9,4.9],rg:[33.8,5,12],sh:[-14.6,23,1.4,20.5],
   keep:[[(x,y,z)=>x-Math.max(5.5,10.4-9*Math.pow(z/18,2)),(x,y,z)=>23.4-y],[(x,y)=>-48-x,(x,y)=>28-y]],bk:{top:35.4,w:21.5,ws:[27.4,26],rg:28.5,re:-7,yt:32.4,x0:16,xb:-7,z:20,rz:12.5}};
 function cabinViper(o,l,name){
   const n=name.toLowerCase(),race=/acr|\bta\b/.test(n),G=new TH.Group(),K=cabKit(G),M=K.M,sm=skinSm,DZ=-9.5,B=VIPER5;let man=true;try{man=readCar(l).trans==='manual';}catch(e){}
@@ -22068,7 +22068,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='0dbfc0f955';let dismissed=null;
+(function(){const V='39653ec8f4';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
