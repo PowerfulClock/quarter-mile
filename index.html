@@ -1482,6 +1482,22 @@ function airDelay(v,d,t){const P=v.air.delayTime,at=AIR.clk+0.12,o=v.airL;
     v.airL=d||o?{d,at:Math.max(at-0.05,t)}:null;return;}
   if(at<=o.at+0.002)return;
   try{P.linearRampToValueAtTime(d,at);}catch(_){}v.airL={d,at};}
+/* Heard from the driver's seat. Every sound a car makes passes through its own cabin stage: untouched outside (dry), and inside
+   through the shell - glass and padding take the top off, and the closed box adds a low boom. Your own car also comes up
+   through the floor, so it keeps more; the other lane is outside the window: duller and quieter. */
+const CAB_OWN={lp:1500,lp2:3200,shelf:5,boom:5,wet:0.85},CAB_OUT={lp:620,lp2:1500,shelf:1,boom:2,wet:0.6};
+function cabStage(ctx,out){
+  const g=v=>{const n=ctx.createGain();n.gain.value=v;return n;},f=(t,hz,q,db)=>{const n=ctx.createBiquadFilter();n.type=t;n.frequency.value=hz;if(q)n.Q.value=q;if(db)n.gain.value=db;return n;};
+  const S={in:g(1),dry:g(1),wet:g(0),lp:f('lowpass',1500,0.6),lp2:f('lowpass',3200,0.5),shelf:f('lowshelf',170,0,0),boom:f('peaking',88,1.3,0),notch:f('peaking',480,0.9,-4),m:''};
+  S.in.connect(S.dry);S.dry.connect(out);[S.lp,S.lp2,S.notch,S.shelf,S.boom,S.wet].reduce((a,b)=>(a.connect(b),b),S.in);S.wet.connect(out);
+  S.set=(m,now)=>{if(S.m===m)return;S.m=m;const t=ctx.currentTime,P=(p,v)=>now?p.setValueAtTime(v,t):p.setTargetAtTime(v,t,0.05),k=m==='own'?CAB_OWN:CAB_OUT;P(S.dry.gain,m?0:1);P(S.wet.gain,m?k.wet:0);
+    if(m){P(S.lp.frequency,k.lp);P(S.lp2.frequency,k.lp2);P(S.shelf.gain,k.shelf);P(S.boom.gain,k.boom);}};
+  return S;}
+/* road and wind as they come through a closed car: a low rush that grows with speed. It fades by itself if frames stop coming. */
+const CABN={};
+function cabNoise(mph){const x=AC;if(!CABN.g||CABN.x!==x){if(!mph)return;CABN.x=x;const s=x.createBufferSource(),f=x.createBiquadFilter(),h=x.createBiquadFilter();s.buffer=noiseBuffer(x);s.loop=true;f.type='lowpass';f.Q.value=0.4;h.type='highpass';h.frequency.value=45;CABN.f=f;CABN.g=x.createGain();CABN.g.gain.value=0;
+    s.connect(f);f.connect(h);h.connect(CABN.g);CABN.g.connect(audioOut(x));s.start();}
+  const t=x.currentTime,p=CABN.g.gain;v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t);p.setTargetAtTime(0.11*Math.pow(Math.min(1.6,mph/130),1.6),t,0.12);p.setTargetAtTime(0,t+0.6,0.15);CABN.f.frequency.setTargetAtTime(170+2.6*mph,t,0.1);}
 function audio3D(){
   if(typeof AC==='undefined'||!AC||typeof cam==='undefined'||!cam||typeof TH==='undefined')return;
   const dy=window.__dynoMode&&DYNO.cam,CAM=dy?DYNO.cam:cam;
@@ -1490,9 +1506,11 @@ function audio3D(){
   if(L.positionX){setAP(L.positionX,p.x,t);setAP(L.positionY,p.y,t);setAP(L.positionZ,p.z,t);
     setAP(L.forwardX,f.x,t);setAP(L.forwardY,f.y,t);setAP(L.forwardZ,f.z,t);setAP(L.upX,u.x,t);setAP(L.upY,u.y,t);setAP(L.upZ,u.z,t);}
   else if(L.setPosition){L.setPosition(p.x,p.y,p.z);L.setOrientation(f.x,f.y,f.z,u.x,u.y,u.z);}
-  airTick(t);const air=!dy&&viewMode()==='free';
+  airTick(t);const air=!dy&&viewMode()==='free',inside=!dy&&viewMode()==='fp'&&typeof carObj!=='undefined'?Object.keys(carObj).find(k=>carObj[k]&&carObj[k].fpOn):null;
+  cabNoise(inside&&voices[inside]&&!voices[inside].dead?FPV.mph||0:0);
   for(const l in voices){const v=voices[l],o=dy?(l==='A'?DYNO.car:null):(typeof carObj!=='undefined'?carObj[l]:null);
-    if(!v||!v.is3d||!o||!o.grp)continue;const P=v.pan3||v.panner,q=o.grp.position;
+    if(v&&v.cab)v.cab.set(!inside?'':l===inside?'own':'out');
+    if(!v||!v.is3d||!o||!o.grp)continue;const P=v.pan3||v.panner,q=l===inside?new TH.Vector3(p.x+3,p.y-0.6,p.z):o.grp.position;   // your own engine is ahead of you, wherever the head is
     if(v.air)airDelay(v,air?Math.min(5.5,Math.hypot(q.x-p.x,q.y+0.6-p.y,q.z-p.z)/343):0,t);
     if(P.positionX){setAP(P.positionX,q.x,t);setAP(P.positionY,q.y+0.6,t);setAP(P.positionZ,q.z,t);}
     else if(P.setPosition)P.setPosition(q.x,q.y+0.6,q.z);}
@@ -1806,8 +1824,8 @@ class EngineVoice{
       P.refDistance=14;P.rolloffFactor=1.0;P.maxDistance=5000;this.panner=P;
       if(ctx.createDelay){this.pan3=P;this.air=this.panner=ctx.createDelay(6);this.air.delayTime.value=0;this.air.connect(P);}}
     else this.panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
-    if(this.panner){if(!this.is3d)this.panner.pan.value=pan;this.out.connect(this.panner);(this.pan3||this.panner).connect(audioOut(ctx));}
-    else this.out.connect(audioOut(ctx));
+    if(this.panner){if(!this.is3d)this.panner.pan.value=pan;this.out.connect(this.panner);this.cab=cabStage(ctx,audioOut(ctx));(this.pan3||this.panner).connect(this.cab.in);}
+    else{this.cab=cabStage(ctx,audioOut(ctx));this.out.connect(this.cab.in);}
     this.eg=ctx.createGain();this.eg.gain.value=1;this.eg.connect(this.out);   // the engine alone: a hybrid can shut it off while the tyres and motor go on
     this.lp=ctx.createBiquadFilter();this.lp.type='lowpass';
     this.lp.frequency.value=900;this.lp.Q.value=0.9;this.lp.connect(this.eg);
@@ -18491,9 +18509,15 @@ function fpHands(G,col,SW,lit){
     const sh=new TH.Mesh(new TH.SphereGeometry(1.96,22,16),knit);
     [el,sh].forEach(m=>m.geometry.setAttribute('color',new TH.Float32BufferAttribute(new Array(m.geometry.attributes.position.count*3).fill(0.95),3)));
     [h,lo,up,el,sh].forEach(m=>{m.castShadow=m.receiveShadow=true;m.frustumCulled=false;});G.add(lo,up,el,sh);return {s,H,h,lo,up,el,sh};});
-  const w=new TH.Vector3(),d=new TH.Vector3(),S=new TH.Vector3(),E=new TH.Vector3(),t=new TH.Vector3(),b=new TH.Vector3(),X=new TH.Matrix4(),x=new TH.Vector3(),y=new TH.Vector3();
+  const KO=new TH.Vector3(0,0.3,0),w=new TH.Vector3(),d=new TH.Vector3(),S=new TH.Vector3(),E=new TH.Vector3(),t=new TH.Vector3(),b=new TH.Vector3(),X=new TH.Matrix4(),x=new TH.Vector3(),y=new TH.Vector3();
   const lay=(m,p,q)=>{t.subVectors(q,p);const L=t.length();t.divideScalar(L);x.set(0,0,1).cross(t).normalize();y.crossVectors(t,x);X.makeBasis(x,y,t);m.quaternion.setFromRotationMatrix(X);m.position.copy(p);m.scale.set(1,1,L);};
-  return ()=>{SW.updateMatrix();A.forEach(q=>{q.H.updateMatrix();q.h.updateMatrix();X.multiplyMatrices(col.matrix,SW.matrix).multiply(q.H.matrix).multiply(q.h.matrix);
+  // the right hand can also rest on the gear knob: palm on top, fingers over the front
+  const hp=new TH.Vector3(),hq=new TH.Quaternion(),hs=new TH.Vector3(),kq=new TH.Quaternion().setFromRotationMatrix(new TH.Matrix4().makeBasis(new TH.Vector3(0,1,0),new TH.Vector3(Math.sin(0.77),0,-Math.cos(0.77)),new TH.Vector3(-Math.cos(0.77),0,-Math.sin(0.77))));
+  return man=>{SW.updateMatrix();A.forEach(q=>{q.H.updateMatrix();
+      if(q.s>0&&man){if(q.h.parent!==G){q.h0=new TH.Matrix4().copy((q.h.updateMatrix(),q.h.matrix));G.add(q.h);}
+        X.multiplyMatrices(col.matrix,SW.matrix).multiply(q.H.matrix).multiply(q.h0).decompose(hp,hq,hs);const k=man.k,u=Math.sin(Math.PI*k);
+        q.h.position.copy(hp).lerp(t.copy(man.p).add(KO),k);q.h.position.y+=u*0.9;q.h.position.x-=u*1.6;q.h.quaternion.copy(hq).slerp(kq,k);q.h.scale.set(-1,1,1);q.h.updateMatrix();X.copy(q.h.matrix);}
+      else{q.h.updateMatrix();X.multiplyMatrices(col.matrix,SW.matrix).multiply(q.H.matrix).multiply(q.h.matrix);}
       const W=HAND.w,D=HAND.d;w.set(W[0]+D[0]*0.75,W[1]+D[1]*0.75,W[2]+D[2]*0.75).applyMatrix4(X);
       // shoulder, then the elbow: two bones of fixed length, hanging down and a little out
       S.set(-8.6,23.9,-9.5+q.s*4.9);d.subVectors(S,w);const L=d.length(),k=Math.max(1,L/14.3);d.normalize();const l1=6.7*k,l2=7.9*k,a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a));
@@ -18528,8 +18552,9 @@ function fpLegs(G,lit,K){
   const L=[-1,1].map(s=>({s,F:shoe(s),th:part(v=>2.3-0.62*v,v=>0.92,s*1.3,v=>0.5+Math.pow(1-v,2)*1.2,jean),sh:part(v=>1.66-0.62*v+0.2*Math.sin(v*3.1)+(v>0.93?0.12:0),v=>0.86-0.3*v,s*2.1,v=>0.35+v*v*1.3,jean),
     kn:loft(20,28,(v,a)=>{const p=v*Math.PI;return [Math.sin(p)*Math.cos(a)*1.67,Math.cos(p)*1.67,Math.sin(p)*Math.sin(a)*1.67,0.9];},jean)}));
   const A=V(),H=V(),E=V(),d=V(),b=V();let sw=1;
-  return (gas,brk)=>{sw+=((brk>0.2?1:0)-sw)*0.25;FPV.ft=sw;const mid=Math.sin(Math.PI*clampN(sw,0,1));
+  return (gas,brk,man)=>{sw+=((brk>0.2?1:0)-sw)*0.25;FPV.ft=sw;const mid=Math.sin(Math.PI*clampN(sw,0,1));
     L.forEach(q=>{const F=q.F;if(q.s>0){F.position.set(15.2,7.15,-5.95);F.rotation.set(0,(sw*2-1)*0.23,0.42+0.14*mid-0.12*(sw>0.5?brk:gas));}
+      else if(man){const k=skinSm(0,1,man.f),p=man.cl*k,m=(a,b)=>a+(b-a)*k;F.position.set(m(17.1,14.7)+1.75*p,m(7.15,7.7)-0.35*p+0.7*Math.sin(Math.PI*k),m(-13.9,-10.55));F.rotation.set(0,m(0.12,0.02),m(0.5,0.5)-0.1*p);}
       else{F.position.set(17.1,7.15,-13.9);F.rotation.set(0,0.12,0.5);}
       F.updateMatrix();A.set(1.25,2.0,0).applyMatrix4(F.matrix);H.set(-4.6,15.2,DZ+q.s*2.35);
       d.subVectors(A,H);const D=d.length(),k=Math.max(1,D/22.3),l1=11.4*k,l2=11*k,a=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-a*a));d.normalize();
@@ -18724,7 +18749,7 @@ function cabShell(o,G,K,B,A){
   const ped=(z,w,h,len,hy,hx,lean)=>{const g=new TH.Group();g.position.set(hx,hy,z);GD.add(g);const P=K.plane(-len*Math.sin(lean),-len*Math.cos(lean),0,lean*0.9,g);
     K.tube([[0,0,0],[-len*0.35*Math.sin(lean)+0.5,-len*0.5,0],[-len*Math.sin(lean)+0.25,-len*Math.cos(lean),0]],0.2,M.panel,g,false,8);
     K.plate(K.rr(0,0,w,h,0.35),M.silver,P,-0.05,0.18,0.06);K.plate(K.rr(0,0,w-0.24,h-0.24,0.28),A.sp?M.silver:M.rubber,P,0.1,0.14,0.05);const k=Math.max(3,Math.round(h/0.55));for(let i=0;i<k;i++)K.box(w-0.7,0.16,0.1,0.04,A.sp?M.rubber:M.trim,P,0,(i-(k-1)/2)*h/(k+0.6),0.27);return g;};
-  const brakeP=ped(DZ+2.45,2.5,1.8,9.7,17.4,23.6,0.36),gasP=ped(DZ+4.75,1.5,3.8,8.8,17.2,24.6,0.36);if(A.man)ped(DZ-0.75,2.1,1.9,9.6,17.4,23.4,0.36);
+  const brakeP=ped(DZ+2.45,2.5,1.8,9.7,17.4,23.6,0.36),gasP=ped(DZ+4.75,1.5,3.8,8.8,17.2,24.6,0.36);let clP=null;if(A.man)clP=ped(DZ-0.75,2.1,1.9,9.6,17.4,23.4,0.36);
   {const P=K.plane(23.4,9.6,DZ-5.2,0.75,GD);K.plate(K.rr(0,0,2.4,5,0.4),M.rubber,P,0,0.35,0.12);for(let i=0;i<6;i++)K.box(1.8,0.16,0.12,0.05,M.panel,P,0,(i-2.5)*0.75,0.4);}
   K.box(6,11,0.25,0.5,M.mat,G,10,6.95,DS,Math.PI/2,0,Math.PI/2);K.box(6,11,0.25,0.5,M.mat,G,10,6.95,-DS,Math.PI/2,0,Math.PI/2);
   // ---- seats: padded shapes with raised side bolsters, a ribbed centre and stitched seams ----
@@ -18764,7 +18789,7 @@ function cabShell(o,G,K,B,A){
     side.push({rt:RT(1+(s>0)),cam:new TH.PerspectiveCamera(21,5.15/2.95,0.05,3200),at:[11.4,B.dm[0]+0.05,s*(B.dm[1]+0.4)],to:[-10,-0.75,s*(s<0?1.1:1.4)],mesh:m,own:true});});
   if(A.cop){const lp=K.plane(8,17.2,-1.2,0.5);K.box(6.4,4.4,0.5,0.25,M.black,lp,0,0,0);K.pic(5.9,3.8,384,(x,w,h)=>{x.fillStyle='#0b1f3f';x.fillRect(0,0,w,h);x.fillStyle='#9ec4ff';x.font='600 26px "Roboto Mono",monospace';['UNIT 12  AVAILABLE','RADAR   READY','-- -- --'].forEach((s,i)=>x.fillText(s,22,50+i*46));},lp,0,0,0.27,1);}
   G.userData.bk=B.bk;cabBake(G,K);const arms=fpHands(GD,A.col,A.SW,K.lit),legs=fpLegs(GD,K.lit,K);
-  return {G,gauge:A.gauge,wheel:A.SW,eye:B.eye,arms,legs,gasP,brakeP,mirrors:[{rt:RT(0),cam:new TH.PerspectiveCamera(17,mw/mh,0.3,3200),at:[9.2,B.my,0],to:[-10,-0.3,0],mesh:m0},...side],lit:K.lit,
+  return {G,gauge:A.gauge,wheel:A.SW,eye:B.eye,arms,legs,gasP,brakeP,clP,gb:A.man===undefined?undefined:!!A.man,man:A.man?{lever:A.lever,dz:GD.position.z,p:K.V(),x:0,y:0,h:0,f:0,cl:0,k:0,s:9,g:null,lift:0}:null,mirrors:[{rt:RT(0),cam:new TH.PerspectiveCamera(17,mw/mh,0.3,3200),at:[9.2,B.my,0],to:[-10,-0.3,0],mesh:m0},...side],lit:K.lit,
     keep:B.keep,whole:()=>false};}
 /* ---- the Mustang's gauges as solid parts ----
    Two big bright rings; deep inside each, a smaller lit face set towards the middle of the car, with its own little dial below.
@@ -18908,15 +18933,36 @@ function cabinMust16(o,l,name){
   K.grid((u,v)=>{const x=16-32*u,s=v*2-1,a=Math.abs(s),ct=12.3+0.05*Math.max(0,x-8);return [x,a>0.75?ct-(a-0.75)*4*7:ct-0.25*Math.pow(a/0.75,6),Math.sign(s)*Math.min(3.9,a/0.75*3.9)];},16,24,M.pad,null,[28,10]);
   const C=new TH.Group();C.matrixAutoUpdate=false;C.matrix.makeBasis(K.V(0,0,1),K.V(1,0,0),K.V(0,1,0)).setPosition(0,12.4,0);G.add(C);
   const U1=K.smooth([[-1.85,11.6],[1.85,11.6],[1.95,9.2],[1.55,7.4],[0,6.9],[-1.55,7.4],[-1.95,9.2]].reverse(),64);K.plate(U1,M.silver,C,0,0.3,0.1);K.plate(U1.map(p=>[p[0]*0.87,9.3+(p[1]-9.3)*0.88]),M.gloss,C,0.2,0.16,0.03);
-  if(man){const b=K.add(new TH.LatheGeometry([[1.5,0],[1.42,0.35],[1.15,0.6],[1.2,0.85],[0.85,1.15],[0.88,1.4],[0.5,1.75],[0.42,2.2]].map(p=>new TH.Vector2(p[0],p[1])),28),M.leather,C);b.rotation.x=Math.PI/2;b.position.set(0,9.3,0.3);K.cyl(0.2,0.24,1.6,M.chrome,C,0,9.3,3,1);const k=K.add(new TH.SphereGeometry(0.88,28,20),shelby?M.gloss:M.chrome,C);k.position.set(0,9.3,4.4);
-    K.pic(0.95,0.95,128,(x,w)=>{x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();[36,64,92].forEach(X=>{x.moveTo(X,42);x.lineTo(X,86);});x.moveTo(36,64);x.lineTo(92,64);x.stroke();x.fillStyle='#fff';x.font='700 22px "Barlow",sans-serif';x.textAlign='center';[1,3,5].forEach((g,i)=>x.fillText(g,36+i*28,36));[2,4,6].forEach((g,i)=>x.fillText(g,36+i*28,106));},C,0,9.3,5.29,2);}
+  let lever=null;if(man){lever=new TH.Group();lever.matrixAutoUpdate=false;lever.matrix.makeTranslation(0,9.3,0.3);C.add(lever);   // leans as one piece, the boot stretching with it
+    const b=K.add(new TH.LatheGeometry([[1.5,0],[1.42,0.35],[1.15,0.6],[1.2,0.85],[0.85,1.15],[0.88,1.4],[0.5,1.75],[0.42,2.2]].map(p=>new TH.Vector2(p[0],p[1])),28),M.leather,lever);b.rotation.x=Math.PI/2;K.cyl(0.18,0.23,1.9,M.chrome,lever,0,0,2.75,1);const k=K.add(new TH.SphereGeometry(0.7,28,20),shelby?M.gloss:M.chrome,lever);k.position.set(0,0,4.1);
+    K.pic(0.8,0.8,128,(x,w)=>{x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();[36,64,92].forEach(X=>{x.moveTo(X,42);x.lineTo(X,86);});x.moveTo(36,64);x.lineTo(92,64);x.stroke();x.fillStyle='#fff';x.font='700 22px "Barlow",sans-serif';x.textAlign='center';[1,3,5].forEach((g,i)=>x.fillText(g,36+i*28,36));[2,4,6].forEach((g,i)=>x.fillText(g,36+i*28,106));},lever,0,0,4.82,2);}
   else{K.cyl(0.32,0.46,1,M.leather,C,0,9.1,0.7,1);K.cyl(0.3,0.34,2.8,M.chrome,C,0,9.2,2.3,1);const k=K.add(new TH.SphereGeometry(0.88,28,20),M.gloss,C);k.scale.set(1,1.05,0.85);k.position.set(0,9.2,4);const t=K.add(new TH.SphereGeometry(0.9,28,12,0,7,0,0.95),M.chrome,C);t.rotation.x=Math.PI/2;t.position.set(0,9.2,3.92);
     K.pic(0.42,2.8,64,(x,w,h)=>{x.font='700 44px "Barlow Condensed",sans-serif';x.textAlign='center';['P','R','N','D','S'].forEach((g,i)=>{x.fillStyle=g==='D'?'#ff8a1e':'#d8dadd';x.fillText(g,w/2,60+i*78);});},C,-1.25,9.4,0.38,2);}
   [[0.55,4.35],[0.55,1.1]].forEach(([x,y])=>{const c=K.add(new TH.LatheGeometry([[0,-2.2],[1.3,-2.2],[1.42,0.2],[1.5,0.34],[1.62,0.28],[1.66,0]].map(p=>new TH.Vector2(p[0],p[1])),44),M.chrome,C);c.rotation.x=Math.PI/2;c.position.set(x,y,0.1);const i=K.cyl(1.4,1.36,0.06,M.black,C,x,y,0.16,1);i.castShadow=false;});
   K.plate(K.rr(0.55,2.7,3.7,7,0.9),M.tray,C,-0.02,0.12,0.04);
   {const h=K.tube([[-2.45,-0.8,0.6],[-2.45,2.4,1.1],[-2.45,5.4,1.75]],0.42,M.leather,C,false,12);h.castShadow=true;K.cyl(0.3,0.42,0.4,M.chrome,C,-2.45,5.5,1.78);const b=K.box(1.3,2.6,1,0.4,M.leather,C,-2.45,-0.6,0.4);b.rotation.x=0.12;}
   K.box(6.6,8.6,2.6,0.8,M.leather,C,0,-6.6,1.5);K.box(6.5,0.18,1,0.08,M.silver,C,0,-2.1,0.6);
-  return cabShell(o,G,K,MUST16,{gauge,col,SW,GD,sp:sport,man,cop:false,head:''});}
+  return cabShell(o,G,K,MUST16,{gauge,col,SW,GD,sp:sport,man,lever,cop:false,head:''});}
+/* ---- driving a manual: the lever goes through its gate, the right hand leaves the wheel for the knob, the left foot works the
+   clutch and the right one lifts. It follows the run's own gear changes, so what you see is what you hear. */
+function fpGate(i){return i==null?[0,0]:[(Math.min(3,i>>1)-1)*0.15,i%2?-0.2:0.2];}   // 1 3 5 forward, 2 4 6 back; how far the lever leans
+function fpShift(f,c,l){
+  const m=f.man,now=performance.now(),rt=clampN((now-(m.now||now))/1000,0,0.05),has=c.gear!=null,stage='lhold' in c,num=(id,z)=>{const e=document.getElementById(id);return e&&parseFloat(e.value)||z;};m.now=now;
+  if(!has){m.g=null;m.s=9;}
+  else if(m.g==null||c.t<m.t-0.01){m.g=m.from=c.gear;m.s=9;m.rs=0;m.dig=(c.mph||0)<3;m.red=num('redline'+l,7000);m.n=0;for(let i=1;i<=10;i++)if(num('g'+l+i,0)>0)m.n++;
+    m.dur=clampN(num('shift'+l,0.3)*((MODES[c.mode]||MODES.normal).shiftMul||1)*1.3,0.3,0.6);}
+  else{if(c.gear!==m.g){if(c.gear>m.g)m.rs=m.rp;m.from=m.g;m.g=c.gear;m.s=0;}m.s+=Math.max(0,c.t-m.t);}
+  m.t=c.t;m.rp=c.rpm||0;
+  // where hand and foot should be: waiting at the lights and in first, then ready again as the next shift comes up
+  const k=m.s/(m.dur||0.4),busy=k<1,ready=stage||(has&&(m.g===0&&!c.finished||m.s<(m.dur||0.4)+0.3||(c.finished?m.rp<0.45*m.red&&m.g>0:m.g<m.n-1&&m.rp>0.9*(m.rs||m.red*0.95))));
+  const go=(v,w,s)=>v+clampN(w-v,-rt*s,rt*s);m.h=go(m.h,ready?1:0,busy&&m.h<1?11:3.4);m.f=go(m.f,ready||m.cl>0.05?1:0,busy&&m.f<1?14:4.5);
+  let cl=0;if(stage||(has&&(c.mph||0)<2.5&&c.finished))cl=1;else if(has&&m.dig&&c.t<0.6&&m.g===0)cl=1-skinSm(0.05,0.6,c.t);if(busy)cl=Math.max(cl,skinSm(0,0.2,k)*(1-skinSm(0.7,1,k)));
+  m.cl=busy||has?cl:go(m.cl,cl,5);m.lift=busy?cl:0;f.clP.rotation.z=0.2*m.cl;
+  // through the gate: out of gear, across, into the next one
+  const b=fpGate(has?m.g:stage?0:null);if(busy){const a=fpGate(m.from),q=skinSm(0.18,0.72,k),y=a[0]===b[0]?a[1]+(b[1]-a[1])*q:q<0.42?a[1]*(1-q/0.42):q>0.58?b[1]*(q-0.58)/0.42:0;m.x=a[0]+(b[0]-a[0])*skinSm(0.3,0.7,q);m.y=y;}
+  else{m.x=go(m.x,b[0],0.8);m.y=go(m.y,b[1],1);}
+  m.lever.matrix.set(1,0,m.x,0,0,1,m.y,9.3,0,0,1,0.3,0,0,0,1);m.lever.matrixWorldNeedsUpdate=true;
+  m.k=skinSm(0,1,m.h);m.p.set(9.3+m.y*4.1,16.8,m.x*4.1-m.dz);}
 // swap the outside of a car for its cabin, or back
 function fpSet(o,l,on){
   if(!!o.fpOn===on)return;
@@ -18929,9 +18975,11 @@ function fpLeave(){if(scene&&scene._sun&&scene._sun._fp)fpShadow(false);for(cons
 function fpFrame(lanes,st){
   const l=fpLane(lanes),o=carObj[l],c=st[l]||{};if(!o)return;
   for(const k in carObj)if(k!==l&&carObj[k]&&carObj[k].fpOn)fpSet(carObj[k],k,false);
+  {const e=document.getElementById('trans'+l),t=e?e.value==='manual':false;if(o.fp&&o.fp.gb!==undefined&&o.fp.gb!==t){fpSet(o,l,false);o.shell.remove(o.fp.G);o.fp=null;}}
   fpSet(o,l,true);const f=o.fp,FX2=sfxStep((c.mph||0)/2.237);
-  {const v=c.mph||0,a=c.g||0,go=v>0.5&&a>-0.05?1:0,br=v>0.5?clampN(-a*1.3,0,1):0.55;if(f.gasP){f.gasP.rotation.z+=((go*0.2)-f.gasP.rotation.z)*0.3;f.brakeP.rotation.z+=((br*0.13)-f.brakeP.rotation.z)*0.3;}}
-  f.wheel.rotation.z=clampN((c.steer||0)*STEER_VIS*7,-1.1,1.1);f.arms();f.legs(clampN(f.gasP.rotation.z/0.2,0,1),clampN(f.brakeP.rotation.z/0.13,0,1));
+  FPV.mph=c.mph||0;if(f.man)fpShift(f,c,l);const lift=f.man?1-0.9*f.man.lift:1;
+  {const v=c.mph||0,a=c.g||0,go=v>0.5&&a>-0.05?1:0,br=v>0.5?clampN(-a*1.3,0,1):0.55;if(f.gasP){f.gasP.rotation.z+=((go*0.2*lift)-f.gasP.rotation.z)*(lift<1?0.6:0.3);f.brakeP.rotation.z+=((br*0.13)-f.brakeP.rotation.z)*0.3;}}
+  f.wheel.rotation.z=clampN((c.steer||0)*STEER_VIS*7,-1.1,1.1);f.arms(f.man);f.legs(clampN(f.gasP.rotation.z/0.2,0,1),clampN(f.brakeP.rotation.z/0.13,0,1),f.man);
   if(TP.gl!==l){TP.gl=l;GCAM.lv=GCAM.yv=0;}
   // the head is on a neck: it goes back a few centimetres on launch and forward on the brakes
   const h=gForceCam(c.g||0),e=new TH.Vector3(f.eye[0]-clampN(h.lon,-1.2,1.2)*2.1,f.eye[1]+clampN(h.y,-0.3,0.3)*1.6,f.eye[2]),cp=Math.cos(FPV.pitch);
@@ -21554,7 +21602,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='68f343d614';let dismissed=null;
+(function(){const V='efd87d74e1';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
