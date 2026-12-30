@@ -18910,7 +18910,7 @@ function cabShell(o,G,K,B,A){
     K.box(1.3,2.2,0.5,0.35,M.black,G,B.xb+0.25,B.hb+20.8,s*(zs(B.hb+20.8)-1.35),0.55*s,0,0);
     K.grid((u,v)=>{const y=B.hb+21-(B.hb+12.1)*v;return [B.xb-0.3+1.15*u-0.4*v,y,s*(zs(Math.min(35,Math.max(25,y)))-1.5-(y<25?0.4+(25-y)*0.03:0))];},2,22,M.belt);
     // C-pillar and quarter trim
-    if(!B.two){const E2=curve(B.cIn,20),E1=curve(B.cOut,20);
+    if(!B.two){const E2=curve(B.cIn,20),E1=curve(B.ht?B.cIn.map(p=>[Math.min(p[0],B.re+2)-3,p[1],zs(p[1])-0.05]):B.cOut,20);
     skin(E2.map((p,i)=>{const q=E1[i];return sec([[p[0],p[1],p[2]],[p[0]*0.7+q[0]*0.3,p[1]*0.7+q[1]*0.3+0.25,p[2]*0.66+q[2]*0.34],[p[0]*0.3+q[0]*0.7,p[1]*0.3+q[1]*0.7+0.2,p[2]*0.3+q[2]*0.7-0.15],[q[0],q[1],q[2]],[q[0],q[1]+0.8,q[2]+0.5]],14).map(k=>[k[0],k[1],s*k[2]]);}),M.trim,[8,12]);}
     // black corner panel the mirror hangs from
     if(!B.nc){const P=[[20.2,24.9],[14.6,28.85],[14.3,28.7],[14.3,24.9]];const g=K.grid((u,v)=>{const x=20.6-6.4*u,y=24.8+(Math.max(24.85,lineY(x))-24.8)*v;return [x,y,s*(zs(y)-0.32)];},8,8,M.black);K.tube([[14.25,B.ty[0],s*(zs(B.ty[0])-0.3)],[14.25,B.ty[1],s*(zs(B.ty[1])-0.3)]],0.22,M.rubber);
@@ -18947,9 +18947,27 @@ function cabShell(o,G,K,B,A){
     if(B.px){const c=document.createElement('canvas');c.width=512;c.height=160;const q=c.getContext('2d');q.fillStyle='#050506';q.fillRect(0,0,512,62);for(let j=0;j<11;j++)for(let i=0;i<64;i++){q.beginPath();q.arc(i*8+(j%2?4:0),62+j*8.4,Math.max(0.6,4.9-j*0.42),0,7);q.fill();}
       const ct=new TH.CanvasTexture(c);ct.encoding=TH.sRGBEncoding;ct.anisotropy=8;const w=B.ws,f=K.grid((u,v)=>{const s=(v*2-1)*(0.42-0.1*u),a=s*s,U=0.17*u,x0=w[0]-w[1]*a,x1=w[2]-w[3]*a;return [x0+(x1-x0)*U-0.06,w[4]-1.1*a+(w[5]-w[4]+0.6*a)*Math.pow(U,1.06)-0.04,s*(w[6]+w[7]*U)];},6,14,new TH.MeshBasicMaterial({map:ct,transparent:true,depthWrite:false,side:TH.DoubleSide,fog:false}));
       f.renderOrder=6;const p=f.geometry.attributes.uv;for(let i=0;i<p.count;i++){const col=Math.floor(i/7);p.setXY(i,0,0);}for(let i=0;i<p.count;i++){const P3=f.geometry.attributes.position,X=P3.getX(i),u=Math.min(1,Math.max(0,(X-(w[0]-0.06))/((w[2]-w[0])*0.17))),h=(0.42-0.1*u)*(w[6]+w[7]*0.17*u);p.setXY(i,0.5+P3.getZ(i)/h/2,1-u);}}
-    const r=K.grid((u,v)=>[B.xr-(B.rl||21.6)*u,B.rg[0]-B.rg[1]*Math.pow(u,1.15),(v*2-1)*B.rg[2]],8,8,M.glassR);r.renderOrder=4;}
+    if(!B.ht){const r=K.grid((u,v)=>[B.xr-(B.rl||21.6)*u,B.rg[0]-B.rg[1]*Math.pow(u,1.15),(v*2-1)*B.rg[2]],8,8,M.glassR);r.renderOrder=4;}}
+  // hatchbacks and SUVs: roof and sides carry on past the back seat to a tailgate, whose trim frames the rear window
+  if(B.ht){const [xT,xB,yB]=B.ht,x0=B.re+0.7,yH=top(xT)-0.6,hx=y=>y<yB-1.2?xB:xB+(xT-xB)*clampN((y-yB+1.2)/(yH-yB+1.2),0,1),yr=x=>Math.max(yB+3,top(Math.max(x,xT))-0.25-0.35*sm(x0-1,x0-4,x)),nU=36,nL=8;
+    // half a section, from the floor up the side and in over the roof
+    const half=u=>{const t=1-0.035*u,yt=yr(x0+(xT-x0)*u),P=[];for(let i=0;i<=nL;i++)P.push([6+20.4*i/nL,(zs(26.4)-0.5)*t]);const y1=yt-2.2,c=curve([[26.4,zs(26.4)*t-0.5,0],[(26.4+y1)/2,zs((26.4+y1)/2)*t,0],[y1,zs(y1)*t-0.1,0],[yt-0.75,(zs(y1)-1.1)*t,0],[yt-0.18,(zs(y1)-3.6)*t,0],[yt,zs(y1)*0.45,0],[yt+0.05,0,0]],nU);c.slice(1).forEach(q=>P.push([q[0],q[1]]));return P;};
+    const H=Array.from({length:13},(_,i)=>half(i/12)),pt=(u,i,s)=>{const q=H[Math.round(u*12)][i];return [x0+(hx(q[0])-x0)*u,q[0],s*q[1]];};
+    [-1,1].forEach(s=>{K.grid((u,v)=>pt(u,Math.round(v*nL),s),12,nL,M.carpet,null,[8,10]);K.grid((u,v)=>pt(u,nL+Math.round(v*nU),s),12,nU,M.trim,null,[6,20]);
+      K.tube([pt(1/6,nL,s),pt(0.5,nL,s),pt(1,nL,s)].map(p=>[p[0],p[1]+0.1,p[2]-s*0.1]),0.28,M.trim,null,false,8);});
+    const E=H[12],O=E.map(q=>[q[1],q[0]]).concat(E.slice(0,-1).reverse().map(q=>[-q[1],q[0]])).concat(Array.from({length:16},(_,i)=>[E[0][1]*((i+1)/8-1),E[0][0]])),y0=Math.max(27.6,yB+0.2),y1=yH-1.05,cy=(y0+y1)/2,w0=zs(y0)-2.9,w1=zs(y1)-3.1,sq=[[w0,y0],[w0*0.99+w1*0.01,y0+(y1-y0)*0.35],[w1,y1],[-w1,y1],[-(w0*0.99+w1*0.01),y0+(y1-y0)*0.35],[-w0,y0]];
+    // the opening: a soft-cornered window, sampled along the same rays as the trim round it
+    const I=K.smooth(sq.flatMap((a,i)=>{const b=sq[(i+1)%6];return [0.1,0.5,0.9].map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}),120),ray=p=>{const dx=p[0],dy=p[1]-cy;let m=0.5;for(let i=0;i<I.length;i++){const a=I[i],b=I[(i+1)%I.length],ex=b[0]-a[0],ey=b[1]-a[1],D=dx*ey-dy*ex;if(Math.abs(D)<1e-9)continue;const t=(a[0]*ey-(a[1]-cy)*ex)/D,k=(a[0]*dy-(a[1]-cy)*dx)/D;if(t>0&&k>=-1e-6&&k<=1+1e-6)m=t;}return [dx*m,cy+dy*m];};
+    const N=O.length,R=O.map(ray),at=(q,o)=>[hx(q[1])+(o||0),q[1],q[0]];
+    K.grid((u,v)=>{const i=Math.round(u*(N-1)),k=v,a=O[i],b=R[i];return at([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],0.7*Math.sin(Math.PI*Math.min(1,k*1.02))+0.1);},N-1,14,M.trim,null,[24,4]);
+    K.tube(I.filter((_,i)=>i%2===0).map(q=>at(q,0.12)),0.24,M.rubber,null,true,8);
+    const n=I.length,g=K.grid((u,v)=>{const q=I[Math.round(u*n)%n];return at([q[0]*v,cy+(q[1]-cy)*v],-0.05);},n,6,M.glassR);g.renderOrder=4;
+    K.box(5.4,0.5,0.4,0.16,M.black,G,hx(y1)+0.5,y1+0.45,0,0,Math.PI/2);
+    // the back seat is one bench: a low cushion and backrest right across, under the two shaped places
+    const Bn=curve([[5.6,7,0],[5.9,10.6,0],[4.6,12.7,0],[0,12.6,0],[-5.4,12.1,0],[-7.2,13.4,0],[-8.4,17,0],[-11.4,26.4,0],[-12.6,29.2,0],[-14,29.4,0],[-14.6,27.6,0],[-11.6,16,0],[-10.4,7,0]],44).map(p=>[p[0]+B.rs[0],p[1]*B.rs[2]+B.rs[1]]);
+    K.grid((u,v)=>{const z=(u*2-1),a=Math.pow(Math.abs(z),14),q=Bn[Math.round(v*44)];return [q[0]-0.5*a,q[1]-0.7*a,z*17.2];},40,44,M.leather,null,[18,16]);[-1,1].forEach(s=>K.tube(Bn.slice(4,34).map(p=>[p[0]+0.05,p[1]+0.05,s*3.0]),0.045,M.stitch,null,false,5));}
   // parcel shelf, cowl, floor, firewall, bulkhead: overlapped so there is no way out
-  K.grid((u,v)=>[B.sh[0]-17*u,B.sh[1]+B.sh[2]*u,(v*2-1)*B.sh[3]],6,14,M.carpet);K.grid((u,v)=>[29-9.5*u,24.75,(v*2-1)*B.cw],4,14,M.black);
+  K.grid((u,v)=>[B.sh[0]-(B.ht?B.sh[0]-B.ht[1]-0.4:17)*u,B.sh[1]+B.sh[2]*u,(v*2-1)*B.sh[3]],6,14,M.carpet);K.grid((u,v)=>[29-9.5*u,24.75,(v*2-1)*B.cw],4,14,M.black);
   K.grid((u,v)=>[24-(B.fl||61)*u,6.6+1.6*Math.pow(Math.abs(v*2-1),8),-21.8+43.6*v],30,24,M.carpet,null,[20,14]);K.grid((u,v)=>[u<0.7?27.6:27.6-(u-0.7)/0.3*5.2,24.8-(u<0.7?u/0.7*12.8:12.8+(u-0.7)/0.3*5.5),-23+46*v],20,20,M.carpet,null,[6,12]);K.grid((u,v)=>[B.bh,6+21*u,-23+46*v],6,12,M.carpet);
   // pedals: wide brake hung from above, long gas pedal by the stack, footrest on the left. Each turns on a hinge.
   const ped=(z,w,h,len,hy,hx,lean)=>{const g=new TH.Group();g.position.set(hx,hy,z);GD.add(g);const P=K.plane(-len*Math.sin(lean),-len*Math.cos(lean),0,lean*0.9,g);
@@ -19794,14 +19812,14 @@ const BMWX=k=>tallCab({3:[[[-56,33.6],[-54.2,36.4],[-52.1,40],[-47.9,40.5],[-41.
 // a tall four-door cabin from a body's roof line, its place in the car, its half widths at the sill and the roof, and its pillars
 function tallCab([g,dx,dy,GB,GT,p1,p2,end],door){const gt=skinTab(g),G=x=>gt(x+dx)-dy,R=G(-15),L=door||(x=>Math.min(G(x)-1.35+0.45*skinSm(10,16,x)-0.7*skinSm(16,22,x),R-1.7)),w=(GB+0.9)/20.35,Z=y=>y<26?GB+0.9+(26-y)*0.27:GB+0.9-(GB-GT+0.6)*(y-26)/(R-26),e=end+0.6,yb=x=>26.1+1.2*skinSm(p2-2,end,x);
   const lf=[21.5,18.5,16,13.5,11,8,4,0,-6,-12,-18,-24,-30,-36],tail=[[end+2.4,L(end+2.4)-0.5],[end+0.9,L(end)-2.4],[end,30.6],[end-0.3,27.2]],up=a=>a.map(x=>[x,L(x)]),mr=(a,b,n)=>Array.from({length:n},(_,i)=>{const x=a+(b-a)*i/(n-1);return [x,L(x)-0.4];});
-  return {px:1,nt:1,sedan:1,coupe:0,dx,dy,dz:0,kz:0.91*w,hx:8.6,mx:7.4,xr:-45,rl:9.5,ry:R-1.9,rz:GT-0.4,xt:-38,xb:p1,hb:L(p1)-24+0.4,ae:end+4,arm:[p1+2.3,p1+5,p1-3,p1-4.8],my:G(6.5)-2.9,dm:[27.8,24.9*w],cw:GB+2.4,bh:-51,eye:[-5,32.5,-9.4],gh:[0,0],dl:70,pr:0.95,
+  return {px:1,nt:1,sedan:1,coupe:0,dx,dy,dz:0,kz:0.91*w,hx:8.6,mx:7.4,xr:-45,rl:9.5,ry:R-1.9,rz:GT-0.4,xt:-38,xb:p1,hb:L(p1)-24+0.4,ae:end+4,arm:[p1+2.3,p1+5,p1-3,p1-4.8],my:G(6.5)-2.9,dm:[27.8,24.9*w],cw:GB+2.4,bh:g[0][0]-dx-0.4,re:end,ht:[g[2][0]-dx+0.6,g[0][0]-dx+0.6,g[0][1]-dy-0.4],eye:[-5,32.5,-9.4],gh:[0,0],dl:70,pr:0.95,
     zs:[23,26,28,30,32,34,36,38,R].map(y=>[y,Z(y)]),top:x=>G(x)+0.15,sill:x=>25.85+0.017*Math.max(-10,20-x)*(x>-8?1:0.55)+(yb(x)-26.1),
     line:[[24.5,24.8]].concat(up(lf),tail),rail:[[17,L(17),0],[14,L(14),0]].concat(up(lf.slice(4)).map(p=>[p[0],p[1],0]),tail.map(p=>[p[0]-0.1,p[1],0])),
-    wsE:[23.4,20,16,12,8.4].map((x,i)=>[x,Math.max(25.3,G(x)-0.25),Z(Math.max(25.3,G(x)))-[1.5,1.1,1.1,1.2,1.4][i]]),drE:[21.8,18,14,10,6.5].map((x,i)=>[x,Math.max(25.2,L(x)),Z(Math.max(25.2,L(x)))+0.15]),
+    wsE:[[28.6,24.5,Z(26)-1.7]].concat([23.4,20,16,12,8.4].map((x,i)=>[x,Math.max(25.3,G(x)-0.25),Z(Math.max(25.3,G(x)))-[1.5,1.1,1.1,1.2,1.4][i]])),drE:[[26,24.3,Z(26)+0.2]].concat([21.8,18,14,10,6.5].map((x,i)=>[x,Math.max(25.2,L(x)),Z(Math.max(25.2,L(x)))+0.15])),
     win:[[[14.3,25.98],[14.4,L(14.4)-0.7]].concat(mr(12,p1+1.8,6),[[p1+1.75,30.6],[p1+1.7,26.4],[4,26.15]]),mr(p1-1.8,p2+1.1,6).concat([[p2+1,30],[p2+0.9,yb(p2)+0.45],[p1-1.8,26.6]]),mr(p2-1.1,end+3.4,5).concat([[end+1.7,L(end)-2.2],[end+1,30.4],[end+1.3,yb(end)+0.9],[p2-1.1,yb(p2)+0.6]])],
     cIn:[[end+3.2,L(end)-0.9,Z(R-2)-0.2],[end+1,L(end)-2.6,Z(34)],[end+0.2,31,Z(31)],[end-0.2,28.6,Z(28.6)],[end,26.4,Z(26.4)+0.6]],cOut:[[-46,R-1.2,GT-3.4],[-48.5,34.5,GT-3],[-50.5,31,GT-2.4],[-52,27.4,GT-2]],
     ty:[25.95,L(14.3)-0.4],cuts:[end+3.5],hand:[],pn:[p1+1.2,p1-1,end-0.4],post:p2,ws:[8.6,1.6,27.6,4.4,G(8.6)+0.5,26.3,GT-1.9,4.6],rg:[R-1.6,7.4,GT-3],sh:[-34,26.9,0.6,GB],rs:[-20.6,2.4,0.97],
-    fl:76,hy:g[g.length-1][1]-dy,keep:[[(x,y,z)=>x-g[g.length-1][0]-0.6,(x,y)=>g[g.length-1][1]+0.1-y,(x,y)=>y-dy-22.5],[(x,y)=>g[0][0]-x,(x,y)=>g[0][1]-y,(x,y)=>y-dy-22.5]],bk:{top:R-0.5,w:GB+2.2,ws:[27.6,26.3],rg:56,re:end,yt:R-1.6,x0:22,xb:p1,z:GB+0.4,rz:GT-3},W:19.9*w};}
+    fl:84,hy:g[g.length-1][1]-dy,keep:[[(x,y,z)=>x-g[g.length-1][0]-0.6,(x,y)=>g[g.length-1][1]+0.1-y,(x,y)=>y-dy-22.5],[(x,y)=>g[0][0]-x,(x,y)=>g[0][1]-y,(x,y)=>y-dy-22.5]],bk:{top:R-0.5,w:GB+2.2,ws:[27.6,26.3],rg:56,re:end,yt:R-1.6,x0:22,xb:p1,z:GB+0.4,rz:GT-3},W:19.9*w};}
 function cabinBMWX(o,l,name){
   const SR=(/\bx([357])\b/i.exec(name)||[0,'3'])[1],full=/\bX\d M\b/.test(name),sport=full||/M\d\di/.test(name),G=new TH.Group(),K=cabKit(G),M=K.M,sm=skinSm,DZ=-9.5,B=BMWX(SR),HW=B.W;
   G.position.set(B.dx,B.dy,0);const GD=new TH.Group();GD.position.z=B.dz;G.add(GD);M.ringm=K.met(0xe4e8ec,0.24,0.6);M.wl=M.leather.clone();M.knee=M.pad.clone();M.top=M.pad;
@@ -19937,11 +19955,11 @@ function dashGaugesFRS(l,K,F,gx,gy,PD,man){
 const FRS16=(()=>{const dx=1.2,dy=-1.2,end=-38,p1=-7.4,p2=-27.5,GB=20.5,GT=15.6,top=[[-51,25.6],[-49.6,26.8],[-47,29],[-44,31.8],[-42.4,33],[-40,34],[-37,34.8],[-31.9,35.6],[-22.3,36.5],[-12.7,37],[-7.9,37.1],[-0.7,36.7],[4.1,36],[8.4,34.9],[13,33.1],[18,31],[23,28.7],[28,26.4],[30.8,25.4]],
     dl=skinTab([[-37.9,30.1],[-34,31.1],[-28,32.6],[-20,34.1],[-10,34.9],[-2,34.8],[4,33.9],[10,31.7],[16,29],[22,25.9],[27,23.1]]),L=x=>dl(x+dx)-dy,G=(t=>x=>t(x+dx)-dy)(skinTab(top)),up=a=>a.map(x=>[x,L(x)]),zt=[[22.9,22.7],[26,21.5],[28.2,20.5],[30.2,19.4],[32.2,18.35],[34.2,17.3],[36.2,16.2],[38,14.6]],Z=skinTab(zt),yb=x=>26.1+1.9*skinSm(-2,end,x);
   const B=tallCab([top,dx,dy,GB,GT,p1,p2,end],L),tail=[[end+0.9,31],[end,29.9],[end-0.2,28.1]],mr=(a,b,n)=>Array.from({length:n},(_,i)=>{const x=a+(b-a)*i/(n-1);return [x,L(x)-0.4];});
-  return Object.assign(B,{hx:8.2,mx:6.9,my:G(6.2)-2.9,xr:-36,rl:11,ry:36,rz:14.6,xt:-34,bh:-49.5,ae:-33,eye:[-5,31.9,-9.3],zs:zt,sill:x=>25.85+0.012*Math.max(-10,20-x)*(x>-8?1:0.5)+yb(x)-26.1,dm:[27.5,25.4],fl:74,
+  return Object.assign(B,{hx:8.2,mx:6.9,my:G(6.2)-2.9,xr:-36,rl:11,ry:36,rz:14.6,xt:-34,bh:-52.4,re:end,ht:[-42.6,-51.4,27.4],ae:-33,eye:[-5,31.9,-9.3],zs:zt,sill:x=>25.85+0.012*Math.max(-10,20-x)*(x>-8?1:0.5)+yb(x)-26.1,dm:[27.5,25.4],
     line:[[27.5,24.2],[24.6,L(24.6)]].concat(up([21.5,18.5,16,13.5,11,8,4,0,-6,-12,-18,-24,-30,-35]),tail),rail:[[17,L(17),0],[14,L(14),0]].concat(up([11,8,4,0,-6,-12,-18,-24,-30,-35]).map(p=>[p[0],p[1],0]),tail.map(p=>[p[0]-0.1,p[1],0])),
-    wsE:[28.6,24,18.6,13,8].map((x,i)=>{const y=Math.max(25.4,G(x)-0.25);return [x,y,Z(y)-[2.2,1.6,1.4,1.3,1.4][i]];}),drE:[26.6,22,16.8,11.4,6.3].map(x=>{const y=Math.max(25.1,L(x));return [x,y,Z(y)+0.15];}),
+    wsE:[[31.4,23.6,18.9]].concat([28.6,24,18.6,13,8].map((x,i)=>{const y=Math.max(25.4,G(x)-0.25);return [x,y,Z(y)-[2.2,1.6,1.4,1.3,1.4][i]];})),drE:[[29.4,23.6,21.8]].concat([26.6,22,16.8,11.4,6.3].map(x=>{const y=Math.max(25.1,L(x));return [x,y,Z(y)+0.15];})),
     win:[[[14.3,25.98],[14.4,L(14.4)-0.7]].concat(mr(12,p1+1.8,6),[[p1+1.75,30.6],[p1+1.7,26.5],[4,26.2]]),mr(p1-1.8,p2+1.1,6).concat([[p2+1,30],[p2+0.9,yb(p2)+0.45],[p1-1.8,26.8]]),mr(p2-1.1,end+3.4,5).concat([[end+1.5,30.4],[end+1.1,29.4],[end+2.4,28.6],[p2-1.1,yb(p2)+0.6]])],
-    cIn:[[end+3.6,L(-35)-0.6,17.6],[end+1.4,31.3,18.6],[end+0.3,30.2,19.3],[end-0.1,28.9,20],[end,26.6,21.2]],cOut:[[-37.5,36.6,14],[-42.5,34.4,13.4],[-46,31.2,13],[-49,28,13.4]],ty:[25.95,L(14.3)-0.4],ws:[8.2,1.6,29.6,4,G(8.2)+0.5,25.9,13.6,5],rg:[36.35,9,14.6],sh:[-33,27.8,0.3,20.5],rs:[-20.6,1.6,0.93],
+    cIn:[[end+3.6,L(-35)-0.6,17.6],[end+1.4,31.3,18.6],[end+0.3,30.2,19.3],[end-0.1,28.9,20],[end,26.6,21.2]],cOut:[[-37.5,36.6,14],[-42.5,34.4,13.4],[-46,31.2,13],[-49,28,13.4]],fl:77,ty:[25.95,L(14.3)-0.4],ws:[8.2,1.6,29.6,4,G(8.2)+0.5,25.9,13.6,5],rg:[36.35,9,14.6],sh:[-33,27.8,0.3,20.5],rs:[-20.6,1.6,0.93],
     keep:[[(x,y,z)=>x-29.2,(x,y)=>26.6-y,(x,y)=>y-21],[(x,y)=>-51-x,(x,y)=>25.6-y,(x,y)=>y-21]],bk:{top:37.6,w:22.6,ws:[29,25.8],rg:52,re:end,yt:36.4,x0:23,xb:p1,z:20.9,rz:12.8}});})();
 function cabinFocus(o,l,name){
   const G=new TH.Group(),K=cabKit(G),M=K.M,sm=skinSm,DZ=-9.5,B=FRS16,HW=B.W;let man=false;try{man=readCar(l).trans==='manual';}catch(e){}
@@ -22703,7 +22721,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='5b05377702';let dismissed=null;
+(function(){const V='3f38046390';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
