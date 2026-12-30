@@ -916,7 +916,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
   <p><b>CVTs.</b> A belt CVT has no gears: it pulls away at its lowest ratio, lets the engine climb to its power peak and then changes ratio to hold it there while the car catches up. Cars from 2013 on add the small simulated steps that makers program in at full throttle.</p>
   <p><b>Hybrids.</b> A power-split hybrid such as the MKZ has no belt and no gears either: a planetary gearset and two motor-generators set the engine speed, so it follows the power you ask for, not road speed. Cars with a motor on their own axle drive it straight from the battery, without passing through the gearbox. Regular hybrids start with a part-charged battery and plug-ins start full; the battery drains on the run and is refilled by the motors as the car slows. You can hear the motor whine rise with road speed.</p>
   <p><b>Shift points.</b> Fastest mode seeds from the crossover rule — shift when the next gear's wheel torque exceeds this gear's — then refines against the simulation itself, which catches things the rule misses, like short-shifting first on a car that is already spinning its tyres.</p>
-  <p><b>Gear changes</b> follow the gearbox and drive mode. A torque-converter automatic in Normal slips its clutches on over about a third of a second: drive torque sags to roughly 60% and recovers smoothly, so the car keeps pulling and the body barely moves. Sport and Track fill the clutches harder and quicker, and Drag Strip holds nearly full torque through a sub-0.1 s change that slams the driveline. A dual-clutch box hands over from one clutch to the other with little torque gap. A manual or single-clutch automated manual has to open the clutch, so torque drops to zero, the car coasts briefly, and the nose dips before the clutch bites again.</p>
+  <p><b>Gear changes</b> follow the gearbox and drive mode. A torque-converter automatic in Normal slips its clutches on over about 0.28 of a second in a modern eight- or ten-speed and a third of a second or more in an older one: drive torque sags to roughly two thirds and recovers smoothly, so the car keeps pulling and the body barely moves. Sport and Track fill the clutches harder and quicker, and Drag Strip holds nearly full torque through a sub-0.1 s change that slams the driveline. A dual-clutch box hands over from one clutch to the other with little torque gap. A manual or single-clutch automated manual has to open the clutch, so torque drops to zero, the car coasts briefly, and the nose dips before the clutch bites again. Automatics with five speeds or fewer keep slipping their torque converter above first gear, so the revs run a few per cent ahead of the wheels and drop less at each change.</p>
   <p><b>Two 0-60 figures</b> are reported. The first is a true standing start; the second applies the one-foot rollout that drag strips and virtually every published road test use, because the timer only starts once the car has already moved a foot. That is worth roughly three tenths, so it matters which one you are comparing against — most phone timers and magazine figures are rollout numbers.</p>
   <p><b>The 3D view</b> extrudes each car's side profile into a solid body, so the silhouettes stay true to the real dimensions — the Challenger is still the longest with a flat roof, the Camaro still the lowest. Wheels spin at road speed, the body pitches on its springs, brake lights fire under deceleration and the driven wheels lay skid marks when they break traction.</p>
   <p><b>The camera</b> has three modes. Chase rides just behind and above the car you pick, Trackside watches from the side of the strip as they come past, and Wide pulls right back to take in the whole run. If you are following the leader and it crosses first, the camera holds at the stripe for the trailing car.</p>
@@ -1171,8 +1171,8 @@ const MODES={
      harsh: how hard the change kicks the body (0 imperceptible, 1 drag-strip slam) */
 const SHIFTP={
  auto:{normal:{dur:0.36,floor:0.60,rise:0.30,fall:0.40,harsh:0.08},
-       sport:{dur:0.21,floor:0.52,rise:0.25,fall:0.30,harsh:0.32},
-       track:{dur:0.15,floor:0.55,rise:0.22,fall:0.25,harsh:0.50},
+       sport:{dur:0.21,floor:0.62,rise:0.25,fall:0.30,harsh:0.32},
+       track:{dur:0.15,floor:0.68,rise:0.22,fall:0.25,harsh:0.50},
        corsa:{dur:0.12,floor:0.70,rise:0.20,fall:0.22,harsh:0.65},
        drag:{dur:0.12,floor:0.70,rise:0.20,fall:0.20,harsh:0.85}},
  dct: {normal:{dur:0.24,floor:0.80,rise:0.35,fall:0.40,harsh:0.06},
@@ -1192,7 +1192,11 @@ function shiftProfile(c,mode){
   // change takes ~30-50 ms with almost no break in drive
   if(/formula 1|\bc38\b/i.test(c.name||''))return {dur:0.04,floor:0.96,rise:0.30,fall:0.30,harsh:0.03};
   const T=SHIFTP[c.trans];if(!T)return null;
-  const P=T[mode]||T.normal;
+  let P=T[mode]||T.normal;
+  /* A race is run flat out, and even Normal hurries a full-throttle upshift, more so the newer the gearbox. A car with a
+     sporty mode still keeps its quickest shifts for that. */
+  if(P===T.normal&&c.trans==='auto'&&c.gears.length>5)P=Object.assign({},P,c.gears.length>7?{dur:0.28,floor:0.68}:{dur:0.32,floor:0.64});
+  else if(P===T.normal&&c.trans==='dct')P=Object.assign({},P,{dur:0.20});
   // a car with a slower/quicker box than its type's default scales its own shifts
   const base=TRANS[c.trans]&&TRANS[c.trans].shift||P.dur;
   const k=(c.shift!=null&&base>0)?Math.max(0.5,Math.min(2,c.shift/base)):1;
@@ -1204,6 +1208,16 @@ function shiftTorque(P,k){
   const dip=k<P.rise?sm(k/P.rise):(k>1-P.fall?1-sm((k-(1-P.fall))/P.fall):1);
   return 1-(1-P.floor)*dip;
 }
+/* A three-, four- or five-speed automatic keeps driving through its torque converter above first: the engine turns a few
+   per cent faster than the gearbox, more when it is loaded at low revs, next to nothing at a cruise. (Six speeds and up
+   lock the converter as soon as second is in.) S carries the slip along from step to step; Te is the engine's torque, Kc the
+   converter's size (rpm it holds back per root lb-ft). Returns engine speed over gearbox speed. S.m is the push the wheels get
+   from it: the driveline figure already counts the converter's usual heat, so the power is passed on, up to what the
+   converter can multiply. */
+function cvSlips(c){return c.trans==='auto'&&c.gears.length<=5;}
+function cvSlip(S,turb,Te,Kc,stall,h){
+  const n=Math.max(500,turb*S.k),q=Math.max(0,Te)*Kc*Kc/(n*n),sr=q<1?0.7+0.3*Math.sqrt(1-q):Math.max(0.45,0.7/Math.sqrt(q));
+  S.k+=(1/sr-S.k)*Math.min(1,h/0.06);const z=1/S.k;S.m=Math.min(S.k,stall-(stall-1)*Math.min(1,z/0.85))*1.012;return S.k;}
 const SHOCK_T=0.19;   // seconds of driveline slam after an upshift
 /* Peak extra torque in the slam, as a fraction of engine torque. A hard upshift
    drags the crank down ~2000 rpm in about a tenth of a second, and that rotating
@@ -4452,6 +4466,7 @@ function simulate(c){
   const Kc=stallRpm/Math.sqrt(Math.max(30,torqueAt(cT,stallRpm)));   // converter capacity factor, from its stall speed
   // traction control and electronic launch control only exist on cars from the mid-90s on; before that it's all the driver
   const yrC=parseInt(c.name,10)||2020,hasTC=yrC>=1996||isEV;
+  const cvOld=cvSlips(c)&&!isEV,cvS={k:1.03,m:1};let cvTe=0;   // an older automatic's converter, still slipping above first
   let engLock=!cplOn,cplT=0,dumpK=1,Te0=0,cplC=false,mTgt=0;const lcGoverned0=(c.launch==='lc'&&!rolling&&hasTC);
   let weR=!cplOn?0:(c.launch==='none'?(conv?800:1500):ls.rpm);
   /* Held against the brakes, a converter loads the engine: it can't be held above the speed where the converter
@@ -4589,7 +4604,7 @@ function simulate(c){
         engLock=false;weR=Math.max(900,wr*ov);rpm=weR;slip=true;}
     }else{
     if(!rolling&&!coasting&&v<0.5&&c.launch!=='none'&&!isEV){rpm=Math.max(rpm,ls.rpm);slip=true;}
-    if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rpm<stallNow&&!coasting){
+    if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rpm<stallNow&&!coasting&&!(cvOld&&gear>0)){
       const sr=rpm/stallNow;mult=1+(c.stall-1)*Math.pow(1-sr,1.6);
       rpm=(rpm>stallNow*0.6)?stallNow+(rpm-stallNow)*0.25:stallNow;slip=true;
     }else if(!isEV&&!isCVT&&c.trans!=='auto'&&gear===0&&!rolling&&!coasting){
@@ -4597,10 +4612,11 @@ function simulate(c){
       if(rpm<lr){rpm=lr;slip=true;}
     }
     }
+    const cvOn=cvOld&&gear>0&&!coasting&&!slip;if(cvOn){rpm=Math.max(500,rpm*cvSlip(cvS,rpm,cvTe,Kc,c.stall,DT));mult=cvS.m;}
     let downNow=false;
     const trig=TC?Infinity:Math.min((c.shiftPoints&&c.shiftPoints[gear])||c.redline,c.redline);
     if(TC&&!coasting&&!isCVT){
-      const rpmW=wr*c.gears[gear]*c.fd;                       // output-shaft speed as the engine sees it
+      const rpmW=wr*c.gears[gear]*c.fd*(cvOn?cvS.k:1);         // output-shaft speed as the engine sees it
       if(tcRpmPrev!==null&&shiftT<=0)tcRate+=(((rpmW-tcRpmPrev)/DT)-tcRate)*Math.min(1,DT/0.04);
       tcRpmPrev=rpmW;
       const since=t-tcLast,bNow=Math.min(1,boost);
@@ -4691,6 +4707,7 @@ function simulate(c){
     const gB=(c.gearBoost&&c.gearBoost[gear]!=null)?c.gearBoost[gear]:1;
     let eng0=(na0+(full0-na0)*Math.min(1,boost)*gB)*MD.powerMul;
     if(c.gearTq&&c.gearTq[gear]!=null)eng0=Math.min(eng0,c.tq*c.gearTq[gear]*MD.powerMul);
+    cvTe=eng0*pf*thr;
     let driveF=(eng0*pf*mult*ov*c.eff*1.35582)/r;   // ov, so the CVT's live ratio is used
     if(cplOn&&!engLock&&!coasting&&!cplC){
       cplT+=DT;
@@ -22068,7 +22085,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='39653ec8f4';let dismissed=null;
+(function(){const V='f23d233573';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
