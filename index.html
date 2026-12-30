@@ -1337,8 +1337,19 @@ function curveAt(pts,rpm){if(!pts||!pts.length)return 0;if(rpm<=pts[0][0])return
   for(let i=1;i<pts.length;i++)if(rpm<=pts[i][0]){const a=pts[i-1],b=pts[i],t=(rpm-a[0])/Math.max(1,b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}
   return pts[pts.length-1][1];}
 function naTorqueAt(c,rpm){return (c.naCurve&&c.naCurve.length)?curveAt(c.naCurve,rpm):torqueAt(c,rpm)*boostInfo(c).naFrac;}
+/* Past the redline the engine was built for, it runs out of breath: the ports and valves choke, friction climbs with the square
+   of the revs, and the valve springs lose control. Power carries on falling the way it already was, and faster and faster. */
+function overRev(P,slope,ref,rpm){const d=(rpm-ref)/ref;return Math.max(0.12*P,P*(1-3.5*d*d)+clampN(slope,-1.2*P/ref,0)*(rpm-ref));}
+// where power really tops out between the rated peak and the redline (share of rated power), remembered per engine
+const PWTOP=new Map();
+function pwTop(h,ref,f){const k=h+'|'+ref+'|'+f;let q=PWTOP.get(k);if(q)return q;
+  const W=ref-h,at=r=>{const t=W>0?clampN((r-h)/W,0,1):0;return r/h*(1+(f*h/ref-1)*t*t*(3-2*t));};q={r:h,p:1,at};
+  for(let i=1;i<=100&&W>0;i++){const r=h+W*i/100,p=at(r);if(p>q.p){q.p=p;q.r=r;}else if(p<q.p-0.0005)break;}
+  if(PWTOP.size>500)PWTOP.clear();PWTOP.set(k,q);return q;}
 function torqueAtRaw(c,rpm){
-  if(c.curve&&c.curve.length)return curveAt(c.curve,rpm);
+  if(c.curve&&c.curve.length){const Q=c.curve,z=Q[Q.length-1],y=Q[Q.length-2];
+    if(y&&rpm>z[0]&&!(IND[c.ind]||{}).electric){const P=z[0]*z[1];return overRev(P,(P-y[0]*y[1])/Math.max(1,z[0]-y[0]),z[0],rpm)/rpm;}
+    return curveAt(Q,rpm);}
   const I=IND[c.ind]||IND.na;
   if(I.electric){
     // A traction motor holds peak torque from a standstill up to its corner
@@ -1347,13 +1358,14 @@ function torqueAtRaw(c,rpm){
     // Real single-speed motors can't hold that to the top: back-EMF eats the voltage headroom, so past about 1.3x the
     // corner speed the power fades (a Model 3 Performance is down about a quarter by 110 mph). The newest high-speed
     // motors (20,000 rpm and up: carbon-sleeved Plaid, Lucid, the hypercars) hold theirs.
-    const x=rpm/corner,fade=Math.max(0.5,1-0.16*Math.min(1,Math.max(0,(20000-c.redline)/1000))*Math.max(0,x-1.3));
+    const x=rpm/corner,fade=Math.max(0.5,1-0.16*Math.min(1,Math.max(0,(20000-(c.redRef||c.redline))/1000))*Math.max(0,x-1.3));
     return rpm<=corner?c.tq:5252*c.hp/Math.max(1,rpm)*fade;
   }
   const redFrac=c.redFrac||I.redFrac;
   const tHp=5252*c.hp/c.hpRpm;
-  const tRed=5252*c.hp*redFrac/c.redline;
-  const pts=[[800,c.tq*I.idleFrac],[c.tqRpm,c.tq],[c.hpRpm,tHp],[c.redline,tRed]];
+  // the fall-off belongs to the engine, not to the limiter: raising or lowering the redline moves the cut, not the curve
+  const ref=Math.max(c.redRef||c.redline,c.hpRpm);
+  const pts=[[800,c.tq*I.idleFrac],[c.tqRpm,c.tq],[c.hpRpm,tHp]];
   const hyb=(rpmv)=>{
     if(!c.hybHp||!c.hybTq)return 0;
     const hc=5252*c.hybHp/c.hybTq;               // motor corner speed
@@ -1361,7 +1373,13 @@ function torqueAtRaw(c,rpm){
   };
   const u=[];pts.forEach(p=>{if(!u.length||p[0]>u[u.length-1][0]+1)u.push(p);});
   if(rpm<=u[0][0])return u[0][1]*(0.6+0.4*rpm/u[0][0])+hyb(rpm);
-  if(rpm>=u[u.length-1][0])return u[u.length-1][1]+hyb(rpm);
+  if(rpm>=u[u.length-1][0]){
+    if(rpm<=c.hpRpm)return u[u.length-1][1]+hyb(rpm);
+    // over the top of the curve torque eases down; from the highest point on, power only ever falls, more and more steeply
+    const Q=pwTop(c.hpRpm,ref,redFrac),Pk=5252*c.hp;if(rpm<=Q.r)return Pk*Q.at(rpm)/rpm+hyb(rpm);
+    const W=ref-Q.r,fall=Math.max(0,Q.p-redFrac),x=(rpm-Q.r)/Math.max(1,W);
+    if(rpm<=ref)return Pk*(Q.p-fall*x*x)/rpm+hyb(rpm);
+    return overRev(Pk*(Q.p-(W>0?fall:0)),W>0?-2*fall*Pk/W:0,ref,rpm)/rpm+hyb(rpm);}
   for(let i=0;i<u.length-1;i++){
     if(rpm>=u[i][0]&&rpm<=u[i+1][0]){
       const t=(rpm-u[i][0])/(u[i+1][0]-u[i][0]),s=t*t*(3-2*t);
@@ -3818,7 +3836,7 @@ function buildForm(lane,color,idx){
   '<div><label for="hpPerL'+L+'">NA baseline (hp/L)</label><input type="number" id="hpPerL'+L+'" min="30" max="160" step="1"></div>'+
   '<div><label for="hybHp'+L+'">Hybrid motor hp</label><input type="number" id="hybHp'+L+'" min="0" max="400" step="1"></div>'+
   '<div><label for="hybTq'+L+'">Hybrid motor torque</label><input type="number" id="hybTq'+L+'" min="0" max="500" step="1"></div>'+
-  '<div><label for="redFrac'+L+'">Power at redline (× peak)</label><input type="number" id="redFrac'+L+'" min="0.6" max="1" step="0.01"></div>'+
+  '<div><label for="redFrac'+L+'">Power at stock redline (× peak)</label><input type="number" id="redFrac'+L+'" min="0.6" max="1" step="0.01"></div>'+
   '<div><label for="gripAdj'+L+'">Grip fine-tune (×)</label><input type="number" id="gripAdj'+L+'" min="0.5" max="1.6" step="0.01"></div>'+
   '</div></details>'+
   '<div class="curve"><canvas id="curve'+L+'" width="560" height="200"></canvas></div>'+
@@ -3971,11 +3989,13 @@ function pwRetune(c,lane){const w=(EXTRAOF[lane]||{}).pw;if(!w||c.empty||!PW_KEY
   if(c.sysHp)c.sysHp=Math.max(c.hp||1,c.sysHp+(c.hp||0)-w.hp+c.hybHp-w.hybHp);
   if(c.sysTq)c.sysTq=Math.max(c.tq||1,c.sysTq+(c.tq||0)-w.tq+c.hybTq-w.hybTq);
   if(!c.curve||c.build||!(c.hp>0&&c.tq>0&&w.hp>0&&w.tq>0))return c;
-  const kT=c.tq/w.tq,kP=(c.hp/c.hpRpm)/(w.hp/w.hpRpm),A=[[0,0],[w.tqRpm,c.tqRpm]];if(w.hpRpm>w.tqRpm)A.push([w.hpRpm,c.hpRpm]);if(w.redline>A[A.length-1][0]+1)A.push([w.redline,c.redline]);
+  const kT=c.tq/w.tq,kP=(c.hp/c.hpRpm)/(w.hp/w.hpRpm),A=[[0,0],[w.tqRpm,c.tqRpm]];if(w.hpRpm>w.tqRpm)A.push([w.hpRpm,c.hpRpm]);if(w.redline>A[A.length-1][0]+1){const e=A[A.length-1];A.push([w.redline,e[1]+(w.redline-e[0])*(e[0]>0?e[1]/e[0]:1)]);}   // the limiter doesn't stretch the curve
   for(let i=1;i<A.length;i++)if(!(A[i][1]>A[i-1][1]))A[i][1]=A[i-1][1]+1;                     // figures typed out of order still give a curve
   const at=r=>{const i=Math.max(1,A.findIndex(p=>p[0]>=r)),n=A.findIndex(p=>p[0]>=r)<0?A.length-1:i,a=A[n-1],b=A[n];return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0]);};
   c.curve=c.curve.map(([r,t])=>{const m=Math.max(0,Math.min(1,(r-w.tqRpm)/Math.max(1,w.hpRpm-w.tqRpm))),s=m*m*(3-2*m),q=at(r);
     let v=t*(kT+(kP-kT)*s);if(q>c.hpRpm)v=Math.min(v,5252*c.hp/q);return [Math.round(q),+v.toFixed(2)];});return c;}
+// the redline the engine was made for; a power peak moved to other revs (a different cam) takes it along
+function redRefOf(lane,hpRpm,red){const k=(EXTRAOF[lane]||{}).stk;return k&&k.redline>0?Math.round(k.redline*(k.hpRpm>0&&hpRpm>0?hpRpm/k.hpRpm:1)):red;}
 function buildExtras(lane,hp,tq){const E=EXTRAOF[lane]||{},o={};
   if(!E.curve)return o;if(E.build&&(Math.abs(E.build.hp-hp)>0.6||Math.abs(E.build.tq-tq)>0.6))return o;
   BUILD_KEYS.forEach(k=>{if(E[k]!=null)o[k]=E[k];});return o;}
@@ -4064,7 +4084,7 @@ function readCarRaw(lane){
     burble:(EXTRAOF[lane]||{}).burble||0,bike:(EXTRAOF[lane]||{}).bike||0,bikeLC:(EXTRAOF[lane]||{}).bikeLC||0,qs:(EXTRAOF[lane]||{}).qs||0,wc:(EXTRAOF[lane]||{}).wc||0,
     ...((EXTRAOF[lane]||{}).hybPct!=null?{hybPct:EXTRAOF[lane].hybPct}:{}),
     ...((EXTRAOF[lane]||{}).bike&&(EXTRAOF[lane]||{}).ie?{ie:EXTRAOF[lane].ie}:{}),
-    ...buildExtras(lane,n('hp'),n('tq')),
+    ...buildExtras(lane,n('hp'),n('tq')),redRef:redRefOf(lane,n('hpRpm'),n('redline')),
     venue:currentVenue(),burnout:!!BURNOUTOF[lane]&&s('drive')==='rwd'&&!((IND[s('ind')]||IND.na).electric),
     temp:ambient(),altFt:envAlt(),humid:envHum(),wind:envWind(),gears,empty:laneEmpty(lane)},lane);
 }
@@ -8208,7 +8228,8 @@ function setLane(lane,d0){
   MODESOF[lane]=d.modes||['normal'];
   CLUSTEROF[lane]=d.cluster||'auto';
   BURNOUTOF[lane]=!!d.burnout;
-  EXTRAOF[lane]={pw:pwOf(d),sysHp:d.sysHp||0,sysTq:d.sysTq||0,vmax:d.vmax||0,burble:d.burble||0,bike:d.bike||0,bikeLC:d.bikeLC||0,qs:d.qs||0,wc:d.wc||0,awdLoss:d.awdLoss||0};
+  let stk=d;for(const k in PRESETS)if(PRESETS[k].name===d.name){stk=PRESETS[k];break;}
+  EXTRAOF[lane]={stk:{redline:+stk.redline||0,hpRpm:+stk.hpRpm||0},pw:pwOf(d),sysHp:d.sysHp||0,sysTq:d.sysTq||0,vmax:d.vmax||0,burble:d.burble||0,bike:d.bike||0,bikeLC:d.bikeLC||0,qs:d.qs||0,wc:d.wc||0,awdLoss:d.awdLoss||0};
   if(d.hybPct!=null&&hybPctOf(d.hybPct)!==100)EXTRAOF[lane].hybPct=hybPctOf(d.hybPct);
   setLaunchOpts(lane,d);
   BUILD_KEYS.forEach(k=>{if(d[k]!=null)EXTRAOF[lane][k]=JSON.parse(JSON.stringify(d[k]));});
@@ -22231,7 +22252,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7c9ce2c9ac';let dismissed=null;
+(function(){const V='939268b6a4';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
