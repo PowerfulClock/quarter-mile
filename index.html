@@ -848,7 +848,7 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
       <option value="wide">Wide (whole strip)</option>
       <option value="crowd">Spectator (start line)</option>
       <option value="tp">Third person (pick a car)</option>
-      <option value="fp">First person (Charger, Mustang)</option>
+      <option value="fp">First person (cars with an interior)</option>
       <option value="free">Free camera (move anywhere)</option>
     </select>
     <label for="tpCar" id="tpCarLbl" hidden>CAR</label>
@@ -7297,6 +7297,72 @@ function displayBMWCurved(l,c,tk,rf){
     '<rect x="2" y="2" width="436" height="176" rx="12" fill="url(#bcbg'+l+')"/>');
 }
 
+/* BMW 2 Series (G42 230i, M240i) curved display, M Sport view, from the owner's photograph: white chevron scales with a peach
+   glow filling up to a bright line, a second pair of soft chevrons inside, a blue triangle lattice behind the M badge, the
+   speed and the gear, blue sweeps and white rails below. The picture is described once, as shapes in the photograph's own
+   coordinates, and drawn either as the on-page cluster or on the screen in the dash. */
+const B2S={spd:[[0,885],[80,594],[100,531],[120,470],[160,410]],X:x=>(x-803)*0.279+220,Y:y=>(y-340)*0.279,W:[[452,533,410],[290,410,596],[470,556,885]],
+  rpm:t=>[[0,885],[4,596],[Math.max(7.5,t),410]],
+  y:(T,v)=>{v=Math.max(T[0][0],Math.min(T[T.length-1][0],v));for(let i=1;i<T.length;i++)if(v<=T[i][0])return T[i-1][1]+(T[i][1]-T[i-1][1])*(v-T[i-1][0])/(T[i][0]-T[i-1][0]);return 885;},
+  edge:(y,k)=>{const W=B2S.W,a=y<=596?0:1,f=(y-W[a][2])/(W[a+1][2]-W[a][2]);return W[a][k]+(W[a+1][k]-W[a][k])*f;},
+  band:(s,y0,y1)=>{const L=[y1].concat(y1<596&&y0>596?[596]:[],[y0]),m=x=>s?1606-x:x;return L.map(y=>[m(B2S.edge(y,0)),y]).concat(L.slice().reverse().map(y=>[m(B2S.edge(y,1)),y]));}};
+const b2TachMax=rl=>rl<=7200?7500:Math.ceil((rl+400)/1000)*1000;
+const B2FILL={g:[0,885,0,410],st:[[0,'#e9a07c'],[0.1,'#fbe6da'],[0.45,'#e3c6d6'],[1,'#8fa6dc']]};
+function bmw2Art(tk,red){
+  const o=[],B=B2S,m=P=>P.map(p=>[1606-p[0],p[1]]),both=(P,q)=>[P,m(P)].forEach((p,i)=>o.push(Object.assign({p},q,i&&q.f&&q.f.g?{f:{g:[1606-q.f.g[0],q.f.g[1],1606-q.f.g[2],q.f.g[3]],st:q.f.st}}:0))),t=(t,x,y,z,q)=>o.push(Object.assign({t:''+t,x,y,z,c:'#eef2fa'},q));
+  o.push({p:[[10,350],[1596,350],[1596,975],[10,975]],f:{r:[803,830,430],st:[[0,'rgba(24,62,160,.75)'],[0.45,'rgba(14,36,104,.45)'],[1,'rgba(4,8,20,0)']]}});
+  // the blue sweeps out to the sides, each over a white rail
+  for(let i=0;i<8;i++){const e=i*13;both([[60+i*8,858],[275,858],[322,886],[470,886],[400+i*8,768+e],[330,778+e*0.9]],{f:{g:[420,860,80,860],st:[[0,'rgba(48,104,236,.2)'],[0.5,'rgba(40,84,204,.12)'],[1,'rgba(20,40,110,0)']]}});}
+  both([[65,858],[275,858],[322,886],[392,886]],{s:'#e9eefb',w:4});
+  // lattice: three sets of lines, brightest in the middle
+  const L=[[],[],[],[]],a=43,h=24.8,seg=(x,y,X,Y)=>{const d=Math.hypot(((x+X)/2-803)/285,((y+Y)/2-628)/152);if(d<1)L[Math.min(3,Math.floor(d*4))].push([[x,y],[X,Y]]);};
+  for(let i=-6;i<=6;i++)for(let j=-7;j<=7;j++){if((i+j)&1)continue;const x=803+i*a,y=628+j*h;seg(x,y,x,y+2*h);seg(x,y,x+a,y+h);seg(x,y,x+a,y-h);}
+  [0.9,0.7,0.42,0.18].forEach((k,i)=>o.push({m:L[i],s:'rgba(62,112,226,'+k+')',w:2}));
+  // soft inner chevrons: slate above, a rose glow below
+  both([[520,447],[586,447],[497,602],[456,660],[416,600]],{f:{g:[0,447,0,650],st:[[0,'rgba(38,58,92,.75)'],[1,'rgba(26,34,66,.65)']]}});
+  both([[497,602],[624,850],[553,850],[456,660]],{f:{g:[0,602,0,850],st:[[0,'rgba(58,44,84,.5)'],[0.5,'rgba(150,98,128,.8)'],[0.85,'#f3d3d6'],[1,'#d9a2a0']]}});
+  // the scales
+  both(B.band(0,885,410),{f:{g:[0,410,0,885],st:[[0,'#16233c'],[0.5,'#0b1428'],[1,'#22365e']]}});
+  const H=[];for(let y=424;y<880;y+=9)H.push([[B.edge(y,0)+4,y],[B.edge(y,1)-3,y]]);o.push({m:H,s:'rgba(120,150,210,.16)',w:2});o.push({m:H.map(m),s:'rgba(120,150,210,.16)',w:2});
+  const R=B.rpm(tk),ry=B.y(R,red/1000);if(ry>412){const n=[];for(let y=ry;y>412;y-=8)n.push([[1606-B.edge(y,0)-34,y],[1606-B.edge(y,0),y]]);
+    o.push({p:[[1606-B.edge(ry,0),ry],[1606-B.edge(ry,0)+22,ry],[1606-B.edge(412,0)+26,412],[1606-B.edge(412,0),412]],f:'rgba(214,24,36,.5)'});o.push({m:n,s:'#ff2a30',w:5});}
+  both([[533,410],[410,600],[556,885]],{s:'#8fa3c8',w:2.4});
+  both([[533,410],[452,410],[290,596],[470,885],[560,885]],{s:'#f4f7ff',w:8,glow:1});
+  both([[605,886],[680,886],[700,881]],{s:'#f0b48a',w:4});
+  [['#8cc4ff',537],['#3f63d8',558],['#e2283a',579]].forEach(([k,x])=>o.push({p:[[x,410],[x+19,410]],s:k,w:5}));[['#8cc4ff',1008],['#3f63d8',1028],['#e2283a',1048]].forEach(([k,x])=>o.push({p:[[x,411],[x+19,411]],s:k,w:5}));
+  // ticks and figures
+  const T1=[],T2=[],tick=(y,s,big)=>{const x=B.edge(y,0),q=[[x+(big?20:24),y],[x+(big?52:38),y]];(big?T1:T2).push(s?m(q):q);};
+  [0,20,40,60,80,100,120,160].forEach((v,i,A)=>{const y=B.y(B.spd,v);t(v,B.edge(y,0)-20,y+12,36,{a:'right'});if(v>0&&v<160)tick(y,0,1);if(i)tick(B.y(B.spd,(v+A[i-1])/2),0,0);});tick(B.y(B.spd,140)-15,0,0);
+  for(let i=0;i<=R[2][0];i++){const y=B.y(R,i);t(i,1606-B.edge(y,0)+20,y+12,36,{a:'left',c:i*1000>=red?'#ff6a62':'#eef2fa'});if(i)tick(y,1,1);if(i+0.5<R[2][0])tick(B.y(R,i+0.5),1,0);}
+  o.push({m:T1,s:'#fff',w:4},{m:T2,s:'#c4cfe6',w:2.6});
+  t('mph',492,398,26);t('1/min x1000',1093,398,26);
+  // M badge, unit under the speed
+  [['#6cb6f0',0],['#2f49b8',17],['#e2283a',34]].forEach(([k,d])=>o.push({p:[[772+d,493],[789+d,493],[771+d,524],[754+d,524]],f:k}));
+  o.push({p:[[814,493],[826,493],[829,511],[839,493],[850,493],[842,524],[832,524],[837,507],[827,524],[819,524],[816,507],[809,524],[797,524]],f:'#f6f8fc'});
+  t('mph',803,710,30);
+  // bottom row: range and fuel, clock, speed limit, belts, temperature and coolant
+  t('235',130,921,38,{wt:600});t('mi',190,921,28);t('0',55,948,24);t('1',236,948,24);[[70,146],[151,184]].forEach(([a,b])=>o.push({p:[[a+6,938],[b,938],[b+6,946],[a+12,946]],f:'#dfe6f4'}));o.push({p:[[190,938],[222,938],[228,946],[196,946]],f:'#59637a'});
+  t(({day:'1:39 pm',dusk:'7:31 pm',night:'10:48 pm'})[timeOfDay()],341,946,34);
+  o.push({p:[[538,882],[598,882],[598,948],[538,948]],f:'#fff'});t('SPEED',568,900,16,{c:'#111',wt:700});t('LIMIT',568,915,16,{c:'#111',wt:700});t('25',568,942,28,{c:'#111',wt:700});
+  o.push({p:[[757,918],[772,907],[800,903],[845,903],[868,908],[873,924],[868,940],[845,946],[800,946],[772,942],[757,932]],f:'#8b93a2'},{p:[[789,910],[805,907],[845,907],[852,914],[852,935],[845,942],[805,942],[789,939]],f:'#1b2130'});
+  [[808,911],[827,911],[808,927],[827,927]].forEach(([x,y])=>o.push({p:[[x,y],[x+14,y],[x+14,y+11],[x,y+11]],f:'#e8404a'}));
+  t((ambient()>=0?'+ ':'− ')+Math.abs(Math.round(ambient()))+' °F',1294,951,34);
+  o.push({p:[[1387,945],[1460,945],[1453,955],[1380,955]],f:{g:[1380,0,1460,0],st:[[0,'#3f7fd0'],[1,'#cfe0f6']]}},{p:[[1469,942],[1474,942],[1462,958],[1457,958]],f:'#fff'},{p:[[1480,945],[1545,945],[1538,955],[1473,955]],f:{g:[1473,0,1545,0],st:[[0,'#d8a0a0'],[0.45,'#e8303a'],[1,'#e8303a']]}});
+  return o;}
+function displayBMW2(l,c){
+  const rl=isNaN(+c.redline)?6500:+c.redline,tm=b2TachMax(rl);clusterMeta[l].tachMax=tm;clusterMeta[l].red=rl;
+  const X=B2S.X,Y=B2S.Y,k=0.279,defs=[],P=p=>p.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+  const F=f=>{if(typeof f==='string')return f;const id='b2g'+defs.length+l,s=f.st.map(q=>'<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>').join('');
+    defs.push(f.r?'<radialGradient gradientUnits="userSpaceOnUse" id="'+id+'" cx="'+X(f.r[0])+'" cy="'+Y(f.r[1])+'" r="'+f.r[2]*k+'">'+s+'</radialGradient>':'<linearGradient gradientUnits="userSpaceOnUse" id="'+id+'" x1="'+X(f.g[0]).toFixed(1)+'" y1="'+Y(f.g[1]).toFixed(1)+'" x2="'+X(f.g[2]).toFixed(1)+'" y2="'+Y(f.g[3]).toFixed(1)+'">'+s+'</linearGradient>');return 'url(#'+id+')';};
+  const one=q=>q.t!=null?T(X(q.x).toFixed(1),Y(q.y).toFixed(1),q.t,(q.z*k).toFixed(1),q.c,{w:q.wt||500,anchor:q.a==='left'?'start':q.a==='right'?'end':'middle'}):
+    q.m?'<path fill="none" stroke="'+q.s+'" stroke-width="'+(q.w*k).toFixed(2)+'" d="'+q.m.map(s=>'M'+P([s[0]])+'L'+P([s[1]])).join('')+'"/>':
+    q.f?'<polygon points="'+P(q.p)+'" fill="'+F(q.f)+'"/>':'<polyline points="'+P(q.p)+'" fill="none" stroke="'+q.s+'" stroke-width="'+(q.w*k).toFixed(2)+'" stroke-linejoin="round"'+(q.glow?' filter="url(#b2gl'+l+')"':'')+'/>';
+  const y0=Y(885).toFixed(2),y1=Y(410).toFixed(2),clip=id=>'<clipPath id="'+id+'"><rect id="'+id+'-r" x="0" y="'+y0+'" width="440" height="0"/></clipPath>',fill=F(B2FILL);
+  const bar=(id,n,mx,s,cl)=>'<g id="'+id+'" data-bar="'+n+'" data-max="'+mx+'" data-y0="'+y0+'" data-y1="'+y1+'" data-clip="'+cl+'-r"><polygon points="'+P(B2S.band(s,885,410))+'" fill="'+fill+'" opacity="0.92" clip-path="url(#'+cl+')"/></g>';
+  const body=bmw2Art(tm/1000,rl).map(one).join('')+bar('nd-spd-'+l,'b2s',160,0,'b2cs'+l)+bar('nd-rpm-'+l,'b2r',tm,1,'b2cr'+l)+
+    T(X(803),Y(670).toFixed(1),'0',38,'#fff',{id:'cl-mph-'+l,w:500})+T(X(803),Y(864).toFixed(1),'P',15,'#fff',{id:'cl-gear2-'+l,w:500,extra:' data-pre="D"'});
+  return svgWrap(body,defs.join('')+clip('b2cs'+l)+clip('b2cr'+l)+glowDef('b2gl'+l,0.9),'<rect x="2" y="2" width="436" height="176" rx="10" fill="#03050a"/>');}
+
 /* BMW M curved display (G87 M2, G80 M3, G82 M4, 2023+), M view: chevron speed and rev
    scales in blue and red with the level filling up the band, labels outside (speed
    0-100 in 20s then 120/160/200, revs 0-8 in red), a blue hexagon panel in the middle
@@ -7787,7 +7853,7 @@ function buildClusters(){
       venom:/venom/i,focusrs:/focus rs/i,agera:/agera|jesko/i,regera:/regera/i,lucid:/lucid/i,tesla:/tesla/i,taurus:/taurus/i,
       mazda3:/mazda ?3\b/i,miata:/miata|mx-5/i,volvo:/volvo/i,g70:/genesis g70/i,g80:/genesis g80/i,infiniti:/infiniti/i};
     let nstyle=null;
-    const EXTRA=['charger11','charger15','chall11','chall15','accord','accord9','s650','mustangD','mustang6','mustang5','camaro6','camaro5','acura17','acura21','bmwm5','bmwcurved','bmwmcurved'];
+    const EXTRA=['charger11','charger15','chall11','chall15','accord','accord9','s650','mustangD','mustang6','mustang5','camaro6','camaro5','acura17','acura21','bmwm5','bmwcurved','bmwmcurved','bmw2'];
     if(cs){if(NEWC[cs]||EXTRA.indexOf(cs)>=0)nstyle=cs;else if(cs==='bmw')nstyle='bmwmcurved';}
     else{for(const k in NEWC)if(NEWC[k].test(nm)){nstyle=k;break;}
       if(!nstyle&&isAcc)nstyle=(yr&&yr<=2017)?'accord9':'accord';
@@ -7798,7 +7864,7 @@ function buildClusters(){
       if(!nstyle&&/challenger/i.test(nm)&&yr>=2015)nstyle='chall15';
       if(!nstyle&&/camaro/i.test(nm)&&yr)nstyle=yr>=2016?'camaro6':yr>=2010?'camaro5':null;
       if(!nstyle&&/acura/i.test(nm)&&yr)nstyle=yr>=2021?'acura21':'acura17';
-      if(!nstyle&&/\bbmw\b/i.test(nm)){if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023&&/\bM[234]\b/.test(nm)||/\bM8\b/.test(nm))nstyle='bmwmcurved';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';else nstyle='bmwmcurved';}}
+      if(!nstyle&&/\bbmw\b/i.test(nm)){if(yr>=2022&&/\bm?2[34]0i\b/i.test(nm))nstyle='bmw2';else if(/\bM5\b/.test(nm))nstyle='bmwm5';else if(yr>=2023&&/\bM[234]\b/.test(nm)||/\bM8\b/.test(nm))nstyle='bmwmcurved';else if(yr>=2023||/230i/.test(nm))nstyle='bmwcurved';else nstyle='bmwmcurved';}}
     const darkCluster=!!nstyle||muscle||chevy||pony||porsche||audi||bmw||durango||vetteC8||vetteC7||lambo;
     // the Durango speedo reads to 140 mph; SRT models print 200
     const durSpd=/srt|hellcat|392/i.test(nm)?200:140;
@@ -7859,7 +7925,7 @@ function buildClusters(){
         golf:displayGolf,c6:displayC6,lincoln:displayLincoln,mazda3:displayMazda3,miata:displayMiata,volvo:displayVolvo,infiniti:displayInfiniti,g70:displayG70,g80:displayG80,
         mustangD:displayMustangDigital,mustang6:displayMustangS550,mustang5:displayMustangS197,camaro6:(a,b,cc,dd)=>displayCamaro6(a,b,cc,dd,clusterMeta[l].boosted),
         camaro5:displayCamaro5,viper:displayViper,charger11:displayCharger11,charger15:displayCharger15,chall15:displayChall15,crownvic:displayCrownVic,impala:displayImpala,chall11:displayChall11,
-        venom:displayVenom,focusrs:displayFocusRS,agera:displayAgera,regera:displayRegera,lucid:displayLucid,tesla:displayTesla,taurus:displayTaurus,acura17:displayAcura17,acura21:displayAcura21,bmwm5:displayBMWM5,bmwcurved:displayBMWCurved,bmwmcurved:displayBMWMCurved}[nstyle];
+        venom:displayVenom,focusrs:displayFocusRS,agera:displayAgera,regera:displayRegera,lucid:displayLucid,tesla:displayTesla,taurus:displayTaurus,acura17:displayAcura17,acura21:displayAcura21,bmwm5:displayBMWM5,bmwcurved:displayBMWCurved,bmwmcurved:displayBMWMCurved,bmw2:displayBMW2}[nstyle];
       const svgH=F(l,c,tk,rf);
       // the race loop updates gear / feet / slip alongside the digital speed, so
       // layouts without a digital speed still need that element (hidden)
@@ -8005,7 +8071,7 @@ function setNeedle(id,frac){const el=document.getElementById(id);if(!el)return;
   if(applyGauge(el,f))return;
   const bar=el.getAttribute('data-bar');
   if(bar){
-    const pos=bar==='spd'?bmwSpdPos(f*parseFloat(el.dataset.max||200)):bar==='mspd'?mbmwSpdPos(f*parseFloat(el.dataset.max||200)):f;
+    const pos=bar==='spd'?bmwSpdPos(f*parseFloat(el.dataset.max||200)):bar==='mspd'?mbmwSpdPos(f*parseFloat(el.dataset.max||200)):bar==='b2s'?(885-B2S.y(B2S.spd,f*160))/475:bar==='b2r'?(885-B2S.y(B2S.rpm(el.dataset.max/1000),f*el.dataset.max/1000))/475:f;
     const y0=parseFloat(el.dataset.y0),y1=parseFloat(el.dataset.y1),h=(y0-y1)*pos;
     const r=document.getElementById(el.dataset.clip);
     if(r){const up=el.dataset.tk?0:6;r.setAttribute('y',(y0-h-up).toFixed(1));r.setAttribute('height',(h+6+up).toFixed(1));
@@ -18380,12 +18446,13 @@ function stripBoard(l,et,mph,win){
    The cabin is a set of parts hung on the car's own body, so it squats, dives and rolls with it. Inside, the outer skin is
    hidden apart from what a driver sees of it (hood, fenders, rear deck, door mirrors). The gauges in the dash are the same live
    cluster the page draws: its face is painted once, then the needles and numbers are copied over every frame.
-   The 2015-23 Dodge Charger 2015-19 Ford Mustang, C6 Corvette, G87 BMW M2 and 2013-17 Viper have one; another car needs an entry in CABINS. Car units: x forward, y up, z right. */
+   The 2015-23 Dodge Charger 2015-19 Ford Mustang, C6 Corvette, G87 BMW M2, G42 230i / M240i and 2013-17 Viper have one; another car needs an entry in CABINS. Car units: x forward, y up, z right. */
 const FPV={yaw:0,pitch:-0.13,fov:60,n:0};
 const CABINS=[{id:'charger15',is:(b,n)=>b==='charger'&&(parseInt(n,10)||0)>=2015,build:cabinCharger15},
   {id:'mustang16',is:(b,n)=>{const y=parseInt(n,10)||0;return b==='mustang'&&y>=2015&&y<=2019;},build:cabinMust16},
   {id:'vette6',is:(b,n)=>/corvette/i.test(n)&&/\bc6\b/i.test(n),build:cabinVette6},
   {id:'m2g87',is:(b,n)=>/\bbmw m2\b/i.test(n)&&(parseInt(n,10)||0)>=2023,build:cabinM2},
+  {id:'bmw2g42',is:(b,n)=>/\bbmw m?2[34]0i\b/i.test(n)&&(parseInt(n,10)||0)>=2022,build:cabinM2},
   {id:'viper5',is:(b,n)=>/viper/i.test(n)&&(parseInt(n,10)||0)>=2013,build:cabinViper}];
 function fpCabin(l){if(typeof laneEmpty==='function'&&laneEmpty(l))return null;const n=LOOKOF[l]||tpCarName(l),b=carBody(l);return CABINS.find(c=>c.is(b,n))||null;}
 function fpLanes(L){return L.filter(fpCabin);}
@@ -19192,6 +19259,23 @@ function dashScreenM(l,K,p,w,h,man){
     [a,b].forEach((v,s)=>{const y=L0-(L0-L1)*v;if(v>0.002){const g=q.createLinearGradient(0,L0,0,L1);g.addColorStop(0,s?'#a00c18':'#1550d8');g.addColorStop(1,s?'#ff3a34':'#7cc0ff');poly(q,band(s,BY-1,y),g);}poly(q,[[mx(s,ox(y)-1),y],[mx(s,ox(y)+BW+2),y]],0,'#fff',2);});
     txt(q,sp,116,88,30,'#fff','center',700);txt(q,ge,332,88,28,'#fff','center',700);q.fillStyle='#fff';q.fillRect(188,81.4,74*bo,2.8);txt(q,G+' g',225,126,13);t.needsUpdate=true;};
   D.mesh=o;return D;}
+/* ---- the 230i and M240i have the same glass with the M Sport view on it ---- */
+function dashScreenB2(l,K,p,w,h){
+  const W=440,H=180,A=0.93,OY=7,S=window.QX_PHONE?1.6:2.6,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(W*S);c.height=Math.round(H*S);return c;},c=mk(),bg=mk(),x=bg.getContext('2d'),q=c.getContext('2d'),X=B2S.X,Y=B2S.Y,k=0.279;
+  const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.generateMipmaps=true;t.minFilter=TH.LinearMipmapLinearFilter;t.anisotropy=8;const o=K.add(new TH.PlaneGeometry(w,h),new TH.MeshBasicMaterial({map:t,toneMapped:false}),p);
+  const F=(g,f)=>{if(typeof f==='string')return f;const G=f.r?g.createRadialGradient(X(f.r[0]),Y(f.r[1]),0,X(f.r[0]),Y(f.r[1]),f.r[2]*k):g.createLinearGradient(X(f.g[0]),Y(f.g[1]),X(f.g[2]),Y(f.g[3]));f.st.forEach(s=>G.addColorStop(s[0],s[1]));return G;};
+  const path=(g,P)=>P.forEach((a,i)=>g[i?'lineTo':'moveTo'](X(a[0]),Y(a[1]))),xf=g=>g.setTransform(S*A,0,0,S*A,S*W*(1-A)/2,S*OY);
+  const one=(g,a)=>{if(a.t!=null){g.font=(a.wt||500)+' '+a.z*k+'px "Barlow",sans-serif';g.textAlign=a.a||'center';g.fillStyle=a.c;g.fillText(a.t,X(a.x),Y(a.y));return;}
+    g.beginPath();if(a.m)a.m.forEach(s=>path(g,s));else path(g,a.p);if(a.f){g.closePath();g.fillStyle=F(g,a.f);g.fill();}else{g.strokeStyle=a.s;g.lineWidth=a.w*k;g.lineJoin='round';if(a.glow){g.shadowColor='#9fc0ff';g.shadowBlur=3*S;}g.stroke();g.shadowBlur=0;}};
+  const el=id=>document.getElementById(id),D={key:'',sig:''},L0=Y(885),L1=Y(410);
+  const frac=(id,v)=>{const r=el(id),a=r&&r.getAttribute('height');return a!=null?clampN((+a-6)/(L0-L1),0,1):v;};
+  D.step=st=>{const cm=clusterMeta[l];if(!cm)return;const red=cm.red||6500,tm=cm.tachMax/1000,key=[tm,red,ambient(),timeOfDay()].join('|');let nw=false;
+    if(key!==D.key){D.key=key;nw=true;x.setTransform(1,0,0,1,0,0);x.fillStyle='#03050a';x.fillRect(0,0,bg.width,bg.height);xf(x);bmw2Art(tm,red).forEach(a=>one(x,a));}
+    const T=(id,z)=>{const e=el(id+l);return e?e.textContent:z;},a=frac('b2cs'+l+'-r',(885-B2S.y(B2S.spd,+(st&&st.mph)||0))/475),b=frac('b2cr'+l+'-r',(885-B2S.y(B2S.rpm(tm),(+(st&&st.rpm)||0)/1000))/475),sp=T('cl-mph-','0'),ge=T('cl-gear2-','P');
+    const sig=[a.toFixed(3),b.toFixed(3),sp,ge].join();if(sig===D.sig&&!nw)return;D.sig=sig;q.setTransform(1,0,0,1,0,0);q.drawImage(bg,0,0);xf(q);
+    [a,b].forEach((v,s)=>{if(v<0.003)return;const y=885-475*v,m=e=>s?1606-e:e;q.globalAlpha=0.92;one(q,{p:B2S.band(s,885,y),f:B2FILL});q.globalAlpha=1;one(q,{p:[[m(B2S.edge(y,0)-12),y],[m(B2S.edge(y,1)+16),y]],s:'#fff',w:6});});
+    one(q,{t:sp,x:803,y:670,z:138,c:'#fff'});one(q,{t:ge,x:803,y:864,z:54,c:'#fff'});t.needsUpdate=true;};
+  D.mesh=o;return D;}
 /* ---------- BMW M2 (G87), 2023 on, from the owner's photographs ----------
    A low pad with one long curved glass panel standing on it, carbon band and wide centre vent below, M wheel with a flat bottom,
    carbon console with the red start button and controller; six-speed lever or the short M selector. */
@@ -19206,7 +19290,7 @@ const M2G87={coupe:1,px:1,nt:1,dx:-6.5,dy:-1.1,dz:0.3,kz:0.91,hx:12.1,xr:-24,rl:
   ty:[25.95,31.2],cuts:[-7.9],hand:[],pn:[-7.8,-11,-26],ws:[12,1,27.8,4.3,34.4,26.4,13.9,4],rg:[34.5,6.5,12.9],sh:[-28,26.7,1,20.8],rs:[-19,1.6,0.86],
   keep:[[(x,y,z)=>x-18.4+3.6*Math.pow(z/19.8,2),(x,y,z)=>27.4-y],[(x,y)=>-46.5-x,(x,y)=>30-y]],bk:{top:35.9,w:21.4,ws:[27.8,26.4],rg:41.4,re:-27,yt:34.9,x0:22,xb:-9.9,z:19.8,rz:12.9}};
 function cabinM2(o,l,name){
-  const G=new TH.Group(),K=cabKit(G),M=K.M,sm=skinSm,DZ=-9.5,B=M2G87;let man=false;try{man=readCar(l).trans==='manual';}catch(e){}
+  const G=new TH.Group(),K=cabKit(G),M=K.M,sm=skinSm,DZ=-9.5,B=M2G87,B2=(/\bm?2[34]0i\b/i.exec(name||'')||[''])[0];let man=false;try{man=readCar(l).trans==='manual';}catch(e){}
   G.position.set(B.dx,B.dy,0);const GD=new TH.Group();GD.position.z=B.dz;G.add(GD);
   M.trim.color.setHex(0x1c1d1f);M.liner.color.setHex(0x191a1c);M.cloth.color.setHex(0x222327);M.insert.color.setHex(0x222326);M.stitch.color.setHex(0x7c8696);M.ringm=K.met(0xe4e8ec,0.22,0.6);
   {const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let j=0;j<8;j++)for(let i=0;i<8;i++){const w=((i+j)>>1)%2,g=x.createLinearGradient(i*8,j*8,i*8+(w?8:0),j*8+(w?0:8));g.addColorStop(0,'#1b1d20');g.addColorStop(0.5,w?'#8b9097':'#4a4d53');g.addColorStop(1,'#1b1d20');x.fillStyle=g;x.fillRect(i*8,j*8,8,8);}
@@ -19233,13 +19317,13 @@ function cabinM2(o,l,name){
   const DP=K.plane(15.5,24.3,-9.2,0.1),H=3.42;
   const right=new TH.Group();right.position.set(4.15,0,0);right.rotation.y=-0.17;DP.add(right);
   K.box(8.35,H+0.16,0.34,0.13,M.gloss,DP,0,0,-0.2);K.box(9.75,H+0.16,0.34,0.13,M.gloss,right,4.8,0,-0.2);K.box(16.4,2.2,1.4,0.3,M.panel,DP,4.4,-0.4,0.1-1.15);
-  const gauge=dashScreenM(l,K,DP,8.1,3.3,man);gauge.mesh.position.set(0,0,0.0);
+  const gauge=B2?dashScreenB2(l,K,DP,8.1,3.3):dashScreenM(l,K,DP,8.1,3.3,man);gauge.mesh.position.set(0,0,0.0);
   K.pic(9.35,3.26,1024,(x,w,h)=>{const u=h/330,t=(s,X,Y2,z,c,a,b)=>{x.font=(b||500)+' '+z*u+'px "Barlow",sans-serif';x.fillStyle=c||'#fff';x.textAlign=a||'center';x.fillText(s,X*u,Y2*u);},R=w/u;x.fillStyle='#070a12';x.fillRect(0,0,w,h);
     const bw=R*0.52;x.save();x.beginPath();x.rect(14*u,34*u,bw*u,236*u);x.clip();x.fillStyle='#1b2433';x.fillRect(0,0,w,h);x.strokeStyle='#3a4a63';x.lineWidth=5*u;for(let i=0;i<9;i++){x.beginPath();x.moveTo(i*62*u-60*u,0);x.lineTo(i*62*u+70*u,h);x.stroke();}for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,(40+i*62)*u);x.lineTo(bw*1.1*u,(10+i*62)*u);x.stroke();}
     x.fillStyle='#24506a';x.beginPath();x.moveTo(0,190*u);x.quadraticCurveTo(120*u,170*u,190*u,290*u);x.lineTo(0,290*u);x.fill();x.strokeStyle='#4aa0ff';x.lineWidth=11*u;x.lineJoin='round';x.beginPath();x.moveTo(250*u,290*u);x.lineTo(236*u,200*u);x.lineTo(330*u,150*u);x.lineTo(316*u,30*u);x.stroke();x.fillStyle='#fff';x.beginPath();x.moveTo(236*u,168*u);x.lineTo(252*u,212*u);x.lineTo(236*u,202*u);x.lineTo(220*u,212*u);x.fill();x.restore();
     const L=bw+28,P=R-L-14;x.fillStyle='#131a2a';x.fillRect(L*u,34*u,P*u,236*u);[['#7fbfff',0],['#3046b8',22],['#e2283a',44]].forEach(([c,d])=>{x.fillStyle=c;x.beginPath();x.moveTo((L+P-90+d)*u,34*u);x.lineTo((L+P-70+d)*u,34*u);x.lineTo((L+P-150+d)*u,270*u);x.lineTo((L+P-170+d)*u,270*u);x.fill();});
-    t('M SETUP',L+18,66,24,'#fff','left',700);[['ENGINE','SPORT PLUS'],['CHASSIS','SPORT'],['STEERING','COMFORT'],['BRAKE','SPORT'],['M TRACTION','4']].forEach(([a,b],i)=>{t(a,L+18,104+i*35,17,'#9fb0c8','left');t(b,L+18,121+i*35,17,'#fff','left',600);});
-    t('M2',26,24,20,'#fff','left',700);t(({day:'11:22 am',dusk:'7:31 pm',night:'10:48 pm'})[timeOfDay()],R-24,24,19,'#fff','right');t('70°',44,308,26,'#fff','center',600);t('70°',R-44,308,26,'#fff','center',600);['♪','▲','☎','⌂','❄','≡'].forEach((s,i)=>t(s,R/2-150+i*60,308,24,'#cfd8e8'));},right,4.78,0,0.012,1);
+    t(B2==='230i'?'MY MODES':'M SETUP',L+18,66,24,'#fff','left',700);[['ENGINE','SPORT PLUS'],['CHASSIS','SPORT'],['STEERING','COMFORT'],['BRAKE','SPORT'],['M TRACTION','4']].forEach(([a,b],i)=>{t(a,L+18,104+i*35,17,'#9fb0c8','left');t(b,L+18,121+i*35,17,'#fff','left',600);});
+    t(B2||'M2',26,24,20,'#fff','left',700);t(({day:'11:22 am',dusk:'7:31 pm',night:'10:48 pm'})[timeOfDay()],R-24,24,19,'#fff','right');t('70°',44,308,26,'#fff','center',600);t('70°',R-44,308,26,'#fff','center',600);['♪','▲','☎','⌂','❄','≡'].forEach((s,i)=>t(s,R/2-150+i*60,308,24,'#cfd8e8'));},right,4.78,0,0.012,1);
   // ---- vents ----
   const louvre=(p,w,h,k,fr)=>{const P=K.rr(0,0,w,h,0.3);K.plate(P,M.black,p,0.02,0.1,0);if(fr)K.ring(half(P),0.13,fr,p,0.2);for(let i=0;i<k;i++)K.box(w-0.16,0.09,0.5,0.03,M.panel,p,0,-h/2+h*(i+0.5)/k,0.16,0.45).castShadow=false;};
   [[-15.6,-1],[17,1]].forEach(([z,s])=>{const p=K.plane(15.35+swp(z)*0.7,22.55,z,0.1);louvre(p,3.0,1.75,4,M.silver);K.box(0.9,0.16,0.26,0.06,M.silver,p,0,0,0.42);});
@@ -19253,7 +19337,7 @@ function cabinM2(o,l,name){
   [-1,1].forEach(s=>{K.tube(Array.from({length:14},(_,i)=>[rx(i/13)-0.12,ry(i/13)+0.06,s*rz(i/13)]),0.17,M.ringm,null,false,8);K.grid((u,v)=>[rx(v)+12*u,ry(v),s*(rz(v)+0.18)],6,14,M.pad);});
   // ---- M steering wheel ----
   const col=K.plane(9.6,23.4,DZ,0.45,GD),SW=new TH.Group();col.add(SW);const R=4.82,rim=Array.from({length:72},(_,i)=>{const a=i/72*Math.PI*2,c=Math.cos(a),s=Math.sin(a),k=s<0?Math.pow(-s,2):0;let y=R*s;const f=-R*0.84;if(y<f+0.9){const d=f+0.9-y;y=f+0.9-0.9*(1-Math.exp(-d/0.9));}return [R*1.02*Math.sign(c)*Math.pow(Math.abs(c),1-0.24*k),y,0];});
-  K.tube(rim,0.42,M.leather,SW,true,16);{const g=Array.from({length:7},(_,i)=>{const a=Math.PI/2+(i-3)*0.03;return [R*1.02*Math.cos(a),R*Math.sin(a),0];});K.tube(g,0.45,M.red,SW,false,16);}
+  K.tube(rim,0.42,M.leather,SW,true,16);{const g=Array.from({length:7},(_,i)=>{const a=Math.PI/2+(i-3)*0.03;return [R*1.02*Math.cos(a),R*Math.sin(a),0];});if(!B2)K.tube(g,0.45,M.red,SW,false,16);}
   K.tube(rim.map(q=>[q[0]*0.918,q[1]*0.918,0.05]),0.03,M.stitch,SW,true,5);[-1,1].forEach(s=>{const g=rim.filter((_,i)=>{const a=i*5;return s>0?a>=20&&a<=50:a>=130&&a<=160;});K.tube(g,0.5,M.leather,SW,false,16);});
   {const h=K.add(new TH.LatheGeometry([[0,0.98],[1.2,0.95],[1.62,0.84],[1.88,0.6],[1.98,0.2],[1.9,-0.1]].map(p=>new TH.Vector2(p[0],p[1])),56),M.leather,SW);h.rotation.x=Math.PI/2;h.scale.set(1.04,1,1);
     const g=K.add(new TH.TorusGeometry(0.66,0.05,8,44),M.ringm,SW);g.position.z=0.98;K.pic(1.3,1.3,256,(x,w)=>{const C=w/2;x.fillStyle='#0b0c0e';x.beginPath();x.arc(C,C,C-1,0,7);x.fill();[['#1c78d0',2],['#f4f6f8',3],['#1c78d0',0],['#f4f6f8',1]].forEach(([k,q])=>{x.fillStyle=k;x.beginPath();x.moveTo(C,C);x.arc(C,C,C*0.62,q*Math.PI/2,(q+1)*Math.PI/2);x.fill();});x.strokeStyle='#dfe3e7';x.lineWidth=5;x.beginPath();x.arc(C,C,C*0.62,0,7);x.stroke();
@@ -19262,7 +19346,7 @@ function cabinM2(o,l,name){
     K.plate(q(K.smooth([[1.95,0.66],[3.1,0.76],[4.2,0.7],[4.3,-0.1],[3.9,-0.85],[2.8,-0.92],[1.9,-0.72]],50)),M.gloss,SW,0.16,0.24,0.06);K.tube(q([[2.05,-0.76],[2.8,-0.97],[3.92,-0.9],[4.36,-0.1],[4.26,0.72]]).map(p=>[p[0],p[1],0.36]),0.045,M.ringm,SW,false,6);
     K.box(2.0,0.09,0.12,0.03,M.panel,SW,s*3.1,-0.06,0.42);K.pic(2.1,1.3,256,(x,w,h)=>{x.fillStyle='#d8dce2';x.textAlign='center';x.textBaseline='middle';x.font='600 28px "Barlow",sans-serif';(s<0?[['SET',0.25,0.24],['CANCEL',0.7,0.24],['RES',0.2,0.76],['+',0.5,0.76],['−',0.8,0.76]]:[['◀',0.25,0.24],['▶',0.72,0.24],['+',0.2,0.76],['☎',0.5,0.76],['−',0.8,0.76]]).forEach(([t,a,b])=>x.fillText(t,a*w,b*h));},SW,s*3.1,-0.08,0.47,2);
     // red M1 / M2 buttons, paddles, and the split lower spoke
-    const b=K.box(0.95,0.5,0.4,0.16,M.red,SW,s*2.25,1.2,0.12,0,0,-s*0.2);K.pic(0.7,0.34,96,(x,w,h)=>{x.fillStyle='#fff';x.font='italic 800 36px "Barlow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(s<0?'M1':'M2',w/2,h/2);},b,0,0,0.29,2);
+    if(!B2){const b=K.box(0.95,0.5,0.4,0.16,M.red,SW,s*2.25,1.2,0.12,0,0,-s*0.2);K.pic(0.7,0.34,96,(x,w,h)=>{x.fillStyle='#fff';x.font='italic 800 36px "Barlow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(s<0?'M1':'M2',w/2,h/2);},b,0,0,0.29,2);}
     if(!man)uvs(K.plate(q([[2.2,1.35],[3.3,2.2],[4.0,2.05],[3.95,0.9],[3.6,0.4],[2.5,0.5]]),M.carbon,SW,-0.85,0.14,0.04),0.9);
     K.plate(q([[0.5,-1.5],[1.35,-1.5],[1.0,-4.2],[0.32,-4.2]]),M.ringm,SW,-0.06,0.36,0.08);uvs(K.plate(q([[0.66,-1.7],[1.16,-1.7],[0.88,-4.05],[0.46,-4.05]]),M.carbon,SW,0.28,0.06,0.02),0.9);});
   K.box(1.5,0.5,0.34,0.1,M.gloss,SW,0,-3.82,0.12);K.pic(0.9,0.34,128,(x,w,h)=>{[['#7fbfff',0],['#3046b8',13],['#e2283a',26]].forEach(([c,d])=>{x.fillStyle=c;x.beginPath();x.moveTo(24+d,8);x.lineTo(34+d,8);x.lineTo(24+d,h-8);x.lineTo(14+d,h-8);x.fill();});x.fillStyle='#fff';x.font='italic 800 40px "Barlow",sans-serif';x.fillText('M',64,h-9);},SW,0,-3.82,0.32,2);
@@ -19287,11 +19371,11 @@ function cabinM2(o,l,name){
   [-1,1].forEach(s=>{const z=v=>s*v*B.kz,g=new TH.Group();g.position.set(8.6,21.6,z(20.2));if(s>0)g.rotation.y=Math.PI;G.add(g);const q=P=>P.map(p=>[-s*p[0],p[1]]);
     K.tube(q([[5.6,1.7],[2,1.95],[-3,1.5],[-6.4,0.4],[-8.4,-1.6],[-4,-2.5],[2,-2.6],[4.6,-1.7],[6.2,0.2]]).map(p=>[p[0],p[1],0.05]),0.34,M.leather,g,true,10);uvs(K.plate(q(K.smooth([[5,1.3],[2,1.5],[-3,1.05],[-6,0],[-7.2,-1.4],[-4,-2],[2,-2.1],[4.2,-1.3],[5.4,0.2]],60)).slice()[s<0?'slice':'reverse'](),M.carbon,g,0,0.12,0.02),0.9);
     K.tube(q([[4.6,1.0],[3.6,0.75],[2.6,0.1],[1.7,-0.6]]).map(p=>[p[0],p[1],0.42]),0.2,M.ringm,g,false,10);K.plate(q(K.rr(3.1,0.2,2.9,1.5,0.4)),M.gloss,g,0.1,0.1,0.03);[0,1].forEach(i=>K.box(0.7,0.4,0.16,0.08,M.rubber,g,-s*(-0.4-i*1.0),0.35,0.22));
-    K.pic(1.15,0.42,160,(x,w,h)=>{x.fillStyle='#c8ced6';x.font='italic 800 50px "Barlow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('M2',w/2+14,h/2+2);[['#7fbfff',0],['#3046b8',9],['#e2283a',18]].forEach(([c,d])=>{x.fillStyle=c;x.fillRect(10+d,12,8,h-24);});},g,-s*-4.0,-0.7,0.16,2);
+    K.pic(1.15,0.42,160,(x,w,h)=>{x.fillStyle='#c8ced6';x.font='italic 800 50px "Barlow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(B2?'M':'M2',w/2+14,h/2+2);[['#7fbfff',0],['#3046b8',9],['#e2283a',18]].forEach(([c,d])=>{x.fillStyle=c;x.fillRect(10+d,12,8,h-24);});},g,-s*-4.0,-0.7,0.16,2);
     K.box(4.4,0.12,1.2,0.05,M.gloss,G,7.6,18.95,z(18.95),0.12*s);for(let i=0;i<(s<0?4:1);i++)K.box(0.72,0.26,0.6,0.1,M.panel,G,6.1+i*1.0,19.1,z(18.9),0.12*s);
     K.cyl(2.5,2.5,0.2,M.black,G,14.2,11.2,s*17.95,1);const t=K.add(new TH.TorusGeometry(2.5,0.14,8,44),M.panel,G);t.position.set(14.2,11.2,s*17.85);
     const sp=new TH.Group();sp.position.set(16.9,27.3,s*19.15);sp.rotation.set(0.42*s*-1,s>0?Math.PI:0,0);G.add(sp);K.cyl(1.05,1.12,0.2,M.gloss,sp,0,0,0,1);K.pic(1.9,1.9,128,(x,w)=>{x.fillStyle='#0b0b0c';x.beginPath();x.arc(w/2,w/2,w/2-1,0,7);x.fill();x.fillStyle='#4a4d52';for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const X=a*6.6+(b%2?3.3:0),Y=b*5.8;if(X*X+Y*Y<3300){x.beginPath();x.arc(w/2+X,w/2+Y,1.8,0,7);x.fill();}}},sp,0,0,0.12);});
-  return cabShell(o,G,K,B,{gauge,col,SW,GD,sp:true,man,lever,cop:false,head:'M2'});}
+  return cabShell(o,G,K,B,{gauge,col,SW,GD,sp:true,man,lever,cop:false,head:B2?'':'M2'});}
 /* ---- the fifth-generation Viper's gauges as solid parts ----
    One dark oval: a round 220 mph speedometer on the left, a big arched screen in a silver frame with the red rev counter and the
    snake's head, silver-edged pods either side of it, and the fuel gauge with the Viper name on the right. */
@@ -22099,7 +22183,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7b96b7f2b9';let dismissed=null;
+(function(){const V='880286aa42';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
