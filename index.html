@@ -4600,7 +4600,10 @@ function simulate(c){
         // locked once the gearbox side has caught the engine (a converter is effectively coupled at ~97%)
         /* a clutch, once caught up, is locked; a converter in first is never locked - it couples at ~97% and slips
            again (letting the revs come back up) the moment the wheels slow against it */
-        if(conv&&gear===0){if(wr*ov>=weR*0.97){weR=Math.max(weR,wr*ov);rpm=wr*ov;cplC=true;}else{rpm=weR;slip=true;cplC=false;}}
+        if(conv&&gear===0){const nG=wr*ov;
+          if(nG>=weR*0.97){   // coupled: the last few per cent of slip fade out while the revs carry on, and the engine can only slow as fast as its own weight lets it
+            weR=Math.max(nG*(1+Math.max(0,weR/nG-1)*(1-DT/0.35)),weR-6000*DT);rpm=weR;cplC=true;}
+          else{rpm=weR;slip=true;cplC=false;}}
         else if(conv||wr*ov>=weR)engLock=true;else{rpm=weR;slip=true;}
       }else if(engLock&&!conv&&c.trans!=='manual'&&gear===0&&v<12&&!coasting&&wr*ov<ls.rpm*0.7){
         // a dual-clutch that locked up while the tyres were spinning opens its clutch again when they hook,
@@ -22093,7 +22096,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='4e2e1ed901';let dismissed=null;
+(function(){const V='28b956508e';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
