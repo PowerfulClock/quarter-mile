@@ -18580,7 +18580,8 @@ function fpOuter(shell,keep,whole){const skip=m=>{const h=m.color&&m.color.getHe
       const vert=i=>{const q=I?I.getX(i):i;return A.map(k=>{const t=g.attributes[k];return Array.from(t.array.slice(q*t.itemSize,(q+1)*t.itemSize));});},at=(w,f)=>{v.set(...w[pi]).applyMatrix4(m4);return f(v.x,v.y,v.z);};
       // cut every triangle exactly along each boundary, so the edge under the windshield is clean
       const cut=(T,f)=>{const O=[];for(let a=0;a<T.length;a++){const p=T[a],q=T[(a+1)%T.length],d=at(p,f),e=at(q,f);if(d>=0)O.push(p);if((d>=0)!==(e>=0)){const t=d/(d-e);O.push(p.map((u,k)=>u.map((x,m)=>x+(q[k][m]-x)*t)));}}return O;};
-      for(let i=0;i<n;i+=3){const T=[vert(i),vert(i+1),vert(i+2)];for(const R of keep){let Q=T;for(const f of R){Q=cut(Q,f);if(Q.length<3)break;}
+      const S=keep.map(R=>R.map(f=>{const s=new Uint8Array(P.count);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);s[i]=f(v.x,v.y,v.z)>=0?1:0;}return s;}));
+      for(let i=0;i<n;i+=3){const a0=I?I.getX(i):i,a1=I?I.getX(i+1):i+1,a2=I?I.getX(i+2):i+2;let T=null;for(let r=0;r<keep.length;r++){const R=keep[r],W=S[r];if(W.some(s=>!(s[a0]|s[a1]|s[a2])))continue;let Q=T||(T=[vert(i),vert(i+1),vert(i+2)]);for(let w=0;w<R.length;w++){const f=R[w];if(W[w][a0]&W[w][a1]&W[w][a2])continue;Q=cut(Q,f);if(Q.length<3)break;}
         for(let a=1;a+1<Q.length;a++)[0,a,a+1].forEach(b=>Q[b].forEach((u,k)=>out[k].push(...u)));}}
       if(!out[pi].length)return;h=new TH.BufferGeometry();A.forEach((k,a)=>h.setAttribute(k,new TH.Float32BufferAttribute(out[a],g.attributes[k].itemSize)));}
     const m=new TH.Mesh(h,o.material);m.matrixAutoUpdate=false;m.matrix.copy(m4);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;G.add(m);});
@@ -19428,7 +19429,7 @@ const BMW34=k=>{const S4=k==='4'||k[0]==='8',S5=k==='5',S8=k[0]==='8',A=M2G87,g2
   const ra=x=>{const a=g2(x-6.5)+1.1-26,b=gn(f(x)+dx)-dy-26;return a<2?1:clampN(b/a,S8?0.88:0.94,S5?1.16:1.1);},Y=(x,y)=>y<=26?y:26+(y-26)*ra(x),P=p=>p.length>2?[f(p[0]),Y(p[0],p[1]),p[2]*w]:[f(p[0]),Y(p[0],p[1])],L=a=>a.map(P);
   const B=Object.assign({},A,{dx,dy,kz:A.kz*w,xr:f(A.xr),rl:A.rl*q,ry:A.ry*1.01,rz:A.rz*w,xt:f(A.xt),xb:S4?-10.8:-8.7,hb:Y(-9.9,34.4)-24,ae:f(A.ae),my:Y(9.2,33.5)-0.1,dm:[27.6,25.3*w],cw:22,bh:-39.5,eye:[-5,S4?31.2:31.4,-9.2],
     zs:A.zs.map(p=>[p[0]<=27?p[0]:27+(p[0]-27)*ra(0),p[1]*w]),top:x=>Y(h(x),A.top(h(x))),line:L(A.line),wsE:L(A.wsE),drE:L(A.drE),rail:L(A.rail),cIn:L(A.cIn),cOut:L(A.cOut),
-    ws:[12,1,27.8,4.3,Y(12,34.4),26.4,13.9*w,4],rg:[Y(-24,34.5),6.8,12.9*w],sh:[-31,26.7,1,21.4],keep:[A.keep[0],[(x,y)=>-51-x,(x,y)=>30-y]],W:19.9*w,hy:26.9,bk:Object.assign({},A.bk,{top:S5?37:S8?35.6:36.5,w:22,rg:46,re:-30,yt:35.4,xb:S4?-10.8:-8.7})});
+    ws:[12,1,27.8,4.3,Y(12,34.4),26.4,13.9*w,4],rg:[Y(-24,34.5),6.8,12.9*w],sh:[-31,26.7,1,21.4],keep:[[A.keep[0][0],(x,y)=>(S8?25.4:S4?25.1:25.3)-y,(x,y,z)=>Math.max(x-21,21.8-Math.abs(z))],[(x,y)=>-51-x,(x,y)=>30-y]],W:19.9*w,hy:26.9,bk:Object.assign({},A.bk,{top:S5?37:S8?35.6:36.5,w:22,rg:46,re:-30,yt:35.4,xb:S4?-10.8:-8.7})});
   if(S4)Object.assign(B,{win:A.win.map(L),cuts:[-8.8],pn:[-8.7,-11.9,f(-26)],rs:[-20.5,1.6,0.88]});
   // the sedan: short front doors, an upright pillar beside the driver's shoulder, square rear doors with a small fixed pane behind them
   else{const e=S5?1.04:1,E=a=>a.map(p=>p[0]>-12?p:[-12+(p[0]+12)*e,p[1]+(S5?0.4*skinSm(28,33,p[1]):0)].concat(p.slice(2))),fr=(a,x)=>L(a).filter(p=>p[0]>x),tail=[[-3.8,36],[-10,35.9],[-17,35.5],[-23,34.6],[-27.4,33.2],[-29.8,31.5]];
@@ -19905,8 +19906,6 @@ function cabinBMWX(o,l,name){
   loft(z=>{const b=brow(z),x=lipX(z),e=3.2*Math.pow(Math.abs(z)/HW,2);return [[29-e,25.4],[26.8-e*0.8,25.7],[23-e*0.45,25.7+b*0.2],[19.8-e*0.1,25.45+b*0.5],[x+1.9,24.9+b*0.82],[x+0.65,24.3+b],[x,23.75+b*0.98],[x+0.1,23.4+b*0.98],[x+0.9,23.25+b],[18,23.3+b]];},-HW,HW,110,54,M.pad,[42,16]);
   K.tube(Array.from({length:24},(_,i)=>{const z=GX+7.4+(HW-1.2-GX-7.4)*i/23;return [lipX(z)+1.25,24.68+brow(z),z];}),0.035,M.stitch,null,false,5);
   if(SR==='7')[[2.9,21.5,23.5,25.79,M.ringm],[2.75,21.65,23.35,25.82,M.panel]].forEach(([w,x0,x1,y,m])=>K.grid((u,v)=>[x0+(x1-x0)*u,y+(x0+(x1-x0)*u-22.5)*0.05,(v*2-1)*w],4,10,m));
-  // under the back edge of the hood, where the wipers sit
-  K.grid((u,v)=>{const q=v*2-1,a=q*q;const w=Math.min(1,u*3);return [23.4-2*a+4.6*w+8*Math.max(0,u*1.5-0.5),25.45+(B.hy-25.85)*w*(1-a)-0.75*Math.max(0,u*1.5-0.5),q*(HW+1)];},12,24,M.black);
   const F=K.plane(16.6,21,0,0.12),Y=y=>(y-21)/0.993;K.plate([[-HW,Y(16.4)],[HW,Y(16.4)],[HW,Y(22.4)],[-HW,Y(22.4)]],M.black,F,-1.4,0.3,0);
   // instrument screen inside its hood
   const DP=K.plane(15.95,23.0,GX,0.12);K.plate(rnd([[-5.2,-1.7],[-5.5,0.5],[-4.3,2.0],[4.3,2.0],[5.5,0.5],[5.2,-1.7]].reverse()),M.gloss,DP,-0.35,0.3,0);const gauge=dashScreenBX(l,K,DP,8.7,3.56);gauge.mesh.position.set(0,0.06,0.0);K.box(11,0.5,1.3,0.2,M.pad,DP,0,-1.98,0.1);
@@ -20144,7 +20143,6 @@ function cabinSQ5(o,l,name){
   // ---- upper pad and gauge hood ----
   const GX=DZ+0.1,hood=z=>sm(GX-6.9,GX-4.6,z)*sm(GX+7,GX+4.6,z),swp=z=>1.7*Math.pow(Math.max(0,Math.abs(z)-13)/7,2),lipX=z=>16.1-1.1*hood(z)+swp(z),brow=z=>0.12+1.75*hood(z)*(1-0.12*Math.pow((z-GX)/5,2));
   loft(z=>{const b=brow(z),x=lipX(z),e=3.2*Math.pow(Math.abs(z)/HW,2);return [[29-e,25.2],[26.8-e*0.8,25.5],[23-e*0.45,25.55+b*0.2],[19.8-e*0.1,25.35+b*0.5],[x+1.9,24.85+b*0.82],[x+0.65,24.25+b],[x,23.7+b*0.98],[x+0.1,23.3+b*0.98],[x+0.9,23.15+b],[18,23.2+b]];},-HW,HW,110,54,M.pad,[42,16]);
-  K.grid((u,v)=>{const q=v*2-1,a=q*q,w=Math.min(1,u*3);return [23.4-2*a+4.6*w+8*Math.max(0,u*1.5-0.5),25.3+(B.hy-25.75)*w*(1-a)-0.75*Math.max(0,u*1.5-0.5),q*(HW+1)];},12,24,M.black);
   const F=K.plane(16.6,21,0,0.12),Y=y=>(y-21)/0.993;K.plate([[-HW,Y(16.4)],[HW,Y(16.4)],[HW,Y(22.6)],[-HW,Y(22.6)]],M.black,F,-1.4,0.3,0);
   const DP=K.plane(16.0,23.15,GX,0.12),dp=rnd([[-5.3,-1.75],[-5.9,-0.2],[-4.9,1.55],[-2.6,2.15],[2.6,2.15],[4.9,1.55],[5.9,-0.2],[5.3,-1.75]].reverse());K.plate(dp,M.gloss,DP,-0.35,0.3,0);K.ring(dp,0.07,M.ringm,DP,0.04);const gauge=dashScreenSQ(l,K,DP,8.8,3.6);gauge.mesh.position.set(0,0.05,0);K.box(11,0.5,1.3,0.2,M.pad,DP,0,-2.0,0.1);
   [-1,1].forEach(s=>loft(z=>{const x=lipX(z);return [[x+0.25,23.4+brow(z)],[x+0.2,22.7],[x+0.3,21.6],[x+0.6,20.7]];},GX+s*5.8,GX+s*6.8,8,12,M.pad,[3,6]));
@@ -20204,10 +20202,32 @@ function cabinSQ5(o,l,name){
       const sp=rnd([[6.6,-6.5],[5.9,-11.4],[0.2,-12.6],[3.4,-8.6]],60),S0=s<0?sp:sp.slice().reverse();uvs(K.plate(q(S0),gr,g,-0.25,0.35,0.04),2.2);K.ring(q(S0),0.06,M.panel,g,0.12);});
     K.box(4.4,0.12,1.2,0.05,M.gloss,G,4.4,18.95,z(18.95),0.12*s);for(let i=0;i<(s<0?4:1);i++)K.box(0.72,0.26,0.6,0.1,M.panel,G,2.9+i*1.0,19.1,z(18.9),0.12*s);});
   return Object.assign(cabShell(o,G,K,B,{gauge,col,SW,GD,sp:true,man:false,lever:null,cop:false,head:''}),{oy:-B.dy});}
+/* The hood as the driver sees it. Its height is set from the sight line over the dash, so that in every car a strip of it shows and
+   never its underside; a black cowl then runs from the dash to its back edge, so there is no looking in underneath. */
+function fpHood(f,u){
+  const G=f.G,E=f.eye,v=new TH.Vector3(),dx=-G.position.x,oy=f.oy||0,m4=new TH.Matrix4(),inv=new TH.Matrix4();G.updateMatrixWorld(true);inv.copy(G.matrixWorld).invert();
+  let pad=-9;G.traverse(o=>{if(!o.isMesh||o.material.transparent||!o.geometry.attributes.position)return;const P=o.geometry.attributes.position;m4.multiplyMatrices(inv,o.matrixWorld);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);if(v.x>17&&v.x<30&&v.z>7&&v.z<10&&v.y>23.5&&v.y<27.2)pad=Math.max(pad,(v.y-E[1])/(v.x-E[0]));}});
+  // the hood's upper surface on a grid of stations
+  const nz=27,nx=84,Z=j=>-21+42*j/(nz-1),X=i=>20+i*0.5,H=new Float32Array(nz*nx).fill(-99),V=[];
+  u.children.forEach(o=>{const P=o.geometry.attributes.position,I=o.geometry.index,n=I?I.count:P.count;V.length=0;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrix);V.push([v.x+dx,v.y+oy,v.z]);}
+    for(let i=0;i<n;i+=3){const a=V[I?I.getX(i):i],b=V[I?I.getX(i+1):i+1],c=V[I?I.getX(i+2):i+2],d=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);if(Math.abs(d)<1e-7)continue;
+      const j0=Math.max(0,Math.ceil((Math.min(a[2],b[2],c[2])+21)/42*(nz-1))),j1=Math.min(nz-1,Math.floor((Math.max(a[2],b[2],c[2])+21)/42*(nz-1))),i0=Math.max(0,Math.ceil((Math.min(a[0],b[0],c[0])-20)*2)),i1=Math.min(nx-1,Math.floor((Math.max(a[0],b[0],c[0])-20)*2));
+      for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const x=X(k)-a[0],z=Z(j)-a[2],s=(x*(c[2]-a[2])-(c[0]-a[0])*z)/d,t=((b[0]-a[0])*z-x*(b[2]-a[2]))/d;if(s<-1e-6||t<-1e-6||s+t>1+1e-6)continue;const y=a[1]+(b[1]-a[1])*s+(c[1]-a[1])*t;if(y>H[j*nx+k])H[j*nx+k]=y;}}});
+  // its back edge goes to the sight line over the dash; then it is pitched until the paint beyond stands a set angle above that line
+  const at=(j,k)=>H[j*nx+k],J=[7,9,11],E0=J.map(j=>{for(let k=0;k<nx-24;k++)if(at(j,k)>14)return [X(k),at(j,k)];return null;}).filter(Boolean);let up=0,b=0,xe=28,t=0;
+  if(E0.length&&pad>-1){xe=E0.reduce((a,q)=>a+q[0],0)/E0.length;const ye=E0.reduce((a,q)=>a+q[1],0)/E0.length,L=xe-E[0];up=clampN((ye-E[1])/L,pad-0.008,pad+0.007)*L+E[1]-ye;
+    const see=b=>J.reduce((a,j)=>{let t=-9;for(let k=0;k<nx;k++)if(at(j,k)>14)t=Math.max(t,(at(j,k)+up+b*(X(k)-xe)-E[1])/(X(k)-E[0]));return a+t/J.length;},0)-pad;
+    t=see(0);while(t<0.04&&b<0.12)t=see(b+=0.003);while(t>0.052&&b>-0.06)t=see(b-=0.003);}
+  u.matrixAutoUpdate=false;u.matrix.set(1,0,0,dx, b,1,0,oy+up+b*(dx-xe), 0,0,1,0, 0,0,0,1);
+  const e=Array.from({length:nz},(_,j)=>{for(let k=0;k<nx-24;k++){const y=H[j*nx+k];if(y>14)return [X(k)+0.3,y-0.05+up+b*(X(k)-xe)];}return null;});for(let j=(nz-1)/2;j>=0;j--)if(!e[j])e[j]=e[j+1];for(let j=(nz-1)/2;j<nz;j++)if(!e[j])e[j]=e[j-1];
+  if(e[(nz-1)/2]){const P=[],I=[],S=[0,0.35,0.7,1];e.forEach((q,j)=>{const x0=Math.min(q[0]-1.5,22),y0=25.1;S.forEach(s=>P.push(x0+(q[0]-x0)*s,y0+(q[1]-y0)*Math.pow(s,1.2),Z(j)));P.push(q[0]+0.5,q[1]-3,Z(j));});const m=5;for(let j=0;j+1<nz;j++)for(let i=0;i+1<m;i++){const a=j*m+i;I.push(a,a+1,a+m,a+1,a+m+1,a+m);}
+    const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();G.add(new TH.Mesh(g,new TH.MeshStandardMaterial({color:0x0d0e10,roughness:0.92,metalness:0,side:TH.DoubleSide})));}
+  f.hoodUp=[pad,t,up,b].map(q=>+q.toFixed(3));}
 // swap the outside of a car for its cabin, or back
 function fpSet(o,l,on){
   if(!!o.fpOn===on)return;
-  if(on&&!o.fp){const nm=LOOKOF[l]||tpCarName(l),C=fpCabin(l);o.fp=C.build(o,l,nm);{const u=fpOuter(o.shell,o.fp.keep,o.fp.whole),g=o.fp.G;u.position.x=-g.position.x;u.position.y=o.fp.oy||0;g.add(u);}o.shell.add(o.fp.G);o.grp._envTex=undefined;}
+  if(on&&!o.fp){const nm=LOOKOF[l]||tpCarName(l),C=fpCabin(l);o.fp=C.build(o,l,nm);{const g=o.fp.G;o.fp.keep.map(R=>{const u=fpOuter(o.shell,[R],o.fp.whole);u.position.x=-g.position.x;u.position.y=o.fp.oy||0;return u;}).forEach((u,i)=>{if(!i)fpHood(o.fp,u);g.add(u);});}o.shell.add(o.fp.G);o.grp._envTex=undefined;}
   o.fpOn=on;
   if(on)o.fpHid=o.shell.children.filter(c=>c!==o.fp.G&&c.visible);
   (o.fpHid||[]).forEach(c=>c.visible=!on);o.fp.G.visible=on;
@@ -22892,7 +22912,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='217f4753ce';let dismissed=null;
+(function(){const V='ecaac24971';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
