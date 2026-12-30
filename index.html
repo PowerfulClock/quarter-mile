@@ -4466,7 +4466,7 @@ function simulate(c){
   const Kc=stallRpm/Math.sqrt(Math.max(30,torqueAt(cT,stallRpm)));   // converter capacity factor, from its stall speed
   // traction control and electronic launch control only exist on cars from the mid-90s on; before that it's all the driver
   const yrC=parseInt(c.name,10)||2020,hasTC=yrC>=1996||isEV;
-  const cvOld=cvSlips(c)&&!isEV,cvS={k:1.03,m:1};let cvTe=0;   // an older automatic's converter, still slipping above first
+  const cvOld=cvSlips(c)&&!isEV,cvS={k:rolling?1.005:1.03,m:1};let cvTe=0;   // an older automatic's converter, still slipping above first
   let engLock=!cplOn,cplT=0,dumpK=1,Te0=0,cplC=false,mTgt=0;const lcGoverned0=(c.launch==='lc'&&!rolling&&hasTC);
   let weR=!cplOn?0:(c.launch==='none'?(conv?800:1500):ls.rpm);
   /* Held against the brakes, a converter loads the engine: it can't be held above the speed where the converter
@@ -4519,14 +4519,17 @@ function simulate(c){
   const CVT_RATE=2600;                        // rpm per second the ratio controller can add
   // real calibrations hold a few hundred rpm under the power peak (belt life, noise)
   const cvtTgt=Math.min(c.redline*0.95,peakPowerRpm(c)*(({sport:0.97,track:0.99,corsa:0.99,drag:0.99})[c.mode]||0.92));
-  let cvtCmd=rolling?Math.max(1600,Math.min(cvtTgt,2200)):(plainLaunch?850:stallRpm);
+  let cvtCmd=rolling?Math.max(1300,Math.min(cvtTgt,2200,v/r*30/Math.PI*c.gears[0]*c.fd)):(plainLaunch?850:stallRpm);
   /* eCVT: the engine is decoupled from the wheels, the generator spins it up to its
      working rpm (~half a second), and the output is capped at the system rating. */
-  let ecvtRpm=rolling?2000:0;   // from rest the engine is off: the car leaves on its motor while the generator cranks it
+  let ecvtRpm=rolling?1800:0;   // from rest the engine is off: the car leaves on its motor while the generator cranks it
   const cEng=Object.assign({},c,{hybHp:0,hybTq:0});   // engine-only torque for the eCVT
   const sysW=((c.sysHp||(c.hp+(c.hybHp||0)*0.65)))*745.7;
   let omega=rolling?v/r:0,tcCut=0;
   const TC=tcuActive(c),TP=/formula 1|\bc38\b/i.test(c.name||'')?TCU.drag:(TCU[c.mode]||TCU.normal);   // F1: always flat-out race strategy
+  /* A rolling start carries on from a cruise: the foot takes about a fifth of a second to go down, and the converter lets
+     the revs climb away from the gearbox as the engine pulls, instead of starting out at its stall speed. */
+  let tipIn=1,rollUp=0;
   let gear=rolling?(c.startGear!=null?c.startGear:bestGearFor(c,c.startMph)):0;
   // TCU state: last shift time, the engine-speed rate it sees, the grip it believes in, a pending kickdown
   let tcLast=-9,tcRpmPrev=null,tcRate=0,tcN=m*G*(c.drive==='rwd'?rf:c.drive==='fwd'?ff:1),tcMu=mu,tcKd=0,tcKdG=-1;
@@ -4591,6 +4594,7 @@ function simulate(c){
     }
     if(plainLaunch&&!coasting)flareNow=Math.min(flareTop,flareNow+4000*DT);
     const stallNow=plainLaunch?flareNow:stallRpm;
+    if(rolling&&!isEV)tipIn=coasting?1:Math.min(1,0.12+t/0.22);
     if(cplOn){
       if(!engLock&&!coasting){
         // locked once the gearbox side has caught the engine (a converter is effectively coupled at ~97%)
@@ -4604,7 +4608,11 @@ function simulate(c){
         engLock=false;weR=Math.max(900,wr*ov);rpm=weR;slip=true;}
     }else{
     if(!rolling&&!coasting&&v<0.5&&c.launch!=='none'&&!isEV){rpm=Math.max(rpm,ls.rpm);slip=true;}
-    if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rpm<stallNow&&!coasting&&!(cvOld&&gear>0)){
+    if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rolling&&!coasting&&!(cvOld&&gear>0)){
+      const up=rpm<stallNow?(stallNow-rpm)*(0.9+0.1*rpm/stallNow):0;   // how far above the gearbox the converter would hold the engine
+      rollUp+=Math.max(-9000*DT,Math.min(5000*DT*tipIn,up-rollUp));
+      if(rollUp>1){mult=1+(c.stall-1)*Math.pow(Math.max(0,1-rpm/stallNow),1.6)*Math.min(1,rollUp/Math.max(1,up));rpm+=rollUp;slip=true;}
+    }else if(!isEV&&!isECVT&&(c.trans==='auto'||isBeltCVT)&&rpm<stallNow&&!coasting&&!(cvOld&&gear>0)){
       const sr=rpm/stallNow;mult=1+(c.stall-1)*Math.pow(1-sr,1.6);
       rpm=(rpm>stallNow*0.6)?stallNow+(rpm-stallNow)*0.25:stallNow;slip=true;
     }else if(!isEV&&!isCVT&&c.trans!=='auto'&&gear===0&&!rolling&&!coasting){
@@ -4707,8 +4715,8 @@ function simulate(c){
     const gB=(c.gearBoost&&c.gearBoost[gear]!=null)?c.gearBoost[gear]:1;
     let eng0=(na0+(full0-na0)*Math.min(1,boost)*gB)*MD.powerMul;
     if(c.gearTq&&c.gearTq[gear]!=null)eng0=Math.min(eng0,c.tq*c.gearTq[gear]*MD.powerMul);
-    cvTe=eng0*pf*thr;
-    let driveF=(eng0*pf*mult*ov*c.eff*1.35582)/r;   // ov, so the CVT's live ratio is used
+    cvTe=eng0*pf*thr*tipIn;
+    let driveF=tipIn*(eng0*pf*mult*ov*c.eff*1.35582)/r;   // ov, so the CVT's live ratio is used
     if(cplOn&&!engLock&&!coasting&&!cplC){
       cplT+=DT;
       let Te=(weR>=c.redline*0.995)?0:eng0*pf*thr;         // lb-ft at the crank; the limiter cuts it at redline
@@ -22085,7 +22093,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='f23d233573';let dismissed=null;
+(function(){const V='4e2e1ed901';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
