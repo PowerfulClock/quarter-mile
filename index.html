@@ -885,6 +885,8 @@ html.qx-phone footer{font-size:14px;margin-top:20px}
     <select id="gfxScale" title="Auto drops the resolution when frames run long and climbs back when there is headroom">
       <option value="auto" selected>Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option>
     </select>
+    <label for="gfxCap">FRAME LIMIT</label>
+    <select id="gfxCap" title="Fewer frames a second means less heat and fan noise. Only makes a difference on screens faster than 60 Hz"><option value="60" selected>60</option><option value="120">120</option><option value="0">Unlimited</option></select>
     <label class="qx-chk" for="gfxFps"><input type="checkbox" id="gfxFps"> FPS</label>
     <button type="button" id="fsBtn" title="Full-screen view">Full screen</button>
     <label for="followMode" id="followLbl">FOLLOW</label>
@@ -8736,9 +8738,12 @@ function fxShadowChunk(){
         float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(g),sin(g))*r*fxTx));if(z<shadowCoord.z){fxB+=z;fxC+=1.0;}}
       float fxK=shadowRadius==1.0?220.0:shadowRadius,fxM=shadowRadius==1.0?6.0:12.0;
       if(fxC>0.5){float fxR=clamp((shadowCoord.z-fxB/fxC)*fxK,1.3,fxM);shadow=0.0;       // nothing in the way: lit, and done
+      for(int i=0;i<8;i++){float f=float(i)*3.8,r=sqrt((f+0.5)/28.0)*fxR,g=fxA+f*2.39996;
+        shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(g),sin(g))*r*fxTx,shadowCoord.z);}
+      if(shadow<0.5)shadow=0.0;else if(shadow>7.5)shadow=1.0;else{shadow=0.0;        // all eight agree: well inside, or well outside
       for(int i=0;i<28;i++){float f=float(i),r=sqrt((f+0.5)/28.0)*fxR,g=fxA+f*2.39996;
         shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(g),sin(g))*r*fxTx,shadowCoord.z);}
-      shadow=smoothstep(0.03,0.97,shadow/28.0);}
+      shadow=smoothstep(0.03,0.97,shadow/28.0);}}
     `+s.slice(b);}
 const FX_HEAD=`
 varying vec3 vFxV;
@@ -8819,8 +8824,13 @@ function fxLightsChunk(){let c=TH.ShaderChunk.lights_fragment_begin;const a=c.in
 		if(FX_RT_ON<0.5&&directLight.visible&&receiveShadow){vec3 q=abs(vDirectionalShadowCoord[1].xyz-0.5)*2.0;float e=smoothstep(0.99,0.9,max(q.x,max(q.y,q.z)));
 			directLight.color*=e>=1.0?${sh(1)}:e<=0.0?${sh(0)}:mix(${sh(0)},${sh(1)},e);}
 		#else
-		if(FX_RT_ON<0.5||NUM_DIR_LIGHT_SHADOWS!=2)`+old+`
+		#if NUM_DIR_LIGHT_SHADOWS != 2
+		`+old+`
+		#endif
 		#endif`+c.slice(b+1);
+  // the second sun lights nothing (it only carries the sharp shadow picture), so no pixel spends time on it
+  {const i=c.indexOf('RE_Direct( directLight, geometry, material, reflectedLight );',c.indexOf('UNROLLED_LOOP_INDEX == 0')),t='RE_Direct( directLight, geometry, material, reflectedLight );';
+   if(i>0)c=c.slice(0,i)+'\n#if !(defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2 && UNROLLED_LOOP_INDEX == 1)\n'+t+'\n#endif\n'+c.slice(i+t.length);}
   c=c.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );\n#if UNROLLED_LOOP_INDEX == 0 && defined( FX_RT )\nif(rtOn>0.5)directLight.color*=rtVs.x;\n#endif');
   return c.replace('getPointDirectLightIrradiance( pointLight, geometry, directLight );','getPointDirectLightIrradiance( pointLight, geometry, directLight );\n#ifdef FX_RT\nif(rtOn>0.5)directLight.color*=rtVs.y;\n#endif');}
 // after the lights: light through leaves, rims, caustics, reflections
@@ -8924,7 +8934,11 @@ function fxPlanar(scene,cam,y,hide,o){
   catch(err){console.warn('planar reflection off:',err);FX.noPl=true;}
   R.setRenderTarget(old);R.shadowMap.autoUpdate=au;hide.forEach((m,n)=>m.visible=vis[n]);}
 /* what each piece of the drag scene is made of; run after the road or strip is rebuilt */
-function fxTagStage(){if(!FX.on||!scene)return;
+// cars and cabin first, then scenery, then the ground, the sky last: what is hidden behind something nearer is never painted
+function drawOrder(){if(!scene)return;const set=(o,n)=>{const m=o&&o.material;if(m&&!Array.isArray(m)&&!m.transparent&&m.depthWrite&&m.depthTest&&(o.renderOrder===0||o._dro)){o.renderOrder=n;o._dro=1;}};
+  [scene._scenery,scene._strip,scene._barriers].forEach(g=>g&&g.traverse(o=>{if(o.isMesh)set(o,/grass|soil/.test(o.userData.fx||'')?5:o.userData.fx?4:3);}));
+  set(roadMesh,4);(scene._shoulder||[]).forEach(m=>set(m,5));set(scene._orch,6);set(scene._field,6);set(scene._sky,9);}
+function fxTagStage(){drawOrder();if(!FX.on||!scene)return;
   fxKind(scene._orch.material,'soil');fxKind(scene._field.material,'grass');fxKind(roadMesh.material,'road');scene._shoulder.forEach(m=>fxKind(m.material,'soil'));
   [scene._scenery,scene._strip,scene._barriers].forEach(g=>g&&g.traverse(o=>{if(!o.isMesh||!o.material||o.material.fxK)return;const m=o.material,t=o.geometry.type;
     if(o.isInstancedMesh&&/Sphere|Icosa|Cone/.test(t))fxKind(m,'leaf');
@@ -8936,8 +8950,8 @@ function fxStage(){if(!FX.on)return;fxSetQ(RT.on?2:{off:0,low:1,high:2}[GFX.deta
 function fxStageMirror(){if(!FX.on||!FX.q)return;
   const hide=[roadMesh];if(scene._strip)scene._strip.traverse(o=>{if(o.userData.fx)hide.push(o);});
   fxPlanar(scene,cam,0.002,hide,{srgb:true,far:900,max:window.QX_PHONE?384:720});}
-const GFX={rt:'off',refl:'high',shadow:'high',scale:'auto',fps:false,detail:window.QX_PHONE?'low':'high'};
-try{const g=JSON.parse(localStorage.getItem('qmGfx')||'null');if(g)Object.assign(GFX,g);else if(window.QX_PHONE)GFX.refl='low';}catch(e){if(window.QX_PHONE)GFX.refl='low';}
+const GFX={v:2,cap:'60',rt:'off',refl:'high',shadow:'high',scale:'auto',fps:false,detail:window.QX_PHONE?'low':'high'};
+try{const g=JSON.parse(localStorage.getItem('qmGfx')||'null');if(g){if(g.v!==2){g.rt='off';g.v=2;}Object.assign(GFX,g);}else if(window.QX_PHONE)GFX.refl='low';}catch(e){if(window.QX_PHONE)GFX.refl='low';}
 const ENV={rt:null,cam:null,n:0,size:0,scene:null};
 const reflK=()=>RT.on?'high':GFX.refl,envSize=()=>RT.on?512:GFX.refl==='high'?256:128;
 function envSetup(){
@@ -8946,27 +8960,42 @@ function envSetup(){
   if(!ENV.rt||ENV.size!==size){if(ENV.rt)ENV.rt.dispose();
     ENV.rt=new TH.WebGLCubeRenderTarget(size,{format:TH.RGBAFormat,generateMipmaps:true,minFilter:TH.LinearMipmapLinearFilter,encoding:TH.sRGBEncoding});ENV.size=size;
     if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=null;}
-  if(!ENV.cam||ENV.scene!==scene){if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=new TH.CubeCamera(0.5,420,ENV.rt);scene.add(ENV.cam);ENV.scene=scene;ENV.n=0;}
+  if(!ENV.cam||ENV.scene!==scene){if(ENV.cam&&ENV.cam.parent)ENV.cam.parent.remove(ENV.cam);ENV.cam=new TH.CubeCamera(0.5,420,ENV.rt);scene.add(ENV.cam);ENV.scene=scene;ENV.n=0;ENV.ok=false;}
   return true;}
 function envApply(tex){const k=1;
   Object.values(carObj||{}).forEach(o=>{if(!o||!o.grp||o.grp._envTex===tex)return;o.grp._envTex=tex;
     o.grp.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(!m||!m.isMeshStandardMaterial||m.userData.ownEnv)return;
       if(m.envMap!==tex){m.envMap=tex;m.needsUpdate=true;}m.envMapIntensity=k*(m.metalness>0.5?1:0.7);});});});}
+// draw the next n sides of the surroundings; the blurred copies are made once a round is complete
+function envFaces(n){const R=rend,rt=ENV.rt,old=R.getRenderTarget(),C=ENV.cam;if(n===6)ENV.f=0;C.updateMatrixWorld(true);
+  try{for(let i=0;i<n;i++){const f=(ENV.f||0)%6;rt.texture.generateMipmaps=f===5;R.setRenderTarget(rt,f);R.__r0(scene,C.children[f]);ENV.f=f+1;}if(n===6)ENV.ok=true;}
+  finally{rt.texture.generateMipmaps=true;R.setRenderTarget(old);}}
 function envUpdate(){
   if(reflK()==='off'){if(ENV.rt)envSetup();return;}
   if(!ENV.cam||ENV.scene!==scene||ENV.size!==envSize()){if(!envSetup())return;}
   const cars=Object.values(carObj||{}).filter(o=>o&&o.grp&&o.grp.parent===scene);if(!cars.length)return;
-  if((ENV.n++%(reflK()==='high'?2:5))===0){
+  const hi=reflK()==='high',now=performance.now(),cx0=cars[0].grp.position.x,full=!ENV.at||!ENV.ok||now-ENV.at>(PACE.on?1500:120)||Math.abs(cx0-ENV.x)>12||ENV.tod!==_todState;
+  ENV.at=now;ENV.x=cx0;ENV.tod=_todState;ENV.n++;
+  if(full||hi||ENV.n%2===0){
     let x=0,y=0,z=0;cars.forEach(o=>{x+=o.grp.position.x;y+=o.grp.position.y;z+=o.grp.position.z;});x/=cars.length;y/=cars.length;z/=cars.length;
     const vis=cars.map(o=>o.grp.visible);cars.forEach(o=>o.grp.visible=false);
     const sky=scene._sky,ss=sky?sky.scale.x:1,sp=sky?sky.position.clone():null;
     if(sky){sky.scale.setScalar(380/1500);sky.position.set(x,0,z);}
     const au=rend.shadowMap.autoUpdate;rend.shadowMap.autoUpdate=false;
     ENV.cam.position.set(x,y+1.0,z);
-    try{ENV.cam.update(rend,scene);}catch(e){console.warn('reflections off:',e);GFX.refl='off';}
+    try{envFaces(full?6:hi?2:1);}catch(e){console.warn('reflections off:',e);GFX.refl='off';}
     rend.shadowMap.autoUpdate=au;if(sky){sky.scale.setScalar(ss);sky.position.copy(sp);}
     cars.forEach((o,i)=>o.grp.visible=vis[i]);}
   envApply(ENV.rt?ENV.rt.texture:null);}
+/* frame limit: the screen may refresh 144 or 240 times a second, but every picture costs power and heat. Frames are
+   left out evenly (every 2nd, 3rd... refresh), so movement stays as steady as the screen itself. */
+const PACE={last:0,prev:0,gaps:[],r:0,every:1};
+function paced(set,cb){const go=now=>{
+  const g=now-PACE.prev;PACE.prev=now;if(g>1&&g<60){PACE.gaps.push(g);if(PACE.gaps.length>=40){const q=PACE.gaps.sort((a,b)=>a-b);PACE.r=q[10];PACE.gaps=[];}}
+  const cap=+GFX.cap||0,r=PACE.r;PACE.every=cap&&r?Math.max(1,Math.floor(1000/cap/r+0.35)):1;
+  if(PACE.every>1&&now-PACE.last<(PACE.every-0.5)*r){set(requestAnimationFrame(go));return;}
+  PACE.last=now;PACE.on=true;try{cb(now);}finally{PACE.on=false;}};
+  set(requestAnimationFrame(go));}
 const FPSM={t:0,n:0,last:0};
 function fpsTick(){const el=document.getElementById('qxFps');if(!el)return;if(!GFX.fps){el.hidden=true;return;}
   const now=performance.now(),gap=FPSM.last?now-FPSM.last:0;FPSM.last=now;
@@ -18483,8 +18512,8 @@ function initStage(){
        AQ.lo=RT.on?Math.min(0.5,AQ.floor):AQ.floor;if(AQ.last){const dt=now-AQ.last;if(dt<(RT.on&&window.__racing?1500:250)){AQ.acc+=dt;AQ.n++;}}AQ.last=now;
        if(rend.__fixedRatio){AQ.n=0;AQ.acc=0;}
        if(AQ.n>=(RT.on&&AQ.acc>AQ.n*30?12:45)){const avg=AQ.acc/AQ.n;AQ.acc=0;AQ.n=0;let pr=rend.getPixelRatio();
-         if(avg>23&&pr>AQ.lo+0.01){rend.setPixelRatio(Math.max(AQ.lo,pr-0.25));AQ.good=0;}
-         else if(avg<18.5&&pr<AQ.cap-0.01){if(++AQ.good>=6){rend.setPixelRatio(Math.min(AQ.cap,pr+0.25));AQ.good=0;}}
+         if(avg>Math.max(23,PACE.every*PACE.r*1.35)&&pr>AQ.lo+0.01){rend.setPixelRatio(Math.max(AQ.lo,pr-0.25));AQ.good=0;}
+         else if(avg<Math.max(18.5,PACE.every*PACE.r*1.1)&&pr<AQ.cap-0.01){if(++AQ.good>=6){rend.setPixelRatio(Math.min(AQ.cap,pr+0.25));AQ.good=0;}}
          else AQ.good=0;}
        return r0(sc,cm);};}
     rend.shadowMap.enabled=true;rend.shadowMap.type=TH.PCFSoftShadowMap;setTimeout(()=>{try{applyGfx();}catch(e){}},0);
@@ -21122,11 +21151,18 @@ function drawStage(st){
   audio3D();
 }
 // the wide shadow picture moves in whole pixels of its own, so still edges don't crawl; the sharp one closes in on the cars in view
+// the cabin's knobs, stalks and fingers: their shadows fall inside the sharp picture, so the wide one skips them
+function fpSmall(mode){if(mode!=='fp')return [];const o=Object.values(carObj).find(o=>o&&o.fpOn&&o.fp);if(!o)return [];const f=o.fp;
+  if(!f.small){f.small=[];const v=new TH.Vector3();f.G.updateMatrixWorld(true);f.G.traverse(m=>{if(!m.isMesh||!m.castShadow||!m.geometry)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+    m.getWorldScale(v);if(m.geometry.boundingSphere.radius*Math.max(v.x,v.y,v.z)<0.3)f.small.push(m);});}
+  return f.small;}
 function sunPlace(x,mode){
   const s=scene._sun,b=scene._sun2,y=_todState==='dusk'?16:90,put=(l,x,h,z)=>{l.position.set(x-60,y+h,z+40);l.target.position.set(x,h,z);l.target.updateMatrixWorld();l.updateMatrixWorld();};
   const size=c=>(c.right-c.left)/s.shadow.mapSize.x,g=size(s.shadow.camera),D=new TH.Vector3(-60,y,40).normalize(),R=new TH.Vector3(0,1,0).cross(D).normalize(),V=D.clone().cross(R);
   const a=x*R.x,c=x*V.x;put(s,x,0,0);{const da=Math.round(a/g)*g-a,dc=Math.round(c/g)*g-c,o=R.clone().multiplyScalar(da).addScaledVector(V,dc);s.position.add(o);s.target.position.add(o);s.target.updateMatrixWorld();}
   s.shadow.radius=279*0.022/g;
+  if(!s._small){s._small=[];[[s,false],[b,true]].forEach(([l,v])=>{if(!l)return;const S=l.shadow,u=S.updateMatrices;S.updateMatrices=function(...a){for(const m of s._small)m.castShadow=v;return u.apply(this,a);};});}
+  s._small=b&&b.visible?fpSmall(mode):[];
   if(!b||!b.visible)return;
   const P=Object.values(carObj).filter(o=>o&&o.grp&&o.grp.parent===scene).map(o=>o.grp.position);let cx=x,cz=0,h=12;
   if(P.length){const q=P.slice().sort((a,b)=>a.distanceToSquared(cam.position)-b.distanceToSquared(cam.position)),n=q[0];let x0=n.x,x1=n.x,z0=n.z,z1=n.z;
@@ -21775,7 +21811,7 @@ function dynoBuildScene(){
   const floor=new TH.Mesh(new TH.PlaneGeometry(24,16),new TH.MeshStandardMaterial({map:ft,roughness:0.88,metalness:0.0}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
   const room=new TH.Mesh(new TH.BoxGeometry(24,6.2,16),new TH.MeshStandardMaterial({color:0x8d939b,roughness:0.95,side:TH.BackSide}));room.position.y=3.1;sc.add(room);
-  const band=new TH.Mesh(new TH.BoxGeometry(23.9,1.1,15.9),new TH.MeshStandardMaterial({color:0x2c3a52,roughness:0.9,side:TH.BackSide}));band.position.y=0.55;sc.add(band);
+  const band=new TH.Mesh(new TH.BoxGeometry(23.9,1.1,15.9),new TH.MeshStandardMaterial({color:0x2c3a52,roughness:0.9,side:TH.BackSide}));band.position.y=0.552;sc.add(band);
   for(let x=-8;x<=8;x+=4)for(const z of [-3,3]){const lp=new TH.Mesh(new TH.BoxGeometry(1.4,0.06,0.35),new TH.MeshBasicMaterial({color:0xf6f8ff}));lp.position.set(x,6.1,z);sc.add(lp);}
   // yellow safety lines round the dyno bay
   const yl=mat(0xe8c21a,0.6);[[-1,0],[1,0]].forEach(([s])=>{const b=new TH.Mesh(new TH.BoxGeometry(9,0.012,0.12),yl);b.position.set(0,0.006,s*2.1);sc.add(b);});
@@ -21968,7 +22004,7 @@ function runDyno(){
     const vo=voices.A;if(vo){const sh=s.gear!==prevGear;prevGear=s.gear;vo.update(s.rpm,s.thr,s.boost,0,sh||s.shift,mph);}
     if(now-DYNO.lastDraw>50||s.phase==='done'){DYNO.lastDraw=now;dynoSheet(run,i,s);}
     dynoView(t);fitStage(DYNO.cam);rend.render(DYNO.scene,DYNO.cam);audio3D();
-    if(t<run.end+0.1)DYNO.anim=requestAnimationFrame(frame);
+    if(t<run.end+0.1)paced(i=>DYNO.anim=i,frame);
     else{window.__racing=false;stopVoices();dynoSheet(run,run.S.length,run.S[run.S.length-1]);
       if(typeof RC!=='undefined'&&RC.dynoPending){RC.dynoCar=RC.dynoPending.car;RC.dynoSig=RC.dynoPending.sig;RC.dynoWhp=run.pk.hp;RC.dynoPending=null;RC.perf=null;if(RC.on)rcRender();}
       const tot=combinedHp(c),loss=(1-run.pk.hp/tot)*100;
@@ -21977,7 +22013,7 @@ function runDyno(){
         run.pk.tq.toFixed(1)+' lb-ft @ '+Math.round(run.pk.tqRpm).toLocaleString()+' rpm (SAE, gear '+(run.gear+1)+'). Rated '+(c.hybHp>0?Math.round(tot)+' hp combined ('+Math.round(c.hp)+' hp engine + electric motors)':Math.round(c.hp)+' hp at the crank')+' → '+loss.toFixed(1)+'% lost through the drivetrain.'+
         (run.boosted&&!(c.hybHp>0)?' Forced induction: '+run.pk.psi.toFixed(1)+' psi peak boost adds '+(run.pk.hp-run.pk.na).toFixed(0)+' whp over the same engine without boost ('+run.pk.na.toFixed(0)+' whp).':'');}
   };
-  DYNO.anim=requestAnimationFrame(frame);
+  paced(i=>DYNO.anim=i,frame);
 }
 
 /* ===================== REAL CUSTOMIZATION =====================
@@ -22844,9 +22880,9 @@ document.getElementById('runBtn').addEventListener('click',()=>{
       if(vo&&hybOf(c))vo.hybrid(rpm,hybSnd(c,{omega:mph/MPH_PER_MS/((c.tireD*0.0254)/2),rpm,mk:rpm<300?mph*0.6:mph*0.05,gk:0,eo:rpm>300?1:0,gear:gearIdx},mph));
     });
     const st={total:D};lanes.forEach(l=>st[l]=stageState[l]);drawStage(st);
-    anim=requestAnimationFrame(stageFrame);
+    paced(i=>anim=i,stageFrame);
   }
-  anim=requestAnimationFrame(stageFrame);
+  paced(i=>anim=i,stageFrame);
 
   function beginRace(){
     if(dig){
@@ -22960,10 +22996,10 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         document.getElementById('treeMsg').textContent='TIMER  '+Math.min(t,lastEt).toFixed(2)+' s';}
       // results come up as soon as every car has crossed the stripe; the braking keeps playing behind them
       if(!slipShown&&lanes.every(l=>t>=res[l].et+0.4)){slipShown=true;showSlipN(res,lanes);}
-      if(!done&&t<200)anim=requestAnimationFrame(frame);
+      if(!done&&t<200)paced(i=>anim=i,frame);
       else{window.__racing=false;stopVoices();if(!slipShown){slipShown=true;showSlipN(res,lanes);}}
     }
-    window.__racing=true;anim=requestAnimationFrame(frame);
+    window.__racing=true;paced(i=>anim=i,frame);
   }
 });
 function slipHtml(r){
@@ -23538,7 +23574,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7f961b837e';let dismissed=null;
+(function(){const V='0949f9c628';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
@@ -23852,7 +23888,7 @@ window.qxOpenGarage=gxOpen;
 </nav>
 <script>
 /* graphics settings (from Back Roads): remembered in this browser */
-(function(){const ids={gfxRT:'rt',gfxRefl:'refl',gfxShadow:'shadow',gfxScale:'scale',gfxDetail:'detail'};
+(function(){const ids={gfxRT:'rt',gfxRefl:'refl',gfxShadow:'shadow',gfxScale:'scale',gfxDetail:'detail',gfxCap:'cap'};
   Object.entries(ids).forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;el.value=GFX[k];
     el.addEventListener('change',()=>{GFX[k]=el.value;try{localStorage.setItem('qmGfx',JSON.stringify(GFX));}catch(e){}try{applyGfx();}catch(e){}if(typeof orbitIdleRedraw==='function')orbitIdleRedraw();});});
   const f=document.getElementById('gfxFps');if(f){f.checked=!!GFX.fps;f.addEventListener('change',()=>{GFX.fps=f.checked;try{localStorage.setItem('qmGfx',JSON.stringify(GFX));}catch(e){}if(!f.checked){const el=document.getElementById('qxFps');if(el)el.hidden=true;}});}})();
