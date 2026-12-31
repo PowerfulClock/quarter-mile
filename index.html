@@ -19068,8 +19068,8 @@ function dashGaugesChal(l,K,F,gx,gy,O,srt){
     x.strokeStyle='#e2262a';x.lineWidth=0.018*u;x.beginPath();x.arc(C,C,1.335*u,0,7);x.stroke();
     if(red<1){x.strokeStyle='#ff2c22';x.lineWidth=0.36*u;x.globalAlpha=0.8;x.beginPath();x.arc(C,C,1.135*u,(CA(red)-90)*rad,(CA(1)-86)*rad);x.stroke();x.globalAlpha=1;}
     const k=rpm?10:4,m=n*k;for(let i=0;i<=m;i++){const b=i%k===0,h=i%(k/2)===0,a=CA(i/m);x.strokeStyle='#fff';x.lineWidth=(b?0.034:h?0.022:0.013)*u;x.beginPath();x.moveTo(...dir(a,(b?0.9:h?0.86:0.82)*u,C));x.lineTo(...dir(a,0.73*u,C));x.stroke();}
-    const put=(t,a,r,z,col,w)=>{const p=dir(a,r*u,C);x.save();x.translate(p[0],p[1]);x.rotate(a*0.62*rad);x.transform(1,0,-0.16,1,0,0);g15Text(x,t,0,0,z*u,col,w*u);x.restore();};
-    for(let i=0;i<=n;i++){const t=String(lab(i));put(t,CA(i/n),1.12,rpm?0.235:t.length>2?0.112:0.15,'#fff',rpm?0.046:t.length>2?0.025:0.031);if(i<n&&(rpm||i<4))put(String(rpm?i*1000+500:lab(i)+10),CA((i+0.5)/n),1.17,rpm?0.062:0.05,'#e9b9b7',0.012);}
+    const put=(t,a,r,z,col,w,flat)=>{const p=dir(a,r*u,C);x.save();x.translate(p[0],p[1]);x.rotate((flat?0:a)*rad);x.transform(1,0,0.2,1,0,0);g15Text(x,t,0,0,z*u,col,w*u);x.restore();};
+    for(let i=0;i<=n;i++){const t=String(lab(i));const end=!rpm&&i===n;put(t,CA(i/n)+(end?3:0),end?1.04:1.12,rpm?0.235:t.length>2?0.112:0.15,'#fff',rpm?0.046:t.length>2?0.025:0.031,end);if(i<n&&(rpm||i<4))put(String(rpm?i*1000+500:lab(i)+10),CA((i+0.5)/n),1.17,rpm?0.062:0.05,'#e9b9b7',0.012);}
     if(rpm){g15Text(x,'RPM',C,C+0.98*u,0.1*u,'#fff',0.02*u);g15Text(x,'x1000',C,C+1.13*u,0.062*u,'#fff',0.013*u);}else{if(srt)g15Text(x,'SRT',C,C+0.93*u,0.1*u,'#ff4a3c',0.024*u);g15Text(x,'MPH',C,C+1.12*u,0.095*u,'#fff',0.019*u);}
     D.art.t.needsUpdate=true;};
   const sc=glow(2.62,2.75,phone?512:768,0,0.02,-0.6),el=id=>document.getElementById(id),D={sig:'',key:'',red:0,n:0};
@@ -23649,7 +23649,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='a28435bdc8';let dismissed=null;
+(function(){const V='5c378f3232';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
