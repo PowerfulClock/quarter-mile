@@ -21514,7 +21514,9 @@ function drawStage(st){
     o.grp.position.set(x,0,laneZ[l]);
     /* the car steps sideways when its driven tyres spin and the driver catches it: yaw and drift from the simulation,
        drawn larger than life (like the suspension) so a degree or two of real yaw reads from the chase camera */
-    if(!o.bike){o.grp.rotation.y=(c.yaw||0)*YAW_VIS;o.grp.position.z=laneZ[l]-(c.lat||0);
+    if(!o.bike){const fw=c.drive==='fwd',yv=(c.yaw||0)*(fw?YAW_VIS_FWD:YAW_VIS);o.grp.rotation.y=yv;o.grp.position.z=laneZ[l]-(c.lat||0);
+      // front drive: the spinning tyres tug the nose about while the free-rolling rear ones just follow, so the extra angle turns about the rear axle
+      if(fw)o.grp.position.z+=o.S.wx*U*(Math.sin(c.yaw||0)-Math.sin(yv));
       const sv=(c.steer||0)*STEER_VIS;if(o.wheels[0])o.wheels[0].rotation.y=sv;if(o.wheels[1])o.wheels[1].rotation.y=sv;}
     if(o.bike){
       /* a bike pitches about its rear contact patch: the fork dives on the brakes, the rear squats a
@@ -22193,7 +22195,7 @@ function reset(){
   document.getElementById('errBox').classList.remove('show');
 }
 document.getElementById('resetBtn').addEventListener('click',reset);
-const YAW_VIS=3,STEER_VIS=5;
+const YAW_VIS=3,YAW_VIS_FWD=1.5,STEER_VIS=5;
 /* Tesla's air-sprung Model S and X (Performance and Plaid) squat the front for launch mode */
 function evStance(c){return !!c&&c.launch==='lc'&&(IND[c.ind]||{}).electric&&/model [sx]\b/i.test(c.name||'')&&/performance|plaid/i.test(c.name||'');}
 function sampleAt(res,time){
@@ -24102,7 +24104,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='7f333df030';let dismissed=null;
+(function(){const V='38cf536ed1';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
