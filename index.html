@@ -7696,7 +7696,7 @@ function buildClusters(){
     if(nstyle){
       const tk=tachMax/1000,rf=rl/tachMax,jp=k=>(a,b,t,r)=>jpPage(k,a,b,t,r);
       const F={revuelto:displayRevuelto,cbr300:displayCBR300,ninja400:displayNinja400,fireblade:displayFireblade,veyron:displayVeyron,chiron:displayChiron,mb205:displayMB205,cadillac:displayCadillac,explorer6:displayExplorer6,nascar:displayNascar,f1:displayF1,camry13:jp('camry13'),camry21:jp('camry21'),charger26:displayCharger26,gtr35:displayGTR35,r34:displayR34,z370:display370Z,nissan:displayNissan,zeekr:displayZeekr,ep9:displayEP9,su7:displaySU7,battista:displayBattista,evija:displayEvija,sonata:jp('sonata'),wrx:jp('wrx'),grsupra:displayGRSupra,supra4:displaySupraMk4,ferrari:displayFerrari,r8:displayR8,mclaren:displayMcLaren,accord:displayAccord10,accord9:displayAccord9,elantran:jp('elantra'),s650:displayS650,
-        golf:jp(yr>=2022?'golf8':'golf7'),c6:displayC6,lincoln:jp('mkz'),mazda3:jp('mazda3'),miata:jp('miata'),volvo:displayVolvo,infiniti:jp(/\bg3[57]\b/i.test(nm)?'g37':'q50'),g70:displayG70,g80:displayG80,
+        golf:jp(yr>=2021?'golf8':'golf7'),c6:displayC6,lincoln:jp('mkz'),mazda3:jp('mazda3'),miata:jp('miata'),volvo:displayVolvo,infiniti:jp(/\bg3[57]\b/i.test(nm)?'g37':'q50'),g70:displayG70,g80:displayG80,
         mustangD:displayMustangDigital,mustang6:displayMustangS550,mustang5:displayMustangS197,camaro6:(a,b,cc,dd)=>displayCamaro6(a,b,cc,dd,clusterMeta[l].boosted),
         camaro5:displayCamaro5,viper:displayViper,charger11:displayCharger11,charger15:displayCharger15,chall15:displayChall15,crownvic:displayCrownVic,impala:displayImpala,chall11:displayChall11,
         venom:displayVenom,focusrs:displayFocusRS,agera:displayAgera,regera:displayRegera,lucid:displayLucid,tesla:displayTesla,taurus:displayTaurus,acura17:jp('tlx17'),acura21:jp('tlx21'),bmwm5:displayBMWM5,bmwcurved:displayBMWCurved,bmwmcurved:displayBMWMCurved,bmw2:displayBMW2,bmwx:displayBMWX,sq5:displaySQ5,a7:displayA7,rs7:displayRS7}[nstyle];
@@ -18631,8 +18631,8 @@ const CABINS=[{id:'challenger15',is:(b,n)=>/challenger/i.test(n)&&(parseInt(n,10
   {id:'tlx21',is:(b,n)=>/acura tlx/i.test(n)&&(parseInt(n,10)||0)>=2021,build:cabinTLX21},
   {id:'camry13',is:(b,n)=>/\b201[2-4] toyota camry\b/i.test(n),build:cabinCamry13},
   {id:'camry21',is:(b,n)=>/toyota camry/i.test(n)&&(parseInt(n,10)||0)>=2018&&(parseInt(n,10)||0)<=2024,build:cabinCamry21},
-  {id:'golf7',is:(b,n)=>/\bgolf\b/i.test(n)&&(parseInt(n,10)||0)<=2021,build:cabinGolf7},
-  {id:'golf8',is:(b,n)=>/\bgolf\b/i.test(n)&&(parseInt(n,10)||0)>=2022,build:cabinGolf8},
+  {id:'golf7',is:(b,n)=>/\bgolf\b/i.test(n)&&(parseInt(n,10)||0)<=2020,build:cabinGolf7},
+  {id:'golf8',is:(b,n)=>/\bgolf\b/i.test(n)&&(parseInt(n,10)||0)>=2021,build:cabinGolf8},
   {id:'mkz',is:(b,n)=>/lincoln mkz/i.test(n),build:cabinMKZ},
   {id:'wrx15',is:(b,n)=>/subaru wrx/i.test(n),build:cabinWRX},
   {id:'viper5',is:(b,n)=>/viper/i.test(n)&&(parseInt(n,10)||0)>=2013,build:cabinViper},
@@ -21633,7 +21633,7 @@ function cabinCamry21(o,l,name){
   K.plate(cw([[-1.45,-1.5],[1.45,-1.5],[0.85,-4.35],[-0.85,-4.35]],50),DK,SW,-0.1,0.3,0.08);c.stub([[1.95,-0.75,0.2],[1.5,-1.9,0.24],[1.0,-3.6,0.24],[0.84,-4.25,0.22]],0.085);c.paddles(M.silver);
   c.doors(d=>{d.tu([[7.4,2.2,0.12],[0,1.9,0.14],[-8.6,1.5,0.12]],0.07);const e=c.soft([[4.9,1.0],[0.5,0.9],[0.1,-0.7],[4.4,-0.9]],60);d.pl(e,M.black,0,0.1,0.03);d.tu([[4.5,0.4,0.24],[3.1,0.5,0.46],[1.6,0.36,0.46],[0.8,0.02,0.26]],0.2,M.chrome);});
   return c.end({});}
-/* ---- 2021 Golf: a plain, square dash turned a little toward the driver; framed vents over the radio, three dials for the air, round light
+/* ---- Golf up to 2020 (Mk7): a plain, square dash turned a little toward the driver; framed vents over the radio, three dials for the air, round light
    switch, flat-bottomed wheel with slim chrome spokes ---- */
 function cabinGolf7(o,l,name){
   const c=npCab(o,l,name,'golf',{col:{pillar:0xa3a29e,roof:0xaaa9a4,stitch:0x6f7276,seatC:0x232427},hood:{l:6.6,r:6.5,rs:2.8,h:1.7},latch:17.9,flat:1,wy:22.5}),{K,M,G,C,SW,HW,GX,lab,cw,band,line}=c,CH=M.ringm,GR=K.met(0x1d1f22,0.4,0.45);
@@ -21662,7 +21662,7 @@ function cabinGolf7(o,l,name){
   [-1,1].forEach(s=>K.grid((u,v)=>{const x=19+9*u;return [x,24+(5.2-4.2*u)*v,s*(21.7-0.3*u-0.6*v)];},4,4,M.black));
   [-1,1].forEach(s=>K.tube([[-32.6,32.8,s*17.9],[-32.9,34.2,s*17.3],[-33,35.3,s*16.6]],0.7,M.trim,null,false,10));
   return c.end({sp:/gti/i.test(name)});}
-/* ---- 2022-on Golf: gauges behind a slab of black glass, a big tablet standing on the dash, a textured silver band with a line of air under it,
+/* ---- 2021-on Golf (Mk8): gauges behind a slab of black glass, a big tablet standing on the dash, a textured silver band with a line of air under it,
    a stub for the gears in a bright frame ---- */
 function cabinGolf8(o,l,name){
   const R8=/golf r\b/i.test(name),GT=/gti/i.test(name),ACC=R8?0x2a5ad8:GT?0xc01c24:0x6f7276,c=npCab(o,l,name,'golf',{col:{pillar:0x3a3c40,roof:0x26272a,seat:0x85888d,seatC:0x1e1f21,insert:0x222326,stitch:ACC},hood:{l:6.9,r:6.4,rs:2.6,h:1.55},latch:17.3,flat:1,wy:22.35}),{K,M,G,C,SW,HW,GX,lab,cw,band,line}=c,AC=K.met(R8?0x143a9c:GT?0x86101a:0x55585c,0.35,0.2),WG=K.met(0x42454a,0.36,0.5),TX=K.met(0x8f9398,0.42,0.45);M.pad=M.pad;
@@ -24480,7 +24480,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='cf800a774e';let dismissed=null;
+(function(){const V='67e5df0d06';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
