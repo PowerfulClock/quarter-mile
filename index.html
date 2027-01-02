@@ -2099,16 +2099,18 @@ class EngineVoice{
     }
   }
   /* A downshift blip: a short, rising puff of intake and exhaust as the revs are matched. */
-  blip(){
+  blip(k,len,rpm){
     if(this.dead||this.electric)return;
-    const ctx=this.ctx,t=ctx.currentTime;
+    k=k==null?1:k;len=Math.max(0.12,Math.min(0.6,(len||0.25)*0.8));
+    // pitched by this engine's own firing note, as long as this gearbox takes
+    const ctx=this.ctx,t=ctx.currentTime,cyl=(this.cfg&&this.cfg.cyl)||6,f1=Math.max(60,Math.min(260,(rpm||3500)/60*cyl/4));
     const o=ctx.createOscillator();o.type='sawtooth';
-    const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;f.Q.value=3;
+    const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=500+f1*2;f.Q.value=3;
     const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.07,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
-    o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(140,t+0.09);o.frequency.exponentialRampToValueAtTime(95,t+0.2);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001,0.07*k),t+len*0.25);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.frequency.setValueAtTime(f1*0.7,t);o.frequency.exponentialRampToValueAtTime(f1*1.1,t+len*0.45);o.frequency.exponentialRampToValueAtTime(f1,t+len*0.9);
     o.connect(f);f.connect(g);g.connect(this.panner||audioOut(ctx));
-    o.start(t);o.stop(t+0.25);
+    o.start(t);o.stop(t+len+0.03);
   }
   chirp(strength){
     if(this.dead||this.electric)return;
@@ -4153,7 +4155,9 @@ function peakPowerRpm(c){let best=c.hpRpm||c.redline*0.85,bp=0;
 /* The best gear for a rolling start is not simply the one with the most torque
    right now: a gear that leaves the engine just under its shift point makes the
    car upshift almost immediately, which costs time. So each candidate is raced
-   for real and the quickest wins. */
+   for real and the quickest wins. Winning by a hair does not count if it means
+   changing up again at once: no driver or gearbox computer drops a gear that it
+   has to leave within a few tenths, so a pull shorter than 0.8 s carries a cost. */
 function pickRollGear(c){
   if(!c.startMph||c.gears.length<2||c.trans==='cvt'||c.trans==='ecvt')return null;
   const r=(c.tireD*0.0254)/2,v=c.startMph/MPH_PER_MS;
@@ -4161,11 +4165,60 @@ function pickRollGear(c){
   for(let g=0;g<c.gears.length;g++){
     const rpm=(v/(2*Math.PI*r))*60*c.gears[g]*c.fd;
     if(rpm>c.redline*0.97||rpm<700)continue;
-    const et=simulate(Object.assign({},c,{startGear:g,noRunout:true})).et;
+    const z=simulate(Object.assign({},c,{startGear:g,noRunout:true})),u=z.trace.find(q=>q.gear>g);
+    // (nor is a gear the computer would kick down from straight away worth arriving in: that change belongs on the approach)
+    const et=z.et+0.10*Math.max(0,1-(u?u.t:9)/0.8)+(z.trace.some(q=>q.t<1&&q.gear<g)?0.06:0);
     if(et<bestEt-0.0005){bestEt=et;best=g;}
   }
   return best;
 }
+/* ---------- downshifts ----------
+   Going down a gear the engine has to be brought UP to the new speed, and every gearbox does that its own way:
+   - manual: lift, clutch, the revs sag, a stab of throttle past the new speed, clutch out. Half a second or more; a
+     driver slowing for a roll often goes straight past a gear (6th to 4th).
+   - old 3-5 speed automatic: bands and clutches slip it in slowly and the revs just swell. No blip.
+   - 6/7 speed automatic: quicker; 8-10 speeds can drop several gears in one change. The sport modes add a blip.
+   - dual-clutch: one gear at a time, each a quick crisp blip. Single-clutch automated: slower, with a big bark.
+   len is the time of one change, gap the pause before the next, up to jump gears at once. */
+function downKind(c){return c.bike?(c.qs?'dct':'manual'):c.trans==='auto'?(c.gears.length<=5?'old':'auto'):c.trans;}
+function downSpec(c,steps){
+  const k=downKind(c),md=({sport:1,track:2,corsa:2,drag:2})[c.mode]||0,n=c.gears.length;
+  const T={manual:[0.58,0.52,0.46],old:[0.85,0.72,0.62],auto:n>7?[0.50,0.38,0.29]:[0.64,0.50,0.40],dct:[0.30,0.22,0.16],amt:[0.46,0.37,0.30]}[k]||[0.5,0.4,0.3];
+  const base=TRANS[c.trans]&&TRANS[c.trans].shift||0.12,own=Math.max(0.7,Math.min(1.45,Math.sqrt((c.shift!=null?c.shift:base)/base)));   // this car's own box
+  // a big, heavy engine takes longer to spin up than a small light one
+  const spin=Math.max(0.9,Math.min(1.15,0.9+0.025*((ENGINES[c.engSound]||ENGINES.i4).cyl-2)));
+  return {k,md,len:T[md]*own*(k==='dct'?1:spin)*(c.bike?0.6:1)*(1+(k==='dct'?0.7:0.16)*(Math.max(1,steps||1)-1)),gap:{manual:0.34,old:0.30,auto:0.22,dct:0.16,amt:0.22}[k]||0.2,
+    jump:k==='manual'?2:k==='auto'?(n>7?3:2):1,over:k==='manual'?0.14:k==='amt'?0.20:k==='dct'?0.08+0.05*md:k==='auto'?0.02+0.05*md:0};}
+// share of the way from the old revs to the new ones at progress p through a downshift
+function downRev(D,p){const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+  if(D.k==='manual'||D.k==='amt')return -0.10*sm(0,0.2,p)*(1-sm(0.24,0.4,p))+sm(0.24,0.62,p)*(1+D.over)-D.over*sm(0.68,1,p);
+  if(D.k==='dct')return sm(0.06,0.55,p)*(1+D.over)-D.over*sm(0.6,1,p);
+  if(D.k==='old')return sm(0.05,1,p);
+  return sm(0.08,0.78,p)*(1+D.over)-D.over*sm(0.78,1,p);}
+// how open the throttle sounds through it: [load, cut]
+function downLoad(D,p,base){const bump=(a,b)=>p<=a||p>=b?0:Math.sin(Math.PI*(p-a)/(b-a));
+  if(D.k==='manual'||D.k==='amt'){const b=bump(0.2,0.68);return [base+(D.k==='amt'?0.45:0.3)*b,Math.max(0,Math.min(1,p/0.08,(1-p)/0.18))*(1-Math.min(1,b*2))*0.85];}
+  if(D.k==='dct')return [base+(0.15+0.12*D.md)*bump(0.02,0.6),0];
+  if(D.k==='old')return [base-0.15*bump(0,1),0];
+  return [base-0.10*bump(0,0.3)+(0.04+0.11*D.md)*bump(0.1,0.8),0];}
+// the extra noises of a downshift: the throttle stab, and the exhaust's answer where the car has one
+function downSound(vo,c,rpm,amt){if(!vo)return;const D=downSpec(c,1),bur=(c.burble||0)*(({normal:0.55,sport:0.85})[c.mode]||1);
+  const a={manual:1,amt:1.5,dct:0.55+0.3*D.md,auto:0.12+0.35*D.md,old:0}[D.k]||0;
+  if(a>0)vo.blip(a,D.len,rpm);
+  if(bur>0&&D.k!=='old'&&(D.k!=='auto'||D.md>0||bur>0.3)){const q=D.k==='auto'&&!D.md?0.6:1;if(!burbxShift(vo,c,false,0.5*bur*q,rpm,c.redline))vo.burble(amt*bur*q);}
+  else if(D.k==='amt'||(D.k==='dct'&&D.md>1))vo.cutBlat(D.k==='amt'?0.4:0.2,rpm);}
+/* The run up to the line: which gears the car steps through, when, and how long each change takes. The last one is done
+   about half a second before the line, so the engine has settled and is pulling when the race starts. */
+function rollPlan(c,from,to,dur){
+  const P=[],n=from-to;if(n<=0)return P;
+  let D=downSpec(c,1),m=Math.ceil(n/D.jump);
+  const room=dur-0.45-0.7;let g=from;const steps=[];
+  const split=m=>{const o=[];let left=n;for(let i=m;i>0;i--){const q=Math.ceil(left/i);o.push(q);left-=q;}return o;};
+  const total=S=>S.reduce((a,q)=>a+downSpec(c,q).len+D.gap,-D.gap);
+  let S=split(m);while(m>1&&total(S)>room)S=split(--m);
+  let t=dur-0.45-total(S);
+  for(const q of S){const d=downSpec(c,q);P.push({t0:t,len:d.len,from:g,to:g-q,D:d});g-=q;t+=d.len+D.gap;}
+  return P;}
 /* Drag-strip prep: the launch area is sprayed with traction compound and laid
    thick with rubber, so tyres bite far harder than on an ordinary road. Drag
    radials are built to exploit it; street tyres gain less; winter tyres barely
@@ -4485,7 +4538,7 @@ function simulate(c){
   const MD=MODES[c.mode]||MODES.normal;
   const SPF=shiftProfile(c,c.mode||'normal');
   const shiftTime=SPF?SPF.dur:c.shift*MD.shiftMul;
-  const harsh=SPF?SPF.harsh:0.4;
+  const harsh=SPF?SPF.harsh:0.4,DN=downSpec(c,1);
   let v=rolling?v0:0.0001,x=0,t=0,shiftT=0,aPrev=0,sixty=null,tl=0,shiftFrom=0,shiftDur=0;
   let shockT=0,hopT=0,lastUp=-9,tRoll=null,slamAmp=0,slamE=0,biteT=-1,biteFrom=0,biteDip=0;
   const isBeltCVT=(c.trans==='cvt'),isECVT=(c.trans==='ecvt');
@@ -4580,6 +4633,9 @@ function simulate(c){
     let e=(na+(full-na)*Math.min(1,bst)*gB)*MD.powerMul;if(c.gearTq&&c.gearTq[g]!=null)e=Math.min(e,c.tq*c.gearTq[g]*MD.powerMul);
     const ovg=c.gears[g]*c.fd,F=Math.min(e*pf*ovg*c.eff*1.35582/r,tcMu*tcN);
     return F/(m+(IW+IE*ovg*ovg)/(r*r));};
+  // seconds of pull gear g would give from rpm R before the next gear pulls as hard (or the redline comes up)
+  const tcPull=(g,R,bst)=>{let T=0;const q=c.gears[g+1]/c.gears[g],top=c.redline*(1-TP.marg),k=2*Math.PI*r/(60*c.gears[g]*c.fd);
+    for(;R<top&&T<2;R+=60){const A=tcAcc(g,R,bst);if(!(A>0))return 2;if(tcAcc(g+1,R*q,bst)>=A*TP.k)break;T+=60*k/A;}return T;};
   /* Rolling start: the downshifts happen on the approach, so the car reaches the
      line already in its chosen gear and pulls from the instant the light goes green. */
   let kickLeft=0;
@@ -4694,7 +4750,8 @@ function simulate(c){
         const roadR=(v/r)*60/(2*Math.PI);
         const aCur=tcAcc(gear,roadR*c.gears[gear]*c.fd,bNow);let best=gear,aBest=aCur;
         for(let g=gear-1;g>=0;g--){const R=roadR*c.gears[g]*c.fd;if(R>c.redline*TP.down)break;
-          const aG=tcAcc(g,R,bNow);if(aG>aBest*1.03){aBest=aG;best=g;}}
+          const aG=tcAcc(g,R,bNow);if(aG>aBest*1.03&&tcPull(g,R,Math.min(1,bNow+0.5))>=0.8){   // not worth dropping into a gear it would leave again at once
+            aBest=aG;best=g;}}
         if(best<gear&&aBest>=aCur*1.12){
           if(tcKdG!==best){tcKdG=best;tcKd=TP.kd[c.trans]||0.25;}
           tcKd-=DT;
@@ -4738,7 +4795,7 @@ function simulate(c){
       const downAt=Math.max(1350,c.redline*dFrac);
       const next=wr*c.gears[gear-1]*c.fd;
       if(rpm<downAt&&next<c.redline*0.62){
-        shiftFrom=rpm;shiftT=0.16;shiftDur=0.16;gear--;downNow=true;
+        shiftFrom=rpm;shiftT=shiftDur=DN.len*0.8;gear--;downNow=true;
         ov=c.gears[gear]*c.fd;rpm=wr*ov;
       }
     }
@@ -5068,9 +5125,8 @@ function simulate(c){
       // sweep toward the engine's real speed (slip included) so nothing snaps when the shift ends
       const tgt=Math.max(coasting?760:0,Math.min(c.redline,rpm));
       const k=Math.min(1,Math.max(0,1-(shiftT/shiftDur)));
-      disp=shiftFrom+(tgt-shiftFrom)*k;
-      // a downshift blips a little past the new revs, then settles (rev-matching)
-      if(coasting&&tgt>shiftFrom)disp+=(tgt-shiftFrom)*0.35*Math.sin(Math.PI*k);
+      // a downshift on the brakes brings the revs up the way this gearbox does it
+      disp=shiftFrom+(tgt-shiftFrom)*(coasting&&tgt>shiftFrom?downRev(DN,k):k);
     }
     // pinned in top gear: the cut-ignition limiter makes the revs saw up and down a few hundred rpm
     // (sharper and quicker on a bike) rather than sitting dead on the line
@@ -19416,7 +19472,7 @@ function fpShift(f,c,l){
     if(R){const a=fpGate(m.g);m.x=a[0];m.y=a[1];}
     m.dur=clampN(num('shift'+l,0.3)*((MODES[c.mode]||MODES.normal).shiftMul||1)*1.3,0.3,0.6);}
   else{if(c.gear!==m.g){if(c.gear>m.g)m.rs=m.rp;m.from=m.g;m.g=c.gear;m.s=0;}m.s+=Math.max(0,c.t-m.t);}
-  if(R&&m.s<0.02)m.dur=Math.max(0.24,R.len*1.15);
+  if(R&&m.s<0.02)m.dur=Math.max(0.24,R.len);
   m.t=c.t;m.rp=c.rpm||0;
   // where hand and foot should be: waiting at the lights and in first, then ready again as the next shift comes up
   const k=m.s/(m.dur||0.4),busy=k<1,ready=stage||(R?R.next<0.6||m.s<(m.dur||0.4)+0.25:has&&(m.g===0&&!c.finished||m.s<(m.dur||0.4)+0.3||(c.finished?m.rp<0.45*m.red&&m.g>0:m.g<m.n-1&&m.rp>0.9*(m.rs||m.red*0.95))));
@@ -23702,7 +23758,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
     const prog=el/dur;
     lanes.forEach(l=>{
       const c=cars[l],st=stage[l],meta=clusterMeta[l]||{tachMax:8000,spdMax:220,psi:0};
-      let rpm,boost,gearIdx=0,mph=0,ft=0;
+      let rpm,boost,gearIdx=0,mph=0,ft=0,rLoad=0.55,rCut=0;
       if(!dig){
         ft=-approachFt+rollFps*el;mph=S;
         /* Cruising up to the line at part throttle in a relaxed gear. Automatics
@@ -23715,29 +23771,21 @@ document.getElementById('runBtn').addEventListener('click',()=>{
         const IcEV=(IND[c.ind]||IND.na).electric;
         const tg=(c.startGear!=null)?c.startGear:bestGearFor(c,S);
         const cg=(isC||IcEV)?tg:Math.max(tg,cruiseGearFor(c,S));
-        /* Arrive cruising in the tallest gear for the speed, then work down one
-           gear at a time to the chosen gear before the line. Each downshift sweeps
-           the revs up with a small rev-matching blip, then settles. */
-        const nDown=cg-tg;
-        const w0=dur*0.28,w1=dur*0.86;           // the downshifting window
-        const step=nDown>0?(w1-w0)/nDown:1;
-        const shiftLen=Math.min(0.32,step*0.7);  // each shift's rev sweep
-        gearIdx=cg;rpm=rpmIn(cg);
-        const roll={gear:cg,t:el,next:nDown>0?w0-el:9,len:shiftLen};   // what the driver's hands and feet are doing: the gear being taken, and how soon the next one is due
-        for(let i=0;i<nDown;i++){
-          const ts=w0+i*step;
-          if(el<ts)break;
-          const from=cg-i,to=cg-i-1;roll.gear=to;roll.next=i+1<nDown?ts+step-el:9;
-          const k=Math.min(1,(el-ts)/shiftLen),e=k*k*(3-2*k);
-          rpm=rpmIn(from)+(rpmIn(to)-rpmIn(from))*e+Math.sin(Math.PI*k)*(rpmIn(to)-rpmIn(from))*0.22;
-          if(k>=0.35)gearIdx=to;
-        }
-        rpm+=Math.sin(el*3.1)*12;
-        if(stage[l]._g!==undefined&&gearIdx<stage[l]._g){   // a downshift just landed
-          const vo0=voices[l];
-          if(vo0){vo0.blip();const b=(cars[l].burble||0)*(({normal:0.55,sport:0.85})[cars[l].mode]||1);if(b>0&&!burbxShift(vo0,cars[l],false,0.5*b,rpm,cars[l].redline))vo0.burble(0.4*b);}
-        }
-        stage[l]._g=gearIdx;
+        /* Arrive cruising in the tallest gear for the speed, then work down to the chosen gear before the line, in the
+           steps and the time this car's gearbox needs (rollPlan). */
+        if(!stage[l]._plan){stage[l]._plan=rollPlan(c,cg,tg,dur);stage[l]._pi=0;}
+        const PL=stage[l]._plan;gearIdx=cg;rpm=rpmIn(cg);
+        const roll={gear:cg,t:el,next:PL.length?PL[0].t0-el:9,len:0.3};   // what the driver's hands and feet are doing: the gear being taken, and how soon the next one is due
+        rLoad=0.55;rCut=0;
+        PL.forEach((q,i)=>{
+          if(el<q.t0)return;
+          const k=Math.min(1,(el-q.t0)/q.len);roll.gear=q.to;roll.len=q.len;roll.next=PL[i+1]?PL[i+1].t0-el:9;
+          rpm=rpmIn(q.from)+(rpmIn(q.to)-rpmIn(q.from))*downRev(q.D,k);
+          if(k<1)[rLoad,rCut]=downLoad(q.D,k,0.55);
+          if(k>=0.35)gearIdx=q.to;
+          if(k>=0.3&&stage[l]._pi<=i){stage[l]._pi=i+1;downSound(voices[l],c,rpmIn(q.to),0.4);}   // the throttle stab
+        });
+        rpm=Math.min(c.redline,rpm+Math.sin(el*3.1)*12);
         if(c.trans==='cvt')rpm=Math.max(1300,Math.min(2200,rpm));
         if(c.trans==='ecvt')rpm=1800+Math.sin(el*3.1)*12;
         // the needle eases up from rest to cruising revs instead of snapping there
@@ -23782,7 +23830,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
       if(sw){sw.textContent=dig?stage[l]._label:'ROLLING · GEAR '+(gearIdx+1);
         sw.className='slipwarn'+(dig&&stage[l]._slip>0?' hot':'');}
       const vo=voices[l];
-      if(vo)vo.update(rpm,dig?stage[l]._load:0.55,boost,dig?stage[l]._slip:0,dig?(stage[l]._cut||0):0,mph);
+      if(vo)vo.update(rpm,dig?stage[l]._load:rLoad,boost,dig?stage[l]._slip:0,dig?(stage[l]._cut||0):rCut,mph);
       if(vo&&hybOf(c))vo.hybrid(rpm,hybSnd(c,{omega:mph/MPH_PER_MS/((c.tireD*0.0254)/2),rpm,mk:rpm<300?mph*0.6:mph*0.05,gk:0,eo:rpm>300?1:0,gear:gearIdx},mph));
     });
     const st={total:D};lanes.forEach(l=>st[l]=stageState[l]);drawStage(st);
@@ -23857,8 +23905,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
               else if(!(bur>0)&&SP.blat)vo.cutBlat(SP.blat*(0.6+0.4*Math.min(1,mph/70)),s.rpm);
               vo.bov(SP.bov);
             }else{                                   // downshift on the brakes
-              vo.blip();
-              if(bur>0&&!burbxShift(vo,r.car,false,0.5*bur,s.rpm,r.car.redline))vo.burble(0.45*bur);
+              downSound(vo,r.car,s.rpm,0.45);
             }
             lastGear[l]=s.gear;}
           // overrun crackle while braking, for the cars that do it
@@ -24480,7 +24527,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='67e5df0d06';let dismissed=null;
+(function(){const V='6b09b37092';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
