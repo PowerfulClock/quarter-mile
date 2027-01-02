@@ -4174,21 +4174,20 @@ function pickRollGear(c){
 }
 /* ---------- downshifts ----------
    Going down a gear the engine has to be brought UP to the new speed, and every gearbox does that its own way:
-   - manual: lift, clutch, the revs sag, a stab of throttle past the new speed, clutch out. Half a second or more; a
-     driver slowing for a roll often goes straight past a gear (6th to 4th).
+   - manual: lift, clutch, the revs sag, a stab of throttle past the new speed, clutch out. Half a second or more.
    - old 3-5 speed automatic: bands and clutches slip it in slowly and the revs just swell. No blip.
-   - 6/7 speed automatic: quicker; 8-10 speeds can drop several gears in one change. The sport modes add a blip.
+   - 6/7 speed automatic: quicker, the 8-10 speeds quicker still. The sport modes add a blip.
    - dual-clutch: one gear at a time, each a quick crisp blip. Single-clutch automated: slower, with a big bark.
-   len is the time of one change, gap the pause before the next, up to jump gears at once. */
+   len is the time of one change, gap the pause before the next. */
 function downKind(c){return c.bike?(c.qs?'dct':'manual'):c.trans==='auto'?(c.gears.length<=5?'old':'auto'):c.trans;}
-function downSpec(c,steps){
+function downSpec(c){
   const k=downKind(c),md=({sport:1,track:2,corsa:2,drag:2})[c.mode]||0,n=c.gears.length;
   const T={manual:[0.58,0.52,0.46],old:[0.85,0.72,0.62],auto:n>7?[0.50,0.38,0.29]:[0.64,0.50,0.40],dct:[0.30,0.22,0.16],amt:[0.46,0.37,0.30]}[k]||[0.5,0.4,0.3];
   const base=TRANS[c.trans]&&TRANS[c.trans].shift||0.12,own=Math.max(0.7,Math.min(1.45,Math.sqrt((c.shift!=null?c.shift:base)/base)));   // this car's own box
   // a big, heavy engine takes longer to spin up than a small light one
   const spin=Math.max(0.9,Math.min(1.15,0.9+0.025*((ENGINES[c.engSound]||ENGINES.i4).cyl-2)));
-  return {k,md,len:T[md]*own*(k==='dct'?1:spin)*(c.bike?0.6:1)*(1+(k==='dct'?0.7:0.16)*(Math.max(1,steps||1)-1)),gap:{manual:0.34,old:0.30,auto:0.22,dct:0.16,amt:0.22}[k]||0.2,
-    jump:k==='manual'?2:k==='auto'?(n>7?3:2):1,over:k==='manual'?0.14:k==='amt'?0.20:k==='dct'?0.08+0.05*md:k==='auto'?0.02+0.05*md:0};}
+  return {k,md,len:T[md]*own*(k==='dct'?1:spin)*(c.bike?0.6:1),gap:{manual:0.34,old:0.30,auto:0.22,dct:0.16,amt:0.22}[k]||0.2,
+    over:k==='manual'?0.14:k==='amt'?0.20:k==='dct'?0.08+0.05*md:k==='auto'?0.02+0.05*md:0};}
 // share of the way from the old revs to the new ones at progress p through a downshift
 function downRev(D,p){const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
   if(D.k==='manual'||D.k==='amt')return -0.10*sm(0,0.2,p)*(1-sm(0.24,0.4,p))+sm(0.24,0.62,p)*(1+D.over)-D.over*sm(0.68,1,p);
@@ -4209,15 +4208,12 @@ function downSound(vo,c,rpm,amt){if(!vo)return;const D=downSpec(c,1),bur=(c.burb
   else if(D.k==='amt'||(D.k==='dct'&&D.md>1))vo.cutBlat(D.k==='amt'?0.4:0.2,rpm);}
 /* The run up to the line: which gears the car steps through, when, and how long each change takes. The last one is done
    about half a second before the line, so the engine has settled and is pulling when the race starts. */
+function rollNeed(c,n){const D=downSpec(c,1);return n>0?n*(D.len+D.gap)-D.gap:0;}   // seconds to go down n gears, one at a time
 function rollPlan(c,from,to,dur){
   const P=[],n=from-to;if(n<=0)return P;
-  let D=downSpec(c,1),m=Math.ceil(n/D.jump);
-  const room=dur-0.45-0.7;let g=from;const steps=[];
-  const split=m=>{const o=[];let left=n;for(let i=m;i>0;i--){const q=Math.ceil(left/i);o.push(q);left-=q;}return o;};
-  const total=S=>S.reduce((a,q)=>a+downSpec(c,q).len+D.gap,-D.gap);
-  let S=split(m);while(m>1&&total(S)>room)S=split(--m);
-  let t=dur-0.45-total(S);
-  for(const q of S){const d=downSpec(c,q);P.push({t0:t,len:d.len,from:g,to:g-q,D:d});g-=q;t+=d.len+D.gap;}
+  const D=downSpec(c,1),k=Math.min(1,(dur-1.15)/rollNeed(c,n));   // (hurried only if the run-up is too short for it)
+  let t=dur-0.45-rollNeed(c,n)*k;
+  for(let g=from;g>to;g--){P.push({t0:t,len:D.len*k,from:g,to:g-1,D});t+=(D.len+D.gap)*k;}
   return P;}
 /* Drag-strip prep: the launch area is sprayed with traction compound and laid
    thick with rubber, so tyres bite far harder than on an ordinary road. Drag
@@ -23709,7 +23705,9 @@ document.getElementById('runBtn').addEventListener('click',()=>{
   resetLanes();
   const stage={};lanes.forEach(l=>stage[l]=launchState(cars[l]));
   const dig=(S===0);
-  const stageMs=dig?PRE.green*1000:4200;
+  // a roll takes long enough for the car with the most gears to go down through to do it one at a time
+  const stageMs=dig?PRE.green*1000:1000*Math.max(4.2,Math.min(6,1.15+Math.max(...lanes.map(l=>{const c=cars[l];if(c.trans==='cvt'||c.trans==='ecvt'||(IND[c.ind]||IND.na).electric)return 0;
+    const g=c.startGear!=null?c.startGear:bestGearFor(c,S);return rollNeed(c,cruiseGearFor(c,S)-g);}))));
   window.lastRaceInfo={res,stageMs,lanes:lanes.slice(),names:lanes.map(l=>cars[l].name)};
   (window._treeTimers||[]).forEach(clearTimeout);window._treeTimers=[];
   /* Online races start on a shared clock: the host names a moment, every screen
@@ -23721,7 +23719,7 @@ document.getElementById('runBtn').addEventListener('click',()=>{
   const approachFt=rollFps*(stageMs/1000);
   /* On the strip the tree runs a real sportsman sequence: pre-stage, each car
      rolls into the stage beam, then three ambers half a second apart, then green. */
-  const seq=onStrip?[[1600,'b1','on-amber'],[2100,'b2','on-amber'],[2600,'b3','on-amber'],[stageMs,'b4','on-go']]
+  const seq=onStrip?[[stageMs-2600,'b1','on-amber'],[stageMs-2100,'b2','on-amber'],[stageMs-1600,'b3','on-amber'],[stageMs,'b4','on-go']]
     :[[0,'b1','on-amber'],[stageMs*0.34,'b2','on-amber'],[stageMs*0.62,'b3','on-amber'],[stageMs,'b4','on-go']];
   if(!dig)seq.forEach(([d,id,cls])=>later(()=>{
       if(onStrip&&cls==='on-amber')['b1','b2','b3'].forEach(b=>{if(b!==id)document.getElementById(b).className='bulb';});
@@ -24527,7 +24525,7 @@ border:1px solid var(--amber);padding:10px 14px;font-family:'Roboto Mono',monosp
 <div id="qmUpd" hidden role="status"><span id="qmUpdMsg">A new version of the game is out.</span>
 <button type="button" class="go" id="qmUpdGo">Reload</button><button type="button" id="qmUpdLater">Later</button></div>
 <script>
-(function(){const V='6b09b37092';let dismissed=null;
+(function(){const V='5412631d4c';let dismissed=null;
   function show(v){if(dismissed===v)return;const b=document.getElementById('qmUpd');
     const inRace=window.MP&&MP.on;document.getElementById('qmUpdMsg').textContent=inRace?
       'A new version of the game is out. Reload after this session; everyone in a room should be on the same version.':'A new version of the game is out.';
